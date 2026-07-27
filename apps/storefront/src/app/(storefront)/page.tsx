@@ -1,4 +1,5 @@
 import { settingsRepository } from '@repo/db/repositories/settings';
+import type { HomeModuleView } from '@repo/core';
 import type { Metadata } from 'next';
 
 import { env } from '../../env';
@@ -40,8 +41,29 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+/**
+ * When the CMS (Sanity) returns no module stack — it is unconfigured or degraded — the homepage
+ * would otherwise render as a bare header and footer with an empty middle. This fallback builds a
+ * stack from the catalogue in Postgres instead: a text hero drawn from the shop's own settings, the
+ * featured collection, and the newest arrivals. Every module here reads the database directly, so it
+ * shows real pieces with no CMS. The instant Sanity returns modules, they take over and this is
+ * never used.
+ */
+async function catalogueHomeModules(): Promise<HomeModuleView[]> {
+  const [brand, tagline] = await Promise.all([
+    settingsRepository.brandName(),
+    settingsRepository.brandTagline(),
+  ]);
+  return [
+    { type: 'HERO', position: 0, isHidden: false, headline: brand, body: tagline ?? undefined },
+    { type: 'FEATURED_COLLECTION', position: 1, isHidden: false },
+    { type: 'NEW_ARRIVALS', position: 2, isHidden: false, headline: 'New arrivals' },
+  ];
+}
+
 export default async function HomePage() {
-  const modules = await loadHomeModules();
+  const cmsModules = await loadHomeModules();
+  const modules = cmsModules.length > 0 ? cmsModules : await catalogueHomeModules();
   const jsonLd = buildHomeJsonLdScript({
     siteUrl: env.NEXT_PUBLIC_SITE_URL,
     brandName: await settingsRepository.brandName(),
