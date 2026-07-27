@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { PENDING_ROUTES, resolveIndexation, robotsToString } from '@repo/core';
@@ -302,7 +302,9 @@ describe('the §17.3 indexation matrix — one case per row', () => {
   }
 });
 
-describe('the row count reconciles against PRD §17.3 itself', () => {
+// The specification is kept outside the published repository, so this reconciliation runs
+// wherever it is present (local development) and skips where it is not.
+describe.skipIf(!existsSync(PRD))('the row count reconciles against PRD §17.3 itself', () => {
   it('given every route in the §17.3 table, then a case exists for it — an unmapped row FAILS', () => {
     const prd = readFileSync(PRD, 'utf8');
     const start = prd.indexOf('## 17.3 The indexation matrix');
