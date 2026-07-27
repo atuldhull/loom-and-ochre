@@ -1,0 +1,25 @@
+packages:
+  - 'apps/*'
+  - 'packages/*'
+  # Ports and adapters (canon §3): a vendor's name appears under adapters/ and nowhere else.
+  # Phase 07c opens adapters/cloudinary with the PLP card URL builder; phase 8a extends it.
+  - 'adapters/*'
+  # The literal repo-root path db/ is load-bearing: db/schema/** and db/migrations/*.sql are
+  # globbed by drizzle.config.ts and scripts/check-money-columns.ts (Phase 3 §1.1).
+  - 'db'
+# sharp is Next's image optimiser. It is a first-party Next dependency and needs its build script.
+allowBuilds:
+  esbuild: true
+  sharp: true
+minimumReleaseAgeExclude:
+  - '@typescript-eslint/eslint-plugin@8.64.0'
+  - '@typescript-eslint/parser@8.64.0'
+  - '@typescript-eslint/project-service@8.64.0'
+  - '@typescript-eslint/scope-manager@8.64.0'
+  - '@typescript-eslint/tsconfig-utils@8.64.0'
+  - '@typescript-eslint/type-utils@8.64.0'
+  - '@typescript-eslint/types@8.64.0'
+  - '@typescript-eslint/typescript-estree@8.64.0'
+  - '@typescript-eslint/utils@8.64.0'
+  - '@typescript-eslint/visitor-keys@8.64.0'
+  - typescript-eslint@8.64.0

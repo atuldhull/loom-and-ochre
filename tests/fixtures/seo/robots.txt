@@ -1,0 +1,30 @@
+User-agent: *
+Disallow: /cart
+Disallow: /checkout
+Disallow: /account
+Disallow: /orders/
+Disallow: /wishlist
+Disallow: /search
+Disallow: /api/
+
+# AI and LLM crawlers (PRD 17.4.2). Every agent below is allowed on purpose and
+# inherits the rules above; a group of its own would exempt it from them.
+# Allowed: Googlebot
+# Allowed: Google-Extended
+# Allowed: Bingbot
+# Allowed: OAI-SearchBot
+# Allowed: ChatGPT-User
+# Allowed: GPTBot
+# Allowed: PerplexityBot
+# Allowed: ClaudeBot
+# Allowed: Applebot
+# Allowed: Applebot-Extended
+# Allowed: meta-externalagent
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+Sitemap: https://www.example-brand.com/sitemap.xml

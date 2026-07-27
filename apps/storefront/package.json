@@ -1,0 +1,40 @@
+{
+  "name": "@repo/storefront",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --turbopack",
+    "build": "next build --turbopack",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit -p tsconfig.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@repo/adapter-cloudinary": "workspace:*",
+    "@repo/adapter-indexnow": "workspace:*",
+    "@repo/adapter-local": "workspace:*",
+    "@repo/adapter-resend": "workspace:*",
+    "@repo/adapter-sanity": "workspace:*",
+    "@repo/adapter-upstash": "workspace:*",
+    "@repo/core": "workspace:*",
+    "@repo/db": "workspace:*",
+    "@repo/env": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "next": "16.2.10",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.11.0",
+    "@playwright/test": "1.61.1",
+    "@tailwindcss/postcss": "4.2.4",
+    "@types/node": "22.20.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "babel-plugin-react-compiler": "1.0.0",
+    "tailwindcss": "4.2.4",
+    "typescript": "5.9.3"
+  }
+}

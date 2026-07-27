@@ -1,0 +1,288 @@
+/*
+ * tokens.css — the design system, as CSS custom properties.
+ *
+ * canon §9 is the ONLY source of truth for a value here. PRD §13.1–13.7 is its expansion.
+ * Every token below is copied from canon §9 verbatim, dot renamed to dash
+ * (`color.surface.page` -> `--color-surface-page`, `space.0-5` -> `--space-0-5`).
+ *
+ * THIS FILE AND `tokens.ts` MUST NOT DRIFT. `tests/ui/tokens.parity.test.ts` asserts, in both
+ * directions, that every key in one exists with the same value in the other. Adding a token that
+ * canon §9 does not define fails that test exactly as hard as omitting one — because adding a
+ * token is a canon change and not an author's decision (§13.14.1).
+ *
+ * This file, `globals.css` and the `@font-face` blocks below are the ONE place a literal value is
+ * allowed to live. Everywhere else, a raw hex / px / ms fails `eslint-rules/no-arbitrary-values`.
+ */
+
+/* -------------------------------------------------------------------------------------------- */
+/* The size-adjusted fallback faces (NFR-DS-004, FR-DS-010).                                      */
+/*                                                                                                */
+/* These exist so the swap from the fallback to the real face costs ZERO CLS. The numbers are not */
+/* taste: they are computed from the shipped font's own head/hhea tables by                       */
+/* `scripts/build-fonts.mjs` (@capsizecss). Re-run that script if a font file ever changes.       */
+/*                                                                                                */
+/* Fraunces:  unitsPerEm 2000 · ascent 1956 · descent -510 · lineGap 0 · xWidthAvg 1036           */
+/* Inter:     unitsPerEm 2048 · ascent 1984 · descent -494 · lineGap 0 · xWidthAvg  978           */
+/*                                                                                                */
+/* Each face lists more than one `local()` source so a device without Georgia/Arial (a mid-tier   */
+/* Android — Meera's phone) still lands on a metrically-adjusted face rather than an unadjusted    */
+/* one. The overrides are Georgia's and Arial's respectively; on the Noto/Roboto path they are     */
+/* ~8% and ~0.2% off, which is a great deal better than no adjustment at all.                     */
+/* -------------------------------------------------------------------------------------------- */
+
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia'), local('Noto Serif'), local('Times New Roman');
+  ascent-override: 84.1686%;
+  descent-override: 21.9458%;
+  line-gap-override: 0%;
+  size-adjust: 116.1954%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Roboto'), local('Helvetica');
+  ascent-override: 90.4365%;
+  descent-override: 22.518%;
+  line-gap-override: 0%;
+  size-adjust: 107.1194%;
+}
+
+:root {
+  /* FR-DS-009: there is no dark mode at v1 (OQ-08) — this is a colour-critical gallery, and a dark
+     surround would make our own photographs lie about the ochre. `light` stops the UA
+     auto-inverting form controls, scrollbars and the address bar. There is no dark-scheme media
+     block anywhere in this codebase, not even an empty one, and CI greps to prove it. */
+  color-scheme: light;
+
+  /* FR-DS-012: no italics are shipped, so a synthetic oblique must never be faked. */
+  font-synthesis: none;
+
+  /* FR-DS-016: auto-hyphenation breaks Indian proper nouns badly. */
+  hyphens: manual;
+
+  /* ---------------------------------------------------------------------------------------- */
+  /* Colour — canon §9.1. Eighteen values. There is no ninth grey and no second accent.        */
+  /* ---------------------------------------------------------------------------------------- */
+  --color-surface-page: #faf7f2;
+  --color-surface-raised: #f2ebe1;
+  --color-surface-sunken: #e8dfd2;
+  --color-ink-primary: #1a1714;
+  --color-ink-secondary: #57504a;
+  --color-ink-muted: #6e6760;
+  --color-ink-inverse: #faf7f2;
+  --color-accent: #a64b2a;
+  --color-accent-hover: #8c3a1e;
+  --color-accent-wash: #f6e9e2;
+  --color-line-hairline: #e0d7ca;
+  --color-line-strong: #8f8271;
+  --color-status-success: #2f6b4f;
+  --color-status-warning: #8a5a00;
+  --color-status-danger: #a4171b;
+  --color-status-sold: #57504a;
+  --color-scrim-sold: rgba(26, 23, 20, 0.4);
+  --color-focus-ring: #a64b2a;
+
+  /* ---------------------------------------------------------------------------------------- */
+  /* Type — canon §9.2. Two families; eleven scale steps, each shipped as five properties.     */
+  /* The two family values are bound to the `next/font/local` variables the root layout sets;   */
+  /* those variables already carry the verbatim FR-DS-010 stack, fallback face included.        */
+  /* ---------------------------------------------------------------------------------------- */
+  --font-display: var(--font-fraunces);
+  --font-text: var(--font-inter);
+
+  --type-display-xl-size: clamp(2.5rem, 5vw, 3.5rem);
+  --type-display-xl-line: 1.08;
+  --type-display-xl-weight: 400;
+  --type-display-xl-tracking: -0.02em;
+  --type-display-xl-family: var(--font-display);
+
+  --type-display-l-size: clamp(2rem, 4vw, 2.5rem);
+  --type-display-l-line: 1.12;
+  --type-display-l-weight: 400;
+  --type-display-l-tracking: -0.015em;
+  --type-display-l-family: var(--font-display);
+
+  --type-heading-l-size: 2rem;
+  --type-heading-l-line: 1.2;
+  --type-heading-l-weight: 500;
+  --type-heading-l-tracking: -0.01em;
+  --type-heading-l-family: var(--font-display);
+
+  --type-heading-m-size: 1.5rem;
+  --type-heading-m-line: 1.25;
+  --type-heading-m-weight: 500;
+  --type-heading-m-tracking: 0;
+  --type-heading-m-family: var(--font-display);
+
+  --type-heading-s-size: 1.25rem;
+  --type-heading-s-line: 1.3;
+  --type-heading-s-weight: 600;
+  --type-heading-s-tracking: 0;
+  --type-heading-s-family: var(--font-text);
+
+  --type-body-l-size: 1.125rem;
+  --type-body-l-line: 1.65;
+  --type-body-l-weight: 400;
+  --type-body-l-tracking: 0;
+  --type-body-l-family: var(--font-text);
+
+  --type-body-m-size: 1rem;
+  --type-body-m-line: 1.6;
+  --type-body-m-weight: 400;
+  --type-body-m-tracking: 0;
+  --type-body-m-family: var(--font-text);
+
+  --type-body-s-size: 0.875rem;
+  --type-body-s-line: 1.55;
+  --type-body-s-weight: 400;
+  --type-body-s-tracking: 0;
+  --type-body-s-family: var(--font-text);
+
+  --type-label-size: 0.875rem;
+  --type-label-line: 1.3;
+  --type-label-weight: 500;
+  --type-label-tracking: 0;
+  --type-label-family: var(--font-text);
+
+  --type-micro-size: 0.75rem;
+  --type-micro-line: 1.35;
+  --type-micro-weight: 500;
+  --type-micro-tracking: 0.08em;
+  --type-micro-family: var(--font-text);
+
+  --type-price-size: 1.25rem;
+  --type-price-line: 1.3;
+  --type-price-weight: 500;
+  --type-price-tracking: 0;
+  --type-price-family: var(--font-display);
+
+  /* ---------------------------------------------------------------------------------------- */
+  /* Spacing — canon §9.3. Fifteen steps on a 4px base. There is no `space.7` and no `space.9`. */
+  /* ---------------------------------------------------------------------------------------- */
+  --space-0: 0px;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* ---------------------------------------------------------------------------------------- */
+  /* Radii — canon §9.4. FR-DS-024: product imagery is `radius.none`. Always. Forever.         */
+  /* ---------------------------------------------------------------------------------------- */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* ---------------------------------------------------------------------------------------- */
+  /* Elevation — canon §9.4. FR-DS-027: every shadow is one warm, low-opacity Ink shadow.      */
+  /* `rgba(0,0,0,…)` is banned — it reads cold against Alabaster.                              */
+  /* ---------------------------------------------------------------------------------------- */
+  --elevation-0: none;
+  --elevation-1: 0 1px 2px rgba(26, 23, 20, 0.06);
+  --elevation-2: 0 4px 12px rgba(26, 23, 20, 0.08);
+  --elevation-3: 0 12px 32px rgba(26, 23, 20, 0.12);
+
+  /* ---------------------------------------------------------------------------------------- */
+  /* Motion — canon §9.4. 300ms is the hard ceiling for anything on this site.                 */
+  /* ---------------------------------------------------------------------------------------- */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 240ms;
+  --motion-drawer: 280ms;
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* ---------------------------------------------------------------------------------------- */
+  /* Breakpoints and containers — canon §9.5.                                                  */
+  /* ---------------------------------------------------------------------------------------- */
+  --bp-sm: 480px;
+  --bp-md: 768px;
+  --bp-lg: 1024px;
+  --bp-xl: 1280px;
+  --bp-2xl: 1536px;
+
+  --container-prose: 680px;
+  --container-content: 1280px;
+  --container-wide: 1536px;
+  --container-bleed: 100vw;
+
+  /* `gutter` and `page.padding` are the only two tokens canon defines as three values across the
+     breakpoints. A media query redefining a custom property is normally a smell; here it is the
+     token's actual definition, and this is the one place it is permitted. */
+  --gutter: 16px;
+  --page-padding: 20px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 20px;
+    --page-padding: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 24px;
+    --page-padding: 48px;
+  }
+}
+
+/* -------------------------------------------------------------------------------------------- */
+/* The focus ring (A11Y-201). Defined once, here, so no component can restyle it.                */
+/* 2px solid + 2px offset, instantly (FR-DS-038) — a focus indicator that fades in is a focus     */
+/* indicator that is not there when the keyboard user needs it.                                   */
+/* -------------------------------------------------------------------------------------------- */
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* A11Y-202: a photograph can be any colour, so an element sitting ON one gets a two-tone ring —
+   an inner ink.inverse ring guarantees >=3:1 against a dark photo, the outer focus ring against a
+   bright one. This is the only permitted variant of the ring. */
+.focus-on-image:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--color-ink-inverse);
+}
+
+/* FR-DS-009 item 4: Forced Colors Mode is an accessibility requirement, not a theme. The ring maps
+   to the system Highlight colour, and the decorative shadow is dropped (it does not render there
+   anyway, and relying on it would be the bug). */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+
+  .focus-on-image:focus-visible {
+    outline-color: Highlight;
+    box-shadow: none;
+  }
+}
+
+/* A11Y-200 / FR-DS-041: reduced motion removes MOVEMENT, never FEEDBACK. Zeroing the four duration
+   tokens is the floor; each component declares its own reduced-motion counterpart on top (the
+   sheet fades instead of rising; the header stops hiding). This is not a
+   `* { animation: none }` sledgehammer, and there is no such rule anywhere in this codebase. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+    --motion-slow: 0ms;
+    --motion-drawer: 0ms;
+  }
+}

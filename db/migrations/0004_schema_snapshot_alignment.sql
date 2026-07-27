@@ -1,0 +1,12 @@
+-- Snapshot alignment — deliberately NO SQL.
+--
+-- Migrations 0000-0003 are hand-written, guarded, re-runnable SQL (the §2.2 recipe), and
+-- they already created every object in this phase: the three extensions, the 35 enum types,
+-- the AuditLog and its append-only machinery. drizzle-kit's `generate --custom` records an
+-- EMPTY schema snapshot (verified against drizzle-kit 0.31.10 — the phase prompt's §2.2.3
+-- assumption that custom snapshots capture the live schema modules is wrong), so without
+-- this entry every future `pnpm db:generate` would try to re-create all of it.
+--
+-- This journalled entry exists solely so the snapshot chain records the true schema state
+-- after 0003. It must stay empty: the objects it "represents" were created above, guarded,
+-- and a re-run of this file is a no-op by construction.

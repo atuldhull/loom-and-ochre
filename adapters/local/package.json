@@ -1,0 +1,22 @@
+{
+  "name": "@repo/adapter-local",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./alert-sink": "./alert-sink.ts",
+    "./deterministic-embedding": "./deterministic-embedding.ts",
+    "./node-crypto": "./node-crypto.ts",
+    "./node-scrypt": "./node-scrypt.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "typescript": "5.9.3"
+  }
+}

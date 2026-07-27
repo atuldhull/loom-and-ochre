@@ -1,0 +1,477 @@
+{
+  "id": "d62a32fe-c44c-4772-be22-577cd55b3e4d",
+  "prevId": "9389de08-5207-441c-93cc-832f2aae3695",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.AuditLog": {
+      "name": "AuditLog",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actorType": {
+          "name": "actorType",
+          "type": "actor_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actorId": {
+          "name": "actorId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mode": {
+          "name": "mode",
+          "type": "audit_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entityType": {
+          "name": "entityType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entityId": {
+          "name": "entityId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "beforeJson": {
+          "name": "beforeJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "afterJson": {
+          "name": "afterJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ip": {
+          "name": "ip",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "userAgent": {
+          "name": "userAgent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "undoesAuditId": {
+          "name": "undoesAuditId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "AuditLog_entity_idx": {
+          "name": "AuditLog_entity_idx",
+          "columns": [
+            {
+              "expression": "entityType",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "entityId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "AuditLog_actor_idx": {
+          "name": "AuditLog_actor_idx",
+          "columns": [
+            {
+              "expression": "actorId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "AuditLog_action_idx": {
+          "name": "AuditLog_action_idx",
+          "columns": [
+            {
+              "expression": "action",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "AuditLog_undoes_idx": {
+          "name": "AuditLog_undoes_idx",
+          "columns": [
+            {
+              "expression": "undoesAuditId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.actor_type": {
+      "name": "actor_type",
+      "schema": "public",
+      "values": ["OWNER", "STAFF", "CUSTOMER", "SYSTEM"]
+    },
+    "public.admin_role": {
+      "name": "admin_role",
+      "schema": "public",
+      "values": ["OWNER", "STAFF_EDITOR", "STAFF_FULFILMENT", "STAFF_SUPPORT"]
+    },
+    "public.alert_type": {
+      "name": "alert_type",
+      "schema": "public",
+      "values": [
+        "NEW_DEVICE_SIGNIN",
+        "PRICE_CHANGE",
+        "DELETION",
+        "REFUND",
+        "PAYOUT_DRIFT",
+        "FAILED_ADMIN_LOGIN_BURST"
+      ]
+    },
+    "public.audit_mode": {
+      "name": "audit_mode",
+      "schema": "public",
+      "values": ["CONSOLE", "STUDIO", "SYSTEM", "STOREFRONT"]
+    },
+    "public.availability_type": {
+      "name": "availability_type",
+      "schema": "public",
+      "values": ["ONE_OF_A_KIND", "LIMITED_STOCK", "MADE_TO_ORDER", "PRE_ORDER", "SOLD_ARCHIVED"]
+    },
+    "public.commission_status": {
+      "name": "commission_status",
+      "schema": "public",
+      "values": [
+        "SUBMITTED",
+        "IN_REVIEW",
+        "DECLINED",
+        "QUOTED",
+        "AWAITING_DEPOSIT",
+        "DEPOSIT_PAID",
+        "IN_PROGRESS",
+        "PROOF_SENT",
+        "REVISION_REQUESTED",
+        "APPROVED",
+        "AWAITING_BALANCE",
+        "FULFILLED",
+        "CANCELLED_BY_CUSTOMER",
+        "CANCELLED_BY_STUDIO"
+      ]
+    },
+    "public.consent_purpose": {
+      "name": "consent_purpose",
+      "schema": "public",
+      "values": ["ANALYTICS", "AD_STORAGE", "AD_USER_DATA", "AD_PERSONALIZATION", "MARKETING_EMAIL"]
+    },
+    "public.coupon_applies_to": {
+      "name": "coupon_applies_to",
+      "schema": "public",
+      "values": ["ORDER", "COLLECTION", "PRODUCT"]
+    },
+    "public.coupon_purpose": {
+      "name": "coupon_purpose",
+      "schema": "public",
+      "values": [
+        "WELCOME",
+        "WAITLIST_RECOVERY",
+        "REVIEW_THANKYOU",
+        "TRADE_RATE",
+        "SERVICE_RECOVERY"
+      ]
+    },
+    "public.coupon_type": {
+      "name": "coupon_type",
+      "schema": "public",
+      "values": ["PERCENT", "FIXED", "FREE_SHIPPING"]
+    },
+    "public.enquiry_author_type": {
+      "name": "enquiry_author_type",
+      "schema": "public",
+      "values": ["CUSTOMER", "OWNER", "SYSTEM"]
+    },
+    "public.enquiry_direction": {
+      "name": "enquiry_direction",
+      "schema": "public",
+      "values": ["INBOUND", "OUTBOUND"]
+    },
+    "public.enquiry_thread_type": {
+      "name": "enquiry_thread_type",
+      "schema": "public",
+      "values": ["COMMISSION", "TRADE", "SUPPORT"]
+    },
+    "public.fulfillment_status": {
+      "name": "fulfillment_status",
+      "schema": "public",
+      "values": [
+        "UNFULFILLED",
+        "IN_PRODUCTION",
+        "READY",
+        "PARTIALLY_FULFILLED",
+        "FULFILLED",
+        "IN_TRANSIT",
+        "DELIVERED",
+        "RETURN_REQUESTED",
+        "RETURNED",
+        "LOST_OR_DAMAGED"
+      ]
+    },
+    "public.hold_reason": {
+      "name": "hold_reason",
+      "schema": "public",
+      "values": [
+        "FAILED_ADDRESS",
+        "CUSTOMS_QUERY",
+        "AWAITING_CUSTOMER_ANSWER",
+        "MATERIALS_OUT_OF_STOCK",
+        "RETURN_OPENED",
+        "LOST_IN_TRANSIT",
+        "CHARGEBACK_RAISED"
+      ]
+    },
+    "public.media_owner_type": {
+      "name": "media_owner_type",
+      "schema": "public",
+      "values": ["PRODUCT", "PIECE", "COLLECTION", "JOURNAL", "REVIEW", "COMMISSION", "RETURN"]
+    },
+    "public.media_role": {
+      "name": "media_role",
+      "schema": "public",
+      "values": [
+        "HERO",
+        "IN_ROOM_AT_SCALE",
+        "IN_HAND_ON_BODY",
+        "TEXTURE_MACRO",
+        "REVERSE_EDGES_SIGNATURE",
+        "MAKERS_MARK",
+        "PROCESS",
+        "PACKAGING"
+      ]
+    },
+    "public.order_channel": {
+      "name": "order_channel",
+      "schema": "public",
+      "values": ["WEB", "CONSOLE", "STUDIO"]
+    },
+    "public.order_status": {
+      "name": "order_status",
+      "schema": "public",
+      "values": [
+        "DRAFT",
+        "AWAITING_PAYMENT",
+        "PLACED",
+        "CONFIRMED",
+        "IN_PRODUCTION",
+        "AWAITING_APPROVAL",
+        "READY_TO_SHIP",
+        "SHIPPED",
+        "DELIVERED",
+        "COMPLETED",
+        "ON_HOLD",
+        "CANCELLED"
+      ]
+    },
+    "public.payment_gateway": {
+      "name": "payment_gateway",
+      "schema": "public",
+      "values": ["RAZORPAY", "STRIPE"]
+    },
+    "public.payment_kind": {
+      "name": "payment_kind",
+      "schema": "public",
+      "values": ["DEPOSIT", "BALANCE", "FULL"]
+    },
+    "public.payment_method": {
+      "name": "payment_method",
+      "schema": "public",
+      "values": ["UPI", "CARD", "NETBANKING", "WALLET", "APPLE_PAY", "GOOGLE_PAY", "COD"]
+    },
+    "public.payment_status": {
+      "name": "payment_status",
+      "schema": "public",
+      "values": [
+        "UNPAID",
+        "AUTHORIZED",
+        "DEPOSIT_PAID",
+        "PARTIALLY_PAID",
+        "PAID",
+        "PARTIALLY_REFUNDED",
+        "REFUNDED",
+        "FAILED",
+        "EXPIRED",
+        "CHARGEBACK"
+      ]
+    },
+    "public.product_status": {
+      "name": "product_status",
+      "schema": "public",
+      "values": ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]
+    },
+    "public.reservation_status": {
+      "name": "reservation_status",
+      "schema": "public",
+      "values": ["ACTIVE", "CONSUMED", "EXPIRED", "RELEASED"]
+    },
+    "public.restock_policy": {
+      "name": "restock_policy",
+      "schema": "public",
+      "values": ["NEVER", "SMALL_BATCHES"]
+    },
+    "public.return_reason": {
+      "name": "return_reason",
+      "schema": "public",
+      "values": ["DAMAGED_IN_TRANSIT", "NOT_AS_EXPECTED", "WRONG_SCALE_FOR_SPACE", "CHANGED_MIND"]
+    },
+    "public.return_resolution": {
+      "name": "return_resolution",
+      "schema": "public",
+      "values": ["REPLACE", "REPAIR", "REFUND"]
+    },
+    "public.return_status": {
+      "name": "return_status",
+      "schema": "public",
+      "values": ["REQUESTED", "APPROVED", "IN_TRANSIT", "RECEIVED", "REFUNDED", "REJECTED"]
+    },
+    "public.review_status": {
+      "name": "review_status",
+      "schema": "public",
+      "values": ["PENDING", "PUBLISHED", "REJECTED"]
+    },
+    "public.session_subject_type": {
+      "name": "session_subject_type",
+      "schema": "public",
+      "values": ["CUSTOMER", "ADMIN"]
+    },
+    "public.setting_scope": {
+      "name": "setting_scope",
+      "schema": "public",
+      "values": ["GLOBAL", "MARKET"]
+    },
+    "public.tag_type": {
+      "name": "tag_type",
+      "schema": "public",
+      "values": [
+        "material",
+        "technique",
+        "colour-family",
+        "room",
+        "occasion",
+        "size-class",
+        "price-band",
+        "availability-type",
+        "care"
+      ]
+    },
+    "public.waitlist_type": {
+      "name": "waitlist_type",
+      "schema": "public",
+      "values": ["BACK_IN_STOCK", "SIMILAR_PIECE", "NEW_DROP", "PRE_ORDER_RELEASE"]
+    },
+    "public.webhook_source": {
+      "name": "webhook_source",
+      "schema": "public",
+      "values": ["RAZORPAY", "STRIPE", "SHIPROCKET", "SANITY"]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

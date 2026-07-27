@@ -1,0 +1,23 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    // The repo-root test tree. `tests/ui` renders React into jsdom, so it gets the DOM and JSX.
+    // packages/core and packages/ui keep their own, stricter tsconfigs — core still has no DOM.
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node", "@testing-library/jest-dom"],
+    "jsx": "react-jsx",
+    "allowJs": true
+  },
+  "include": [
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "vitest.config.ts",
+    "eslint.config.mjs",
+    "drizzle.config.ts",
+    "scripts/**/*.ts",
+    "sanity/**/*.ts"
+  ],
+  // tests/fixtures holds deliberately-illegal source for the money CI guards — it must
+  // never be typechecked (it would fail, correctly, forever).
+  "exclude": ["node_modules", "apps", "packages", "db", "tests/fixtures"]
+}

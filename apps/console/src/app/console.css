@@ -1,0 +1,2277 @@
+/*
+ * The admin origin's stylesheet.
+ *
+ * Phases 30–31 kept this file almost empty on purpose: "no admin design system beyond unstyled
+ * semantic HTML" until the Console's first real screen. **That screen is phase 34a**, so canon §5's
+ * tokens land here now — copied VERBATIM from `packages/ui/src/tokens/tokens.css` (canon §9 is the
+ * only source of truth for a value), tokens ONLY, no `@repo/ui` component. They are copied rather
+ * than imported because the console does not depend on `@repo/ui` (only the storefront does), and
+ * `_context.md` §5 / the phase file both bless the copy-with-a-comment path. If a token value here
+ * ever disagrees with `packages/ui`, `packages/ui` wins — it is the parity-tested original.
+ *
+ * A hard-coded hex is legal ONLY in this token block, exactly as it is in `tokens.css`; every rule
+ * below references `var(--…)` and never a literal. The console ships NO CDN font (SEC-260), so body
+ * text uses the platform's own UI stack — clean and modern, and nobody's bytes but the device's.
+ */
+
+:root {
+  /* FR-DS-009: no dark mode. `light` stops the UA auto-inverting controls, scrollbars, the bar. */
+  color-scheme: light;
+  font-synthesis: none;
+  hyphens: manual;
+
+  /* Colour — canon §9.1 (the subset the Console uses). */
+  --color-surface-page: #faf7f2;
+  --color-surface-raised: #f2ebe1;
+  --color-surface-sunken: #e8dfd2;
+  --color-ink-primary: #1a1714;
+  --color-ink-secondary: #57504a;
+  --color-ink-muted: #6e6760;
+  --color-ink-inverse: #faf7f2;
+  --color-accent: #a64b2a;
+  --color-accent-hover: #8c3a1e;
+  --color-accent-wash: #f6e9e2;
+  --color-line-hairline: #e0d7ca;
+  --color-line-strong: #8f8271;
+  --color-status-success: #2f6b4f;
+  --color-status-warning: #8a5a00;
+  --color-status-danger: #a4171b;
+  --color-focus-ring: #a64b2a;
+
+  /* Spacing — canon §9.3 (4px base). */
+  --space-0: 0px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Type — canon §9.2 (sizes/line-heights/weights the Console uses; the family is the platform UI
+     stack, since the console loads no webfont). */
+  --font-console: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --type-heading-l-size: 2rem;
+  --type-heading-l-line: 1.2;
+  --type-heading-m-size: 1.5rem;
+  --type-heading-m-line: 1.25;
+  --type-heading-s-size: 1.25rem;
+  --type-heading-s-line: 1.3;
+  --type-body-m-size: 1rem;
+  --type-body-m-line: 1.6;
+  --type-body-s-size: 0.875rem;
+  --type-body-s-line: 1.55;
+  --type-label-size: 0.875rem;
+  --type-micro-size: 0.75rem;
+  --type-micro-tracking: 0.08em;
+
+  /* Radii — canon §9.4. */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* Motion — canon §9.4 (300ms hard ceiling). */
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Breakpoints — canon §9.5. The Console splits rail/bottom-bar at bp.lg. */
+  --bp-lg: 1024px;
+}
+
+/* The focus ring (A11Y-201) — defined once, here, so no component can restyle it away. */
+:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :focus-visible {
+    outline-color: Highlight;
+  }
+}
+
+/* A11Y-200 / FR-DS-041: reduced motion removes MOVEMENT, never feedback. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-fast: 0ms;
+    --motion-base: 0ms;
+  }
+}
+
+body {
+  margin: 0;
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-surface-page);
+  color: var(--color-ink-primary);
+  font-family: var(--font-console);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+}
+
+/* A shared visually-hidden helper (also used by the security page below). */
+.console-sr-only,
+.security__sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ============================================================================================ */
+/* The Console shell (phase 34a). ADM-012: the dark header can never be mistaken for the shop.   */
+/* ============================================================================================ */
+
+/*
+ * The shell breaks out of `body`'s padding to sit full-bleed, then owns its own spacing. The
+ * negative margins are exactly `body`'s padding tokens, so they cancel — `/signin` and `/setup`,
+ * which are outside the `(console)` group, keep the padded canvas they were built for.
+ */
+.console-shell {
+  margin: calc(-1 * var(--space-8)) calc(-1 * var(--space-6));
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  background: var(--color-surface-page);
+  color: var(--color-ink-primary);
+}
+
+/* ---- Header ------------------------------------------------------------------------------- */
+.console-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  background: var(--color-ink-primary);
+  color: var(--color-ink-inverse);
+}
+
+.console-header__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  min-block-size: 3.5rem;
+}
+
+.console-header__wordmark {
+  color: var(--color-ink-inverse);
+  text-decoration: none;
+  font-size: var(--type-heading-s-size);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.console-header__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+/* The reserved search slot: it holds no control this phase, but it keeps the control order. */
+.console-header__search {
+  inline-size: 0;
+}
+
+.console-header__action,
+.console-header__help,
+.console-header__account-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  font-size: var(--type-label-size);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-inverse);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.console-header__action {
+  border-color: var(--color-ink-inverse);
+}
+
+.console-header__action:hover,
+.console-header__help:hover,
+.console-header__account-trigger:hover {
+  background: rgba(250, 247, 242, 0.12);
+}
+
+.console-header__account {
+  position: relative;
+}
+
+.console-header__account-trigger {
+  list-style: none;
+}
+
+.console-header__account-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.console-header__account-menu {
+  position: absolute;
+  inset-block-start: calc(100% + var(--space-1));
+  inset-inline-end: 0;
+  min-inline-size: 14rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-raised);
+  color: var(--color-ink-primary);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-md);
+  z-index: 30;
+}
+
+.console-header__account-name {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-secondary);
+}
+
+.console-header__account-link,
+.console-header__account-signout {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: var(--space-1) var(--space-2);
+  font: inherit;
+  color: var(--color-ink-primary);
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  text-align: start;
+}
+
+.console-header__account-signout {
+  color: var(--color-accent);
+}
+
+/* The quiet session line — "Signed in as …" and the step-up timer. Display only. */
+.console-header__session {
+  margin: 0;
+  padding: var(--space-1) var(--space-4) var(--space-2);
+  font-size: var(--type-micro-size);
+  color: var(--color-ink-inverse);
+  opacity: 0.85;
+}
+
+.console-header__stepup {
+  color: var(--color-ink-inverse);
+}
+
+/* ---- Left rail (≥ bp.lg) ------------------------------------------------------------------- */
+.console-rail {
+  display: none;
+}
+
+.console-nav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.console-nav__link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-ink-primary);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+}
+
+.console-nav__link:hover {
+  background: var(--color-surface-raised);
+}
+
+.console-nav__link[aria-current='page'] {
+  background: var(--color-accent-wash);
+  color: var(--color-accent-hover);
+  font-weight: 600;
+}
+
+.console-nav__link--child {
+  padding-inline-start: var(--space-6);
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-secondary);
+}
+
+.console-nav__children {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.console-nav__badge {
+  min-inline-size: 1.5rem;
+  padding: 0 var(--space-2);
+  text-align: center;
+  font-size: var(--type-micro-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-inverse);
+  background: var(--color-line-strong);
+  border-radius: var(--radius-pill);
+}
+
+/* ---- Bottom bar (< bp.lg) ------------------------------------------------------------------ */
+.console-bottombar {
+  position: fixed;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 20;
+  background: var(--color-surface-raised);
+  border-block-start: 1px solid var(--color-line-hairline);
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
+.console-bottombar__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.console-bottombar__item {
+  flex: 1 1 0;
+}
+
+.console-bottombar__link,
+.console-bottombar__more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: var(--space-2) var(--space-1);
+  font: inherit;
+  font-size: var(--type-micro-size);
+  color: var(--color-ink-secondary);
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.console-bottombar__link[aria-current='page'] {
+  color: var(--color-accent-hover);
+  font-weight: 600;
+}
+
+/* ---- The More sheet (a native modal <dialog>) --------------------------------------------- */
+.console-sheet {
+  margin: 0 0 0 auto;
+  block-size: 100vh;
+  block-size: 100dvh;
+  max-block-size: 100vh;
+  max-block-size: 100dvh;
+  /* min(…) guarantees the sheet is never wider than the viewport — no horizontal scroll at 360. */
+  inline-size: min(23rem, 100vw);
+  max-inline-size: 100vw;
+  /* No padding on the dialog itself: the head is STICKY and the list scrolls under it, so the
+     horizontal rhythm lives on the children (a padded dialog clips a sticky head's shadow). */
+  padding: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 0;
+  border-inline-start: 1px solid var(--color-line-hairline);
+  background: var(--color-surface-page);
+  color: var(--color-ink-primary);
+  box-shadow: -16px 0 48px -24px rgba(26, 23, 20, 0.45);
+}
+
+.console-sheet::backdrop {
+  background: rgba(26, 23, 20, 0.45);
+}
+
+.console-sheet__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  /* Generous inline padding so the title is never clipped against the sheet edge. */
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface-page);
+  border-block-end: 1px solid var(--color-line-hairline);
+}
+
+.console-sheet__title {
+  margin: 0;
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-ink-muted);
+}
+
+.console-sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.console-sheet__close:hover {
+  background: var(--color-surface-raised);
+}
+
+/* The list gets the horizontal rhythm the dialog no longer carries, plus breathing room. */
+.console-sheet__list {
+  padding: var(--space-3) var(--space-4) var(--space-8);
+}
+
+.console-sheet__list .console-nav__link {
+  min-block-size: 48px;
+  padding-inline: var(--space-3);
+  font-size: var(--type-body-m-size);
+}
+
+/* ---- The Runbook (Help) sheet — a bottom sheet on phone, a right drawer on laptop (34e §2.3) --
+   Same native <dialog> + showModal() as the More sheet, so focus-trap, `inert` background and
+   Esc-closes come for free (A11Y-ADM-10). Tokens only; no hard-coded hex. */
+.console-runbook {
+  /* Padding lives on the children so the sticky head can sit flush to the sheet edge. */
+  padding: 0;
+  border: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: var(--color-surface-page);
+  color: var(--color-ink-primary);
+  /* Phone: pinned to the bottom edge, full width but NEVER wider than the viewport (min() keeps
+     `scrollWidth <= 360` with the sheet open — AC-2), a comfortable reading height. */
+  margin: auto auto 0;
+  inline-size: min(40rem, 100vw);
+  max-inline-size: 100vw;
+  max-block-size: 85dvh;
+  border-start-start-radius: var(--radius-md);
+  border-start-end-radius: var(--radius-md);
+  box-shadow: 0 -16px 48px -24px rgba(26, 23, 20, 0.45);
+}
+
+.console-runbook::backdrop {
+  background: rgba(26, 23, 20, 0.45);
+}
+
+.console-runbook__head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-6);
+  background: var(--color-surface-page);
+  border-block-end: 1px solid var(--color-line-hairline);
+}
+
+.console-runbook__title {
+  margin: 0;
+  font-size: var(--type-heading-s-size);
+  line-height: var(--type-heading-s-line);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.console-runbook__close {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+.console-runbook__close:hover {
+  background: var(--color-surface-raised);
+}
+
+.console-runbook__body {
+  /* A prose measure (≤ ~68ch) so her help reads like writing, not a form. */
+  padding: var(--space-4) var(--space-6) var(--space-10);
+  max-inline-size: 42rem;
+}
+
+.console-runbook__p {
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+.console-runbook__list {
+  margin: 0 0 var(--space-4);
+  padding-inline-start: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+/* Laptop (≥ bp.lg): the Runbook becomes a full-height right-hand drawer, like the More sheet. */
+@media (min-width: 1024px) {
+  .console-runbook {
+    margin: 0 0 0 auto;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    inline-size: min(32rem, 100vw);
+    border-radius: 0;
+    border-inline-start: 1px solid var(--color-line-hairline);
+    box-shadow: -16px 0 48px -24px rgba(26, 23, 20, 0.45);
+  }
+}
+
+/* ---- Main content -------------------------------------------------------------------------- */
+.console-main {
+  padding: var(--space-5);
+  /* Clear the fixed bottom bar so nothing hides behind it. */
+  padding-block-end: calc(var(--space-16) + env(safe-area-inset-bottom));
+}
+
+/* ---- The shell's banners ------------------------------------------------------------------- */
+.console-banner--warning {
+  color: var(--color-status-warning);
+  border-block-end-color: var(--color-status-warning);
+}
+
+/* ---- Placeholder --------------------------------------------------------------------------- */
+.console-placeholder {
+  max-inline-size: 40rem;
+}
+
+.console-placeholder__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-heading-l-size);
+  line-height: var(--type-heading-l-line);
+  font-weight: 600;
+}
+
+.console-placeholder__line {
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-body-m-size);
+}
+
+.console-placeholder__meta {
+  margin: 0 0 var(--space-5);
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-muted);
+}
+
+.console-placeholder__children {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+}
+
+.console-placeholder__child,
+.console-placeholder__back,
+.console-system__back {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--color-accent);
+}
+
+/* ---- System pages (PAGE-ADM-30) ------------------------------------------------------------ */
+.console-system {
+  max-inline-size: 40rem;
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-5);
+}
+
+.console-system__title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-heading-m-size);
+  line-height: var(--type-heading-m-line);
+  font-weight: 600;
+}
+
+.console-system__body {
+  margin-block-end: var(--space-6);
+  color: var(--color-ink-secondary);
+}
+
+/* ============================================================================================ */
+/* Today (PAGE-ADM-03, phase 34c). Modern, quiet, generous — the object moves, the interface       */
+/* does not. Accent used sparingly; status carried by text, never colour alone.                    */
+/* ============================================================================================ */
+
+.today {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-inline-size: 60rem;
+  /* Clear the sticky Add-a-piece + the fixed bottom bar so nothing hides behind them. */
+  padding-block-end: var(--space-16);
+}
+
+.today-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.today-section__title {
+  margin: 0;
+  font-size: var(--type-heading-m-size);
+  line-height: var(--type-heading-m-line);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.today-clear,
+.today-muted {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-size: var(--type-body-m-size);
+}
+
+/* ---- Needs you now (triage rows) ---------------------------------------------------------- */
+.today-triage {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.today-triage__link,
+.today-nearly__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 56px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-primary);
+  text-decoration: none;
+}
+
+.today-triage__link:hover,
+.today-nearly__link:hover,
+.today-studio__link:hover {
+  border-color: var(--color-line-strong);
+}
+
+.today-triage__label {
+  font-size: var(--type-body-m-size);
+  font-weight: 500;
+}
+
+/* The chargeback row wears a small, honest text flag — not a colour on its own. */
+.today-triage__flag {
+  padding: var(--space-0-5, 2px) var(--space-2);
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-inverse);
+  background: var(--color-status-danger);
+  border-radius: var(--radius-xs);
+}
+
+/* ---- Today cards -------------------------------------------------------------------------- */
+.today-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.today-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-md);
+}
+
+.today-card--wide {
+  grid-column: 1 / -1;
+}
+
+.today-card__title {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  font-weight: 500;
+  color: var(--color-ink-secondary);
+}
+
+.today-card__value {
+  margin: 0;
+  font-size: var(--type-heading-l-size);
+  line-height: var(--type-heading-l-line);
+  font-weight: 600;
+}
+
+.today-num {
+  font-variant-numeric: tabular-nums;
+}
+
+.today-card__footnote {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  color: var(--color-status-warning);
+}
+
+.today-card__failed {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  color: var(--color-ink-secondary);
+}
+
+.today-card__def {
+  margin-block-start: var(--space-1);
+}
+
+.today-card__def-summary {
+  min-block-size: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--type-body-s-size);
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.today-card__def-body {
+  margin: var(--space-1) 0 0;
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-secondary);
+}
+
+/* ---- Sparkline ---------------------------------------------------------------------------- */
+.today-spark {
+  margin: 0;
+}
+
+.today-spark__svg {
+  inline-size: 100%;
+  block-size: 48px;
+  display: block;
+}
+
+.today-spark__line {
+  stroke: var(--color-accent);
+}
+
+/* ---- The studio --------------------------------------------------------------------------- */
+.today-studio,
+.today-activity {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.today-studio__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-block-size: 56px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-sm);
+  color: var(--color-ink-primary);
+  text-decoration: none;
+  justify-content: center;
+}
+
+.today-studio__link--static {
+  cursor: default;
+}
+
+.today-studio__piece {
+  font-weight: 500;
+}
+
+.today-studio__meta {
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-secondary);
+}
+
+.today-studio__days--overdue {
+  color: var(--color-status-danger);
+  font-weight: 600;
+}
+
+/* ---- Recent activity ---------------------------------------------------------------------- */
+.today-activity__item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  min-block-size: 44px;
+  padding-block: var(--space-2);
+  border-block-end: 1px solid var(--color-line-hairline);
+}
+
+.today-activity__what {
+  font-size: var(--type-body-m-size);
+}
+
+.today-activity__when {
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.today-activity__undo {
+  margin-inline-start: auto;
+}
+
+.today-activity__all {
+  align-self: flex-start;
+}
+
+.today-undo {
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  color: var(--color-accent);
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.today-undo:hover:not(:disabled) {
+  background: var(--color-accent-wash);
+}
+
+.today-undo:disabled {
+  color: var(--color-ink-muted);
+  border-color: var(--color-line-hairline);
+  cursor: not-allowed;
+}
+
+.today-undo__reason {
+  display: block;
+  margin-block-start: var(--space-1);
+  font-size: var(--type-body-s-size);
+  color: var(--color-status-warning);
+}
+
+/* ---- Inline links + the sticky primary action --------------------------------------------- */
+.today-inline-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  color: var(--color-accent);
+}
+
+.today-add-piece {
+  position: fixed;
+  inset-block-end: calc(64px + env(safe-area-inset-bottom) + var(--space-3));
+  inset-inline-end: var(--space-5);
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 48px;
+  padding: var(--space-3) var(--space-5);
+  font-weight: 600;
+  color: var(--color-ink-inverse);
+  background: var(--color-ink-primary);
+  border: 1px solid var(--color-ink-primary);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 4px 12px rgba(26, 23, 20, 0.08);
+  text-decoration: none;
+}
+
+.today-add-piece:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.today-add-piece--inline {
+  position: static;
+  margin-block-start: var(--space-4);
+}
+
+/* ---- The failure + brand-new-shop shells -------------------------------------------------- */
+.today-whole-failure,
+.today-empty-shop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-inline-size: 40rem;
+}
+
+.today-failure__title,
+.today-empty__title {
+  margin: 0;
+  font-size: var(--type-heading-m-size);
+  line-height: var(--type-heading-m-line);
+  font-weight: 600;
+}
+
+.today-failure__links {
+  display: flex;
+  gap: var(--space-4);
+}
+
+/* ============================================================================================ */
+/* The Console form pattern (phase 34d). Explicit Save only; generous padding, clear type scale,   */
+/* tasteful accent, hairlines. Status carried by TEXT, targets ≥ 44px, focus ring never removed.   */
+/* ============================================================================================ */
+
+.console-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-inline-size: 44rem;
+}
+
+.console-form__fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.console-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.console-form__label {
+  font-size: var(--type-label-size);
+  font-weight: 500;
+  color: var(--color-ink-primary);
+}
+
+.console-form__guarded-flag {
+  font-weight: 400;
+  color: var(--color-ink-muted);
+}
+
+.console-form__input,
+.console-form__textarea {
+  font: inherit;
+  font-size: var(--type-body-m-size);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-ink-primary);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+}
+
+.console-form__textarea {
+  min-block-size: 6rem;
+  resize: vertical;
+  line-height: var(--type-body-m-line);
+}
+
+.console-form__hint {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-muted);
+}
+
+/* The restore note: "I brought back what you had typed." + Discard. A standing status, not an alert. */
+.console-form__restored {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-accent-wash);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.console-form__restored-note {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  color: var(--color-ink-primary);
+}
+
+.console-form__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.console-form__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-size: var(--type-label-size);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.console-form__button:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+
+.console-form__button--primary {
+  color: var(--color-ink-inverse);
+  background: var(--color-ink-primary);
+  border-color: var(--color-ink-primary);
+}
+
+.console-form__button--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.console-form__button--quiet {
+  border-color: transparent;
+  color: var(--color-accent);
+}
+
+.console-form__button:disabled {
+  color: var(--color-ink-muted);
+  background: transparent;
+  border-color: var(--color-line-hairline);
+  cursor: not-allowed;
+}
+
+.console-form__disabled {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  color: var(--color-status-warning);
+}
+
+.console-form__ok {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  font-weight: 500;
+  color: var(--color-status-success);
+}
+
+.console-form__err {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  font-weight: 500;
+  color: var(--color-status-danger);
+}
+
+/* ---- The stale-version conflict dialog (a native modal <dialog>) --------------------------- */
+.console-conflict {
+  inline-size: min(34rem, 100vw);
+  max-inline-size: 100vw;
+  padding: 0;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-page);
+  color: var(--color-ink-primary);
+  box-shadow: 0 12px 32px rgba(26, 23, 20, 0.12);
+}
+
+.console-conflict::backdrop {
+  background: rgba(26, 23, 20, 0.45);
+}
+
+.console-conflict__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+
+.console-conflict__title {
+  margin: 0;
+  font-size: var(--type-heading-m-size);
+  line-height: var(--type-heading-m-line);
+  font-weight: 600;
+}
+
+.console-conflict__lede {
+  margin: 0;
+  color: var(--color-ink-secondary);
+}
+
+.console-conflict__fields {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.console-conflict__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-sm);
+}
+
+.console-conflict__field-label {
+  margin: 0 0 var(--space-1);
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.console-conflict__mine,
+.console-conflict__theirs {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  font-size: var(--type-body-m-size);
+}
+
+.console-conflict__who {
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.console-conflict__value {
+  overflow-wrap: anywhere;
+}
+
+.console-conflict__attribution {
+  color: var(--color-ink-muted);
+  font-size: var(--type-body-s-size);
+}
+
+.console-conflict__disabled {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  color: var(--color-status-warning);
+}
+
+.console-conflict__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ---- The dev-only harness (_dev/console-form) --------------------------------------------- */
+.console-harness {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-inline-size: 44rem;
+}
+
+.console-harness__title {
+  margin: 0;
+  font-size: var(--type-heading-l-size);
+  line-height: var(--type-heading-l-line);
+  font-weight: 600;
+}
+
+.console-harness__note {
+  margin: 0;
+  color: var(--color-ink-secondary);
+}
+
+/* ============================================================================================ */
+/* ≥ bp.lg: the persistent left rail replaces the bottom bar (same destinations, same order).     */
+/* ============================================================================================ */
+@media (min-width: 1024px) {
+  .console-shell {
+    display: grid;
+    grid-template-columns: 16rem 1fr;
+    grid-template-rows: auto 1fr;
+  }
+
+  .console-header {
+    grid-column: 1 / -1;
+  }
+
+  .console-rail {
+    display: block;
+    grid-row: 2;
+    padding: var(--space-4) var(--space-3);
+    border-inline-end: 1px solid var(--color-line-hairline);
+    background: var(--color-surface-page);
+  }
+
+  .console-banners {
+    grid-column: 2;
+  }
+
+  .console-main {
+    grid-column: 2;
+    grid-row: 2;
+    padding-block-end: var(--space-12);
+  }
+
+  .console-bottombar {
+    display: none;
+  }
+
+  /* No bottom bar at this width, so the sticky action sits at the page corner instead. */
+  .today-add-piece {
+    inset-block-end: calc(var(--space-6) + env(safe-area-inset-bottom));
+    inset-inline-end: var(--space-8);
+  }
+}
+
+/* ============================================================================================ */
+/* Below: the phase 30/31 sign-in, setup and security surfaces — unchanged in behaviour, now      */
+/* able to reference the tokens above where they used `inherit`. Kept verbatim otherwise.         */
+/* ============================================================================================ */
+
+.signin {
+  margin: 0 auto;
+  max-inline-size: 28rem;
+}
+
+.signin__button,
+.setup__button,
+.security__button {
+  font: inherit;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.signin__link {
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  min-block-size: 1.5rem;
+  padding: 0.5rem 0;
+  text-decoration: underline;
+}
+
+.console-banners {
+  margin: 0 auto 1.5rem;
+  max-inline-size: 40rem;
+}
+
+.console-banner {
+  border-block-end: 1px solid;
+  font-weight: 600;
+  margin: 0 0 0.75rem;
+  padding-block-end: 0.75rem;
+}
+
+.security {
+  margin: 0 auto;
+  max-inline-size: 40rem;
+}
+
+.security__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.security__row {
+  border-block-end: 1px solid;
+  margin-block-end: 1rem;
+  padding-block-end: 1rem;
+}
+
+.security__name {
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.security__meta {
+  margin: 0 0 0.25rem;
+  overflow-wrap: anywhere;
+}
+
+.setup {
+  margin: 0 auto;
+  max-inline-size: 34rem;
+}
+
+.setup__button--link {
+  display: inline-block;
+  text-align: center;
+}
+
+.setup__label {
+  display: block;
+  margin-block-end: 0.25rem;
+}
+
+.setup__input {
+  font: inherit;
+  font-size: 1rem;
+  inline-size: 100%;
+  min-block-size: 2.75rem;
+  padding: 0.5rem;
+}
+
+.setup__codes {
+  font-variant-numeric: tabular-nums;
+  line-height: 1.8;
+}
+
+.setup__devices {
+  padding-inline-start: 1.25rem;
+}
+
+@media print {
+  .setup__button,
+  .setup__input,
+  .setup__label,
+  .setup__hint,
+  .setup__status,
+  .setup__warning,
+  .setup__devices {
+    display: none;
+  }
+
+  .setup__codes {
+    font-size: 1.25rem;
+    line-height: 2.2;
+  }
+}
+
+/* ============================================================================================ */
+/* Phase 35f — the products list, the three-question start, and the product editor.               */
+/* Tokens only (canon §9); every interactive target >= 44x44; body copy at the 16px floor.        */
+/* ============================================================================================ */
+
+/* ---- The products list (§2.1) ------------------------------------------------------------- */
+.product-list {
+  max-inline-size: 56rem;
+}
+
+.product-list__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-block-end: var(--space-6);
+}
+
+.product-list__heading {
+  margin: 0;
+  font-size: var(--type-heading-l-size);
+  line-height: var(--type-heading-l-line);
+  font-weight: 600;
+}
+
+.product-list__empty {
+  margin: var(--space-6) 0;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+.product-list__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.product-list__link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-block-size: 44px;
+  padding: var(--space-3);
+  color: var(--color-ink-primary);
+  text-decoration: none;
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-page);
+}
+
+.product-list__link:hover {
+  background: var(--color-surface-raised);
+}
+
+.product-list__thumb {
+  flex: 0 0 auto;
+  inline-size: 64px;
+  block-size: 64px;
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+}
+
+.product-list__thumb-img {
+  inline-size: 64px;
+  block-size: 64px;
+  object-fit: cover;
+  display: block;
+}
+
+.product-list__thumb-placeholder {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  background: var(--color-surface-sunken);
+}
+
+.product-list__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.product-list__title {
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.product-list__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--type-body-m-size);
+  color: var(--color-ink-secondary);
+}
+
+.product-list__dot {
+  color: var(--color-ink-muted);
+}
+
+.product-list__status[data-status="PUBLISHED"] {
+  color: var(--color-status-success);
+}
+
+.product-list__status[data-status="ARCHIVED"] {
+  color: var(--color-ink-muted);
+}
+
+.product-list__price {
+  font-variant-numeric: tabular-nums;
+}
+
+.product-list__aside {
+  margin-block-start: var(--space-8);
+  font-size: var(--type-body-m-size);
+  color: var(--color-ink-secondary);
+}
+
+.product-list__aside a {
+  color: var(--color-accent);
+}
+
+/* ---- The three-question start (§2.2) ------------------------------------------------------ */
+.new-product-page {
+  max-inline-size: 40rem;
+}
+
+.new-product-page__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-heading-l-size);
+  line-height: var(--type-heading-l-line);
+  font-weight: 600;
+}
+
+.new-product-page__lede {
+  margin: 0 0 var(--space-8);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+.new-product {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+.new-product__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.new-product__label {
+  font-size: var(--type-body-m-size);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  padding: 0;
+}
+
+.new-product__input {
+  font: inherit;
+  font-size: var(--type-body-m-size);
+  inline-size: 100%;
+  min-block-size: 44px;
+  padding: var(--space-3) var(--space-4);
+  color: var(--color-ink-primary);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+}
+
+.new-product__kinds {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.new-product__kind {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-block-size: 44px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-page);
+  cursor: pointer;
+}
+
+.new-product__kind:hover {
+  background: var(--color-surface-raised);
+}
+
+.new-product__kind input {
+  margin-block-start: var(--space-1);
+  inline-size: 20px;
+  block-size: 20px;
+  flex: 0 0 auto;
+}
+
+.new-product__kind-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.new-product__kind-label {
+  font-size: var(--type-body-m-size);
+  font-weight: 600;
+}
+
+.new-product__kind-line {
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+.new-product__note {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-muted);
+}
+
+.new-product__error {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  color: var(--color-status-danger);
+}
+
+/* ---- The editor shell (§2.3) -------------------------------------------------------------- */
+.editor {
+  max-inline-size: 48rem;
+}
+
+.editor__head {
+  margin-block-end: var(--space-5);
+}
+
+.editor__eyebrow {
+  margin: 0 0 var(--space-1);
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.editor__title {
+  margin: 0;
+  font-size: var(--type-heading-l-size);
+  line-height: var(--type-heading-l-line);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.editor__panels {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-block-start: var(--space-8);
+}
+
+/* The checklist is the page's PINNED spine (§2.3). */
+.publish-checklist {
+  position: sticky;
+  inset-block-start: var(--space-2);
+  z-index: 1;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-md);
+}
+
+.publish-checklist__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-heading-s-size);
+  line-height: var(--type-heading-s-line);
+  font-weight: 600;
+}
+
+.publish-checklist__count {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+.publish-checklist__items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* Capped so the pinned checklist never dominates a phone screen or covers the panels' controls
+     below it when they scroll under it; the list scrolls internally past this. */
+  max-block-size: 38vh;
+  overflow-y: auto;
+}
+
+.publish-checklist__item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-3);
+  border-block-end: 1px solid var(--color-line-hairline);
+}
+
+.publish-checklist__message {
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-primary);
+}
+
+.publish-checklist__fix {
+  flex: 0 0 auto;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--space-2) var(--space-4);
+  font: inherit;
+  font-size: var(--type-label-size);
+  font-weight: 600;
+  color: var(--color-accent);
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.publish-checklist__fix:hover {
+  background: var(--color-accent-wash);
+}
+
+.publish-checklist__ready-line {
+  margin: 0 0 var(--space-1);
+  font-size: var(--type-body-m-size);
+  font-weight: 600;
+  color: var(--color-status-success);
+}
+
+.publish-checklist__note {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+/* A panel — the basics, the copy, and the honest "more coming" region. */
+.editor-panel {
+  padding: var(--space-5);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-page);
+}
+
+.editor-panel__title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--type-heading-s-size);
+  line-height: var(--type-heading-s-line);
+  font-weight: 600;
+}
+
+.editor-panel__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-end: var(--space-5);
+}
+
+.editor-panel__field--readonly .console-form__input:disabled {
+  color: var(--color-ink-secondary);
+  background: var(--color-surface-sunken);
+  cursor: not-allowed;
+}
+
+.editor-panel__note {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+/* The pending region is a focus target (tabindex=-1); a programmatic focus must be visible. */
+.editor-panel--pending:focus {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+/* ============================================================================================
+ * Phase 35g — the Organisation / Customs / Toy-safety / Price / SEO / Publish panels.
+ * Tokens only; 44px targets; 16px text floor (--type-body-m). Every panel section is a focus
+ * target (tabindex=-1), so a programmatic focus from a "Fix this" link is visible.
+ * ========================================================================================== */
+
+.editor-panel:focus {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+}
+
+.editor-panel__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-4);
+}
+
+.editor-panel__button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: var(--space-3) var(--space-5);
+  font: inherit;
+  font-size: var(--type-label-size);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+  background: transparent;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.editor-panel__button:hover:not(:disabled) {
+  background: var(--color-surface-raised);
+}
+
+.editor-panel__button--primary {
+  color: var(--color-ink-inverse);
+  background: var(--color-ink-primary);
+  border-color: var(--color-ink-primary);
+}
+
+.editor-panel__button--primary:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.editor-panel__button--quiet {
+  border-color: transparent;
+  color: var(--color-accent);
+}
+
+.editor-panel__button:disabled {
+  color: var(--color-ink-muted);
+  background: transparent;
+  border-color: var(--color-line-hairline);
+  cursor: not-allowed;
+}
+
+.editor-panel__fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  border: 0;
+}
+
+.editor-panel__radio {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 44px;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-primary);
+  cursor: pointer;
+}
+
+.editor-panel__warning {
+  margin: var(--space-2) 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-status-warning);
+  background: var(--color-surface-raised);
+  border-inline-start: 2px solid var(--color-status-warning);
+  border-radius: var(--radius-xs);
+}
+
+.editor-panel__preview {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-xs);
+}
+
+.editor-panel__preview-label {
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  color: var(--color-ink-muted);
+}
+
+.console-form__status {
+  margin: var(--space-3) 0 0;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+.publish-panel__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.publish-panel__reason {
+  margin: var(--space-2) 0 0;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-status-warning);
+}
+
+.publish-panel__schedule {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-5);
+}
+
+.publish-panel__refusal {
+  margin-block-start: var(--space-4);
+}
+
+.publish-panel__refusal-lead {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  font-weight: 500;
+  color: var(--color-status-danger);
+}
+
+.price-panel__confirm {
+  margin-block-start: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.price-panel__delta {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  font-weight: 500;
+  color: var(--color-ink-primary);
+}
+
+.price-panel__hint {
+  margin: 0 0 var(--space-3);
+  font-size: var(--type-body-s-size);
+  color: var(--color-status-warning);
+}
+
+.seo-panel__slug-change {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.organisation__category-group {
+  margin-block-end: var(--space-4);
+}
+
+.organisation__category-parent {
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-label-size);
+  font-weight: 600;
+  color: var(--color-ink-secondary);
+}
+
+.organisation__derived-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.organisation__derived-tag {
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-muted);
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-pill);
+}
+
+/* ==============================================================================================
+ * Phase 35h — the resumable photo queue (MediaQueuePanel) and the alt-text panel (AltTextPanel).
+ * Tokens only; 44px targets; 16px text floor; the dominantHex placeholder tints image skeletons.
+ * ============================================================================================ */
+
+.editor-panel__subtitle {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--type-heading-s-size);
+  line-height: var(--type-heading-s-line);
+  font-weight: 600;
+}
+
+/* The two entry points (ADM-046). The file inputs are display:none — the buttons drive them. */
+.media-entry {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.media-entry__file {
+  display: none;
+}
+
+.media-entry__button {
+  flex: 1 1 auto;
+}
+
+/* The honest upload queue — real progress, never a lying spinner. */
+.media-queue {
+  margin-block: var(--space-4);
+}
+
+.media-queue__status {
+  margin: 0 0 var(--space-2);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+}
+
+.media-queue__list,
+.media-failure__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.media-queue__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.media-queue__name,
+.media-failure__why {
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-primary);
+}
+
+.media-queue__bar {
+  flex: 1 1 auto;
+  block-size: 8px;
+  background: var(--color-surface-sunken);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+}
+
+.media-queue__bar-fill {
+  display: block;
+  block-size: 100%;
+  background: var(--color-accent);
+  transition: width var(--motion-base) var(--ease-standard);
+}
+
+.media-queue__pct {
+  min-inline-size: 3.5rem;
+  text-align: end;
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Failures: named, counted, individually retryable. */
+.media-failure {
+  margin-block: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border-inline-start: 2px solid var(--color-status-danger);
+  border-radius: var(--radius-xs);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.media-failure__lead {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.media-failure__item {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.media-failure__why {
+  color: var(--color-status-danger);
+}
+
+/* The eight roles as a checklist with a reason each (FR-PDP-002). */
+.media-roles__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.media-roles__item {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.media-roles__tick {
+  flex: 0 0 auto;
+  inline-size: 1.5rem;
+  font-weight: 600;
+}
+
+.media-roles__tick--on {
+  color: var(--color-status-success);
+}
+
+.media-roles__tick--off {
+  color: var(--color-ink-muted);
+}
+
+.media-roles__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.media-roles__label {
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-primary);
+}
+
+.media-roles__req {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.media-roles__state {
+  color: var(--color-ink-muted);
+}
+
+.media-roles__reason {
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+/* The attached gallery — flat imagery (radius.none), dominantHex placeholder, keyboard reorder. */
+.media-gallery__list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.media-gallery__item {
+  display: flex;
+  gap: var(--space-4);
+  padding-block-end: var(--space-4);
+  border-block-end: 1px solid var(--color-line-hairline);
+}
+
+.media-gallery__thumb,
+.alt-panel__thumb {
+  flex: 0 0 auto;
+  inline-size: 64px;
+  block-size: 64px;
+  background: var(--color-surface-sunken);
+  border: 1px solid var(--color-line-hairline);
+}
+
+.media-gallery__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.media-gallery__role {
+  margin: 0 0 var(--space-1);
+  font-size: var(--type-label-size);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.media-gallery__alt {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+.media-gallery__zoom {
+  margin-block-start: var(--space-2);
+}
+
+.media-gallery__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.media-gallery__position {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.media-gallery__delete {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The alt-text panel — a card per uploaded-but-unattached photograph. */
+.alt-panel__list {
+  list-style: none;
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.alt-panel__card {
+  display: flex;
+  gap: var(--space-4);
+}
+
+.alt-panel__body {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.alt-panel__caption {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--type-label-size);
+  font-weight: 600;
+  color: var(--color-ink-primary);
+}
+
+.alt-panel__needs {
+  padding: var(--space-0-5) var(--space-2);
+  font-size: var(--type-micro-size);
+  letter-spacing: var(--type-micro-tracking);
+  text-transform: uppercase;
+  color: var(--color-status-warning);
+  border: 1px solid var(--color-status-warning);
+  border-radius: var(--radius-xs);
+}

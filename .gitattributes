@@ -1,0 +1,4 @@
+# Prettier is configured with `endOfLine: "lf"`. Without this, Git hands a Windows clone CRLF
+# files and `pnpm format:check` fails on a tree nobody touched.
+* text=auto eol=lf
+pnpm-lock.yaml -diff

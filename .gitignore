@@ -1,0 +1,49 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+# `/build/` is anchored to the repo root on purpose: a bare `build/` also matches docs/build/,
+# which silently untracks the phase prompts and the standing brief.
+.next/
+out/
+dist/
+/build/
+next-env.d.ts
+.turbo/
+*.tsbuildinfo
+
+# test output
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.playwright/
+
+# environment — never commit a real environment file (canon §6.4, PRD §20.8.3)
+.env
+.env.*
+!.env.example
+
+# editor / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.log
+
+# Lighthouse CI reports (phase 13c)
+.lighthouseci/
+
+# Phase 33d — the dev alert sink appends one JSON line per delivery here (never committed).
+.dev-alerts.log
+
+# Internal planning / specification docs — kept locally, not published.
+docs/
+PRD.md
+BUILD-PLAN.md
+RELEASE-PLAN.md
+OVERNIGHT-REPORT.md
+
+# Local tooling / assistant working files.
+.claude/

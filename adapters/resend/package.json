@@ -1,0 +1,21 @@
+{
+  "name": "@repo/adapter-resend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./alert-email": "./alert-email.ts",
+    "./email-port": "./email-port.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*",
+    "@repo/env": "workspace:*",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

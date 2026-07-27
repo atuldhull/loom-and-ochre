@@ -1,0 +1,209 @@
+@import 'tailwindcss';
+
+/* The design system. `tokens.css` declares every canon §9 token as a custom property; `styles.css`
+   is the component layer built from them. Both live in `packages/ui` because the admin origin will
+   consume the same design system, and a second copy of a token is a second source of truth.
+
+   The explicit `layer()` matters: unlayered CSS beats every layer, so without these an unlayered
+   `.ui-button` would out-rank a Tailwind utility and the utilities would silently stop working. */
+@import '../../../../packages/ui/src/tokens/tokens.css' layer(base);
+@import '../../../../packages/ui/src/styles.css' layer(components);
+
+/* Tailwind v4 scans for class names. `packages/ui` is a separate workspace package, so it is not
+   in the default scan root — without this, every class the design system uses is tree-shaken out
+   of the stylesheet and the site renders unstyled. */
+@source '../../../../packages/ui/src';
+
+/*
+ * The Tailwind theme, mapped 1:1 onto the tokens.
+ *
+ * `@theme inline` is load-bearing, not a flourish: a plain `@theme` would re-declare
+ * `--color-accent` in `:root`, and `--color-accent: var(--color-accent)` is a cycle. `inline` makes
+ * the utilities reference the variable that `tokens.css` already declares. **There is not one
+ * literal value below.** Every entry is a `var()`, which is exactly what makes the parity test
+ * meaningful: there is nowhere else for a value to hide.
+ */
+@theme inline {
+  --color-surface-page: var(--color-surface-page);
+  --color-surface-raised: var(--color-surface-raised);
+  --color-surface-sunken: var(--color-surface-sunken);
+  --color-ink-primary: var(--color-ink-primary);
+  --color-ink-secondary: var(--color-ink-secondary);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-ink-inverse: var(--color-ink-inverse);
+  --color-accent: var(--color-accent);
+  --color-accent-hover: var(--color-accent-hover);
+  --color-accent-wash: var(--color-accent-wash);
+  --color-line-hairline: var(--color-line-hairline);
+  --color-line-strong: var(--color-line-strong);
+  --color-status-success: var(--color-status-success);
+  --color-status-warning: var(--color-status-warning);
+  --color-status-danger: var(--color-status-danger);
+  --color-status-sold: var(--color-status-sold);
+  --color-scrim-sold: var(--color-scrim-sold);
+  --color-focus-ring: var(--color-focus-ring);
+
+  --font-display: var(--font-display);
+  --font-text: var(--font-text);
+
+  /* The type scale. Tailwind's `--text-*` namespace carries the size and hangs the line-height,
+     weight and tracking off it, so `text-body-m` is the whole step in one class. */
+  --text-display-xl: var(--type-display-xl-size);
+  --text-display-xl--line-height: var(--type-display-xl-line);
+  --text-display-xl--font-weight: var(--type-display-xl-weight);
+  --text-display-xl--letter-spacing: var(--type-display-xl-tracking);
+  --text-display-l: var(--type-display-l-size);
+  --text-display-l--line-height: var(--type-display-l-line);
+  --text-display-l--font-weight: var(--type-display-l-weight);
+  --text-display-l--letter-spacing: var(--type-display-l-tracking);
+  --text-heading-l: var(--type-heading-l-size);
+  --text-heading-l--line-height: var(--type-heading-l-line);
+  --text-heading-l--font-weight: var(--type-heading-l-weight);
+  --text-heading-l--letter-spacing: var(--type-heading-l-tracking);
+  --text-heading-m: var(--type-heading-m-size);
+  --text-heading-m--line-height: var(--type-heading-m-line);
+  --text-heading-m--font-weight: var(--type-heading-m-weight);
+  --text-heading-m--letter-spacing: var(--type-heading-m-tracking);
+  --text-heading-s: var(--type-heading-s-size);
+  --text-heading-s--line-height: var(--type-heading-s-line);
+  --text-heading-s--font-weight: var(--type-heading-s-weight);
+  --text-heading-s--letter-spacing: var(--type-heading-s-tracking);
+  --text-body-l: var(--type-body-l-size);
+  --text-body-l--line-height: var(--type-body-l-line);
+  --text-body-l--font-weight: var(--type-body-l-weight);
+  --text-body-l--letter-spacing: var(--type-body-l-tracking);
+  --text-body-m: var(--type-body-m-size);
+  --text-body-m--line-height: var(--type-body-m-line);
+  --text-body-m--font-weight: var(--type-body-m-weight);
+  --text-body-m--letter-spacing: var(--type-body-m-tracking);
+  --text-body-s: var(--type-body-s-size);
+  --text-body-s--line-height: var(--type-body-s-line);
+  --text-body-s--font-weight: var(--type-body-s-weight);
+  --text-body-s--letter-spacing: var(--type-body-s-tracking);
+  --text-label: var(--type-label-size);
+  --text-label--line-height: var(--type-label-line);
+  --text-label--font-weight: var(--type-label-weight);
+  --text-label--letter-spacing: var(--type-label-tracking);
+  --text-micro: var(--type-micro-size);
+  --text-micro--line-height: var(--type-micro-line);
+  --text-micro--font-weight: var(--type-micro-weight);
+  --text-micro--letter-spacing: var(--type-micro-tracking);
+  --text-price: var(--type-price-size);
+  --text-price--line-height: var(--type-price-line);
+  --text-price--font-weight: var(--type-price-weight);
+  --text-price--letter-spacing: var(--type-price-tracking);
+
+  /* The spacing scale is declared step by step, and Tailwind's dynamic `--spacing` base is
+     deliberately NOT set. That means `p-7` and `p-13` do not exist — FR-DS-021 ("no value outside
+     the scale ever appears in a layout") is enforced by the framework rather than by a reviewer's
+     memory. There is no `space.7` and no `space.9` in canon, so there is none here. */
+  --spacing-0: var(--space-0);
+  --spacing-0-5: var(--space-0-5);
+  --spacing-1: var(--space-1);
+  --spacing-2: var(--space-2);
+  --spacing-3: var(--space-3);
+  --spacing-4: var(--space-4);
+  --spacing-5: var(--space-5);
+  --spacing-6: var(--space-6);
+  --spacing-8: var(--space-8);
+  --spacing-10: var(--space-10);
+  --spacing-12: var(--space-12);
+  --spacing-16: var(--space-16);
+  --spacing-20: var(--space-20);
+  --spacing-24: var(--space-24);
+  --spacing-32: var(--space-32);
+
+  --radius-none: var(--radius-none);
+  --radius-xs: var(--radius-xs);
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-pill: var(--radius-pill);
+
+  --shadow-0: var(--elevation-0);
+  --shadow-1: var(--elevation-1);
+  --shadow-2: var(--elevation-2);
+  --shadow-3: var(--elevation-3);
+
+  /*
+   * The ONE place a literal appears in this block, and it is not a choice.
+   *
+   * A media query cannot read a custom property — `@media (width >= var(--bp-sm))` is invalid CSS,
+   * and Tailwind emits exactly that if you hand it a `var()`. So the five breakpoints are written
+   * out. That is a duplicated value, which is a drift risk, so it is guarded:
+   * `tests/ui/tailwind-theme.test.ts` asserts these five literals equal `breakpointTokens` in
+   * `tokens.ts`. Change one without the other and the build goes red.
+   */
+  --breakpoint-sm: 480px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --ease-standard: var(--ease-standard);
+  --ease-out: var(--ease-out);
+  --ease-in: var(--ease-in);
+
+  --container-prose: var(--container-prose);
+  --container-content: var(--container-content);
+  --container-wide: var(--container-wide);
+}
+
+@layer base {
+  body {
+    font-family: var(--font-text);
+    font-size: var(--type-body-m-size);
+    line-height: var(--type-body-m-line);
+    color: var(--color-ink-primary);
+    background-color: var(--color-surface-page);
+    /* FR-DS-016: left-aligned, ragged right. Justified text produces rivers at our measures. */
+    text-align: left;
+  }
+
+  /*
+   * A11Y-203 / WCAG 2.4.11 — the sticky header must never cover a focused element.
+   *
+   * 72px is the >= lg header height, and it is the number the PRD names, so it is used at every
+   * breakpoint: over-reserving on a phone costs nothing, and under-reserving hides the thing the
+   * keyboard user just focused. This is an explicit test case, not an assumption.
+   */
+  :target,
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary,
+  [tabindex] {
+    scroll-margin-top: 72px;
+
+    /*
+     * A11Y-002 / WCAG 2.4.11 (phase 7E §2.3) — the mobile sticky Filter/Sort bar sits at the
+     * bottom of the viewport; a focused element must never end up hidden behind it (or have
+     * its focus ring clipped by it). 96px covers the 44px buttons + padding + safe-area with
+     * room to spare, and over-reserving costs nothing.
+     */
+    scroll-margin-bottom: 96px;
+  }
+
+  /* FR-DS-016: `pretty` for prose, `balance` for headings — widow and orphan control that costs
+     nothing and needs no non-breaking-space hacks in the CMS. */
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    text-wrap: balance;
+  }
+
+  /* §13.7.3: `scroll-behavior: smooth` is applied ONLY to in-page anchor jumps, and it is off
+     under reduced motion. A 900ms smooth-scrolled "back to top" is a delay, not a delight. */
+  @media (prefers-reduced-motion: no-preference) {
+    :has(:target) {
+      scroll-behavior: smooth;
+    }
+  }
+}

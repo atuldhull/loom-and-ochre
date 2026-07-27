@@ -1,0 +1,2464 @@
+{
+  "id": "6c4059a0-93d2-4fa2-a5f3-47082d77e03a",
+  "prevId": "1d95eb5a-2a54-4d2b-b53e-354114cfa298",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.AuditLog": {
+      "name": "AuditLog",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "at": {
+          "name": "at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "actorType": {
+          "name": "actorType",
+          "type": "actor_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actorId": {
+          "name": "actorId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "mode": {
+          "name": "mode",
+          "type": "audit_mode",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entityType": {
+          "name": "entityType",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "entityId": {
+          "name": "entityId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "beforeJson": {
+          "name": "beforeJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "afterJson": {
+          "name": "afterJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ip": {
+          "name": "ip",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "userAgent": {
+          "name": "userAgent",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "undoesAuditId": {
+          "name": "undoesAuditId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "AuditLog_entity_idx": {
+          "name": "AuditLog_entity_idx",
+          "columns": [
+            {
+              "expression": "entityType",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "entityId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "AuditLog_actor_idx": {
+          "name": "AuditLog_actor_idx",
+          "columns": [
+            {
+              "expression": "actorId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "AuditLog_action_idx": {
+          "name": "AuditLog_action_idx",
+          "columns": [
+            {
+              "expression": "action",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "AuditLog_undoes_idx": {
+          "name": "AuditLog_undoes_idx",
+          "columns": [
+            {
+              "expression": "undoesAuditId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Edition": {
+      "name": "Edition",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "editionCode": {
+          "name": "editionCode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "editionSize": {
+          "name": "editionSize",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_edition_edition_code": {
+          "name": "uq_edition_edition_code",
+          "nullsNotDistinct": false,
+          "columns": ["editionCode"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chk_edition_size_positive": {
+          "name": "chk_edition_size_positive",
+          "value": "\"editionSize\" > 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.Piece": {
+      "name": "Piece",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "variantId": {
+          "name": "variantId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pieceCode": {
+          "name": "pieceCode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uniqueDimensionsMmJson": {
+          "name": "uniqueDimensionsMmJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "uniqueNotes": {
+          "name": "uniqueNotes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "madeOn": {
+          "name": "madeOn",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "photographedOn": {
+          "name": "photographedOn",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "coaId": {
+          "name": "coaId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "soldOrderLineId": {
+          "name": "soldOrderLineId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_piece_variant_id": {
+          "name": "idx_piece_variant_id",
+          "columns": [
+            {
+              "expression": "variantId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_piece_variant_id": {
+          "name": "fk_piece_variant_id",
+          "tableFrom": "Piece",
+          "tableTo": "ProductVariant",
+          "columnsFrom": ["variantId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_piece_piece_code": {
+          "name": "uq_piece_piece_code",
+          "nullsNotDistinct": false,
+          "columns": ["pieceCode"]
+        },
+        "uq_piece_variant_id": {
+          "name": "uq_piece_variant_id",
+          "nullsNotDistinct": false,
+          "columns": ["variantId"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Product": {
+      "name": "Product",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "slug": {
+          "name": "slug",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subtitle": {
+          "name": "subtitle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "descriptionHtml": {
+          "name": "descriptionHtml",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "storyHtml": {
+          "name": "storyHtml",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "availabilityType": {
+          "name": "availabilityType",
+          "type": "availability_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "categoryId": {
+          "name": "categoryId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "leadTimeDays": {
+          "name": "leadTimeDays",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "capacitySlotsPerMonth": {
+          "name": "capacitySlotsPerMonth",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "releaseDate": {
+          "name": "releaseDate",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "restockPolicy": {
+          "name": "restockPolicy",
+          "type": "restock_policy",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'NEVER'"
+        },
+        "editionId": {
+          "name": "editionId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "editionNumber": {
+          "name": "editionNumber",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hoursToMake": {
+          "name": "hoursToMake",
+          "type": "numeric(5, 1)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "provenanceItemsJson": {
+          "name": "provenanceItemsJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ageGradingMonthsMin": {
+          "name": "ageGradingMonthsMin",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hasSmallParts": {
+          "name": "hasSmallParts",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "safetyCertificationJson": {
+          "name": "safetyCertificationJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hsCode": {
+          "name": "hsCode",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "countryOfOrigin": {
+          "name": "countryOfOrigin",
+          "type": "char(2)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "materialsDeclaration": {
+          "name": "materialsDeclaration",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "isHandmadeDeclaration": {
+          "name": "isHandmadeDeclaration",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "netWeightGrams": {
+          "name": "netWeightGrams",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customsValueUsdMinor": {
+          "name": "customsValueUsdMinor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "siblingOfProductId": {
+          "name": "siblingOfProductId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isGiftable": {
+          "name": "isGiftable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        },
+        "isPersonalisable": {
+          "name": "isPersonalisable",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "seoTitle": {
+          "name": "seoTitle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seoDescription": {
+          "name": "seoDescription",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "product_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'DRAFT'"
+        },
+        "publishedAt": {
+          "name": "publishedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "soldAt": {
+          "name": "soldAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_product_category_id": {
+          "name": "idx_product_category_id",
+          "columns": [
+            {
+              "expression": "categoryId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_product_edition_id": {
+          "name": "idx_product_edition_id",
+          "columns": [
+            {
+              "expression": "editionId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_product_sibling_of_product_id": {
+          "name": "idx_product_sibling_of_product_id",
+          "columns": [
+            {
+              "expression": "siblingOfProductId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_product_availability_type": {
+          "name": "idx_product_availability_type",
+          "columns": [
+            {
+              "expression": "availabilityType",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_product_category_id_status_published_at": {
+          "name": "idx_product_category_id_status_published_at",
+          "columns": [
+            {
+              "expression": "categoryId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "publishedAt",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_product_status_published_at": {
+          "name": "idx_product_status_published_at",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "publishedAt",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"status\" = 'PUBLISHED' AND \"deletedAt\" IS NULL",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_product_category_id": {
+          "name": "fk_product_category_id",
+          "tableFrom": "Product",
+          "tableTo": "Category",
+          "columnsFrom": ["categoryId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "fk_product_edition_id": {
+          "name": "fk_product_edition_id",
+          "tableFrom": "Product",
+          "tableTo": "Edition",
+          "columnsFrom": ["editionId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "fk_product_sibling_of_product_id": {
+          "name": "fk_product_sibling_of_product_id",
+          "tableFrom": "Product",
+          "tableTo": "Product",
+          "columnsFrom": ["siblingOfProductId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_product_slug": {
+          "name": "uq_product_slug",
+          "nullsNotDistinct": false,
+          "columns": ["slug"]
+        },
+        "uq_product_edition_id_edition_number": {
+          "name": "uq_product_edition_id_edition_number",
+          "nullsNotDistinct": false,
+          "columns": ["editionId", "editionNumber"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chk_product_net_weight_grams_positive": {
+          "name": "chk_product_net_weight_grams_positive",
+          "value": "\"netWeightGrams\" > 0"
+        },
+        "chk_product_customs_value_usd_minor_positive": {
+          "name": "chk_product_customs_value_usd_minor_positive",
+          "value": "\"customsValueUsdMinor\" > 0"
+        },
+        "chk_product_edition_both_or_neither": {
+          "name": "chk_product_edition_both_or_neither",
+          "value": "(\"editionId\" IS NULL) = (\"editionNumber\" IS NULL)"
+        },
+        "chk_product_made_to_order_capacity": {
+          "name": "chk_product_made_to_order_capacity",
+          "value": "\"availabilityType\" <> 'MADE_TO_ORDER' OR \"capacitySlotsPerMonth\" IS NOT NULL"
+        },
+        "chk_product_pre_order_release_date": {
+          "name": "chk_product_pre_order_release_date",
+          "value": "\"availabilityType\" <> 'PRE_ORDER' OR \"releaseDate\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.ProductVariant": {
+      "name": "ProductVariant",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "productId": {
+          "name": "productId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "sku": {
+          "name": "sku",
+          "type": "citext",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "variantSlug": {
+          "name": "variantSlug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "optionValuesJson": {
+          "name": "optionValuesJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "weightGrams": {
+          "name": "weightGrams",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dimensionsMmJson": {
+          "name": "dimensionsMmJson",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "gtin": {
+          "name": "gtin",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "isDefault": {
+          "name": "isDefault",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "idx_product_variant_product_id": {
+          "name": "idx_product_variant_product_id",
+          "columns": [
+            {
+              "expression": "productId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_product_variant_product_id_position": {
+          "name": "idx_product_variant_product_id_position",
+          "columns": [
+            {
+              "expression": "productId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_product_variant_product_id": {
+          "name": "fk_product_variant_product_id",
+          "tableFrom": "ProductVariant",
+          "tableTo": "Product",
+          "columnsFrom": ["productId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_product_variant_sku": {
+          "name": "uq_product_variant_sku",
+          "nullsNotDistinct": false,
+          "columns": ["sku"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.VariantPrice": {
+      "name": "VariantPrice",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "variantId": {
+          "name": "variantId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "currency": {
+          "name": "currency",
+          "type": "char(3)",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "priceMinor": {
+          "name": "priceMinor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "compareAtPriceMinor": {
+          "name": "compareAtPriceMinor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "costFloorMinor": {
+          "name": "costFloorMinor",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_variant_price_variant_id": {
+          "name": "idx_variant_price_variant_id",
+          "columns": [
+            {
+              "expression": "variantId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_variant_price_currency_price_minor": {
+          "name": "idx_variant_price_currency_price_minor",
+          "columns": [
+            {
+              "expression": "currency",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "priceMinor",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_variant_price_variant_id": {
+          "name": "fk_variant_price_variant_id",
+          "tableFrom": "VariantPrice",
+          "tableTo": "ProductVariant",
+          "columnsFrom": ["variantId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_variant_price_variant_id_currency": {
+          "name": "uq_variant_price_variant_id_currency",
+          "nullsNotDistinct": false,
+          "columns": ["variantId", "currency"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chk_variant_price_price_minor_positive": {
+          "name": "chk_variant_price_price_minor_positive",
+          "value": "\"priceMinor\" > 0"
+        },
+        "chk_variant_price_compare_at_price_minor_positive": {
+          "name": "chk_variant_price_compare_at_price_minor_positive",
+          "value": "\"compareAtPriceMinor\" IS NULL OR \"compareAtPriceMinor\" > 0"
+        },
+        "chk_variant_price_cost_floor_minor_positive": {
+          "name": "chk_variant_price_cost_floor_minor_positive",
+          "value": "\"costFloorMinor\" IS NULL OR \"costFloorMinor\" > 0"
+        },
+        "chk_variant_price_currency_v1_domain": {
+          "name": "chk_variant_price_currency_v1_domain",
+          "value": "\"currency\" IN ('INR', 'USD', 'GBP', 'EUR')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.InventoryItem": {
+      "name": "InventoryItem",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "variantId": {
+          "name": "variantId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reservedQuantity": {
+          "name": "reservedQuantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "location": {
+          "name": "location",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'STUDIO'"
+        },
+        "trackInventory": {
+          "name": "trackInventory",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {
+        "idx_inventory_item_variant_id": {
+          "name": "idx_inventory_item_variant_id",
+          "columns": [
+            {
+              "expression": "variantId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_inventory_item_variant_id": {
+          "name": "fk_inventory_item_variant_id",
+          "tableFrom": "InventoryItem",
+          "tableTo": "ProductVariant",
+          "columnsFrom": ["variantId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_inventory_item_variant_id": {
+          "name": "uq_inventory_item_variant_id",
+          "nullsNotDistinct": false,
+          "columns": ["variantId"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chk_inventory_item_quantity_non_negative": {
+          "name": "chk_inventory_item_quantity_non_negative",
+          "value": "\"quantity\" >= 0"
+        },
+        "chk_inventory_item_reserved_quantity_non_negative": {
+          "name": "chk_inventory_item_reserved_quantity_non_negative",
+          "value": "\"reservedQuantity\" >= 0"
+        },
+        "chk_inventory_item_reserved_within_quantity": {
+          "name": "chk_inventory_item_reserved_within_quantity",
+          "value": "\"reservedQuantity\" <= \"quantity\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.Media": {
+      "name": "Media",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "cloudinaryPublicId": {
+          "name": "cloudinaryPublicId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ownerType": {
+          "name": "ownerType",
+          "type": "media_owner_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ownerId": {
+          "name": "ownerId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "media_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "altText": {
+          "name": "altText",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "width": {
+          "name": "width",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "height": {
+          "name": "height",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "dominantHex": {
+          "name": "dominantHex",
+          "type": "char(7)",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "zoomAssetPublicId": {
+          "name": "zoomAssetPublicId",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "isVideo": {
+          "name": "isVideo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "videoDurationSec": {
+          "name": "videoDurationSec",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_media_owner_type_owner_id_position": {
+          "name": "idx_media_owner_type_owner_id_position",
+          "columns": [
+            {
+              "expression": "ownerType",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "ownerId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "chk_media_alt_text_min_length": {
+          "name": "chk_media_alt_text_min_length",
+          "value": "length(trim(\"altText\")) >= 10"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.Redirect": {
+      "name": "Redirect",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "fromPath": {
+          "name": "fromPath",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "toPath": {
+          "name": "toPath",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "statusCode": {
+          "name": "statusCode",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 301
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_redirect_from_path": {
+          "name": "uq_redirect_from_path",
+          "nullsNotDistinct": false,
+          "columns": ["fromPath"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Category": {
+      "name": "Category",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parentId": {
+          "name": "parentId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "depth": {
+          "name": "depth",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seoTitle": {
+          "name": "seoTitle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seoDescription": {
+          "name": "seoDescription",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "heroMediaId": {
+          "name": "heroMediaId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_category_parent_id": {
+          "name": "idx_category_parent_id",
+          "columns": [
+            {
+              "expression": "parentId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_category_hero_media_id": {
+          "name": "idx_category_hero_media_id",
+          "columns": [
+            {
+              "expression": "heroMediaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_category_parent_id": {
+          "name": "fk_category_parent_id",
+          "tableFrom": "Category",
+          "tableTo": "Category",
+          "columnsFrom": ["parentId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "fk_category_hero_media_id": {
+          "name": "fk_category_hero_media_id",
+          "tableFrom": "Category",
+          "tableTo": "Media",
+          "columnsFrom": ["heroMediaId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_category_slug": {
+          "name": "uq_category_slug",
+          "nullsNotDistinct": false,
+          "columns": ["slug"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "chk_category_depth": {
+          "name": "chk_category_depth",
+          "value": "\"depth\" IN (1, 2)"
+        },
+        "chk_category_root_iff_no_parent": {
+          "name": "chk_category_root_iff_no_parent",
+          "value": "(\"depth\" = 1) = (\"parentId\" IS NULL)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.Collection": {
+      "name": "Collection",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "title": {
+          "name": "title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "heroMediaId": {
+          "name": "heroMediaId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "startsAt": {
+          "name": "startsAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "endsAt": {
+          "name": "endsAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "isFeatured": {
+          "name": "isFeatured",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "robots": {
+          "name": "robots",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seoTitle": {
+          "name": "seoTitle",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "seoDescription": {
+          "name": "seoDescription",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "idx_collection_hero_media_id": {
+          "name": "idx_collection_hero_media_id",
+          "columns": [
+            {
+              "expression": "heroMediaId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_collection_hero_media_id": {
+          "name": "fk_collection_hero_media_id",
+          "tableFrom": "Collection",
+          "tableTo": "Media",
+          "columnsFrom": ["heroMediaId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_collection_slug": {
+          "name": "uq_collection_slug",
+          "nullsNotDistinct": false,
+          "columns": ["slug"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.CollectionMember": {
+      "name": "CollectionMember",
+      "schema": "",
+      "columns": {
+        "collectionId": {
+          "name": "collectionId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "productId": {
+          "name": "productId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_collection_member_collection_id": {
+          "name": "idx_collection_member_collection_id",
+          "columns": [
+            {
+              "expression": "collectionId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_collection_member_product_id": {
+          "name": "idx_collection_member_product_id",
+          "columns": [
+            {
+              "expression": "productId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_collection_member_collection_id_position": {
+          "name": "idx_collection_member_collection_id_position",
+          "columns": [
+            {
+              "expression": "collectionId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "position",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_collection_member_collection_id": {
+          "name": "fk_collection_member_collection_id",
+          "tableFrom": "CollectionMember",
+          "tableTo": "Collection",
+          "columnsFrom": ["collectionId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "fk_collection_member_product_id": {
+          "name": "fk_collection_member_product_id",
+          "tableFrom": "CollectionMember",
+          "tableTo": "Product",
+          "columnsFrom": ["productId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "CollectionMember_collectionId_productId_pk": {
+          "name": "CollectionMember_collectionId_productId_pk",
+          "columns": ["collectionId", "productId"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.ProductTag": {
+      "name": "ProductTag",
+      "schema": "",
+      "columns": {
+        "productId": {
+          "name": "productId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tagId": {
+          "name": "tagId",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "idx_product_tag_product_id": {
+          "name": "idx_product_tag_product_id",
+          "columns": [
+            {
+              "expression": "productId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "idx_product_tag_tag_id": {
+          "name": "idx_product_tag_tag_id",
+          "columns": [
+            {
+              "expression": "tagId",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "fk_product_tag_product_id": {
+          "name": "fk_product_tag_product_id",
+          "tableFrom": "ProductTag",
+          "tableTo": "Product",
+          "columnsFrom": ["productId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "fk_product_tag_tag_id": {
+          "name": "fk_product_tag_tag_id",
+          "tableFrom": "ProductTag",
+          "tableTo": "Tag",
+          "columnsFrom": ["tagId"],
+          "columnsTo": ["id"],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {
+        "ProductTag_productId_tagId_pk": {
+          "name": "ProductTag_productId_tagId_pk",
+          "columns": ["productId", "tagId"]
+        }
+      },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.Tag": {
+      "name": "Tag",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "createdAt": {
+          "name": "createdAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updatedAt": {
+          "name": "updatedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "deletedAt": {
+          "name": "deletedAt",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deletedBy": {
+          "name": "deletedBy",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "deleteReason": {
+          "name": "deleteReason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version": {
+          "name": "version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "type": {
+          "name": "type",
+          "type": "tag_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "slug": {
+          "name": "slug",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "isDerived": {
+          "name": "isDerived",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "uq_tag_type_slug": {
+          "name": "uq_tag_type_slug",
+          "nullsNotDistinct": false,
+          "columns": ["type", "slug"]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.actor_type": {
+      "name": "actor_type",
+      "schema": "public",
+      "values": ["OWNER", "STAFF", "CUSTOMER", "SYSTEM"]
+    },
+    "public.admin_role": {
+      "name": "admin_role",
+      "schema": "public",
+      "values": ["OWNER", "STAFF_EDITOR", "STAFF_FULFILMENT", "STAFF_SUPPORT"]
+    },
+    "public.alert_channel": {
+      "name": "alert_channel",
+      "schema": "public",
+      "values": ["EMAIL", "PHONE_CALL"]
+    },
+    "public.alert_type": {
+      "name": "alert_type",
+      "schema": "public",
+      "values": [
+        "NEW_DEVICE_SIGNIN",
+        "PRICE_CHANGE",
+        "DELETION",
+        "REFUND",
+        "PAYOUT_DRIFT",
+        "FAILED_ADMIN_LOGIN_BURST",
+        "RECOVERY_CODE_USED",
+        "KILL_SWITCH_USED"
+      ]
+    },
+    "public.audit_mode": {
+      "name": "audit_mode",
+      "schema": "public",
+      "values": ["CONSOLE", "STUDIO", "SYSTEM", "STOREFRONT"]
+    },
+    "public.availability_type": {
+      "name": "availability_type",
+      "schema": "public",
+      "values": ["ONE_OF_A_KIND", "LIMITED_STOCK", "MADE_TO_ORDER", "PRE_ORDER", "SOLD_ARCHIVED"]
+    },
+    "public.commission_status": {
+      "name": "commission_status",
+      "schema": "public",
+      "values": [
+        "SUBMITTED",
+        "IN_REVIEW",
+        "DECLINED",
+        "QUOTED",
+        "AWAITING_DEPOSIT",
+        "DEPOSIT_PAID",
+        "IN_PROGRESS",
+        "PROOF_SENT",
+        "REVISION_REQUESTED",
+        "APPROVED",
+        "AWAITING_BALANCE",
+        "FULFILLED",
+        "CANCELLED_BY_CUSTOMER",
+        "CANCELLED_BY_STUDIO"
+      ]
+    },
+    "public.consent_purpose": {
+      "name": "consent_purpose",
+      "schema": "public",
+      "values": ["ANALYTICS", "AD_STORAGE", "AD_USER_DATA", "AD_PERSONALIZATION", "MARKETING_EMAIL"]
+    },
+    "public.coupon_applies_to": {
+      "name": "coupon_applies_to",
+      "schema": "public",
+      "values": ["ORDER", "COLLECTION", "PRODUCT"]
+    },
+    "public.coupon_purpose": {
+      "name": "coupon_purpose",
+      "schema": "public",
+      "values": [
+        "WELCOME",
+        "WAITLIST_RECOVERY",
+        "REVIEW_THANKYOU",
+        "TRADE_RATE",
+        "SERVICE_RECOVERY"
+      ]
+    },
+    "public.coupon_type": {
+      "name": "coupon_type",
+      "schema": "public",
+      "values": ["PERCENT", "FIXED", "FREE_SHIPPING"]
+    },
+    "public.enquiry_author_type": {
+      "name": "enquiry_author_type",
+      "schema": "public",
+      "values": ["CUSTOMER", "OWNER", "SYSTEM"]
+    },
+    "public.enquiry_direction": {
+      "name": "enquiry_direction",
+      "schema": "public",
+      "values": ["INBOUND", "OUTBOUND"]
+    },
+    "public.enquiry_thread_type": {
+      "name": "enquiry_thread_type",
+      "schema": "public",
+      "values": ["COMMISSION", "TRADE", "SUPPORT"]
+    },
+    "public.fulfillment_status": {
+      "name": "fulfillment_status",
+      "schema": "public",
+      "values": [
+        "UNFULFILLED",
+        "IN_PRODUCTION",
+        "READY",
+        "PARTIALLY_FULFILLED",
+        "FULFILLED",
+        "IN_TRANSIT",
+        "DELIVERED",
+        "RETURN_REQUESTED",
+        "RETURNED",
+        "LOST_OR_DAMAGED"
+      ]
+    },
+    "public.hold_reason": {
+      "name": "hold_reason",
+      "schema": "public",
+      "values": [
+        "FAILED_ADDRESS",
+        "CUSTOMS_QUERY",
+        "AWAITING_CUSTOMER_ANSWER",
+        "MATERIALS_OUT_OF_STOCK",
+        "RETURN_OPENED",
+        "LOST_IN_TRANSIT",
+        "CHARGEBACK_RAISED"
+      ]
+    },
+    "public.media_owner_type": {
+      "name": "media_owner_type",
+      "schema": "public",
+      "values": ["PRODUCT", "PIECE", "COLLECTION", "JOURNAL", "REVIEW", "COMMISSION", "RETURN"]
+    },
+    "public.media_role": {
+      "name": "media_role",
+      "schema": "public",
+      "values": [
+        "HERO",
+        "IN_ROOM_AT_SCALE",
+        "IN_HAND_ON_BODY",
+        "TEXTURE_MACRO",
+        "REVERSE_EDGES_SIGNATURE",
+        "MAKERS_MARK",
+        "PROCESS",
+        "PACKAGING"
+      ]
+    },
+    "public.order_channel": {
+      "name": "order_channel",
+      "schema": "public",
+      "values": ["WEB", "CONSOLE", "STUDIO"]
+    },
+    "public.order_status": {
+      "name": "order_status",
+      "schema": "public",
+      "values": [
+        "DRAFT",
+        "AWAITING_PAYMENT",
+        "PLACED",
+        "CONFIRMED",
+        "IN_PRODUCTION",
+        "AWAITING_APPROVAL",
+        "READY_TO_SHIP",
+        "SHIPPED",
+        "DELIVERED",
+        "COMPLETED",
+        "ON_HOLD",
+        "CANCELLED"
+      ]
+    },
+    "public.payment_gateway": {
+      "name": "payment_gateway",
+      "schema": "public",
+      "values": ["RAZORPAY", "STRIPE"]
+    },
+    "public.payment_kind": {
+      "name": "payment_kind",
+      "schema": "public",
+      "values": ["DEPOSIT", "BALANCE", "FULL"]
+    },
+    "public.payment_method": {
+      "name": "payment_method",
+      "schema": "public",
+      "values": ["UPI", "CARD", "NETBANKING", "WALLET", "APPLE_PAY", "GOOGLE_PAY", "COD"]
+    },
+    "public.payment_status": {
+      "name": "payment_status",
+      "schema": "public",
+      "values": [
+        "UNPAID",
+        "AUTHORIZED",
+        "DEPOSIT_PAID",
+        "PARTIALLY_PAID",
+        "PAID",
+        "PARTIALLY_REFUNDED",
+        "REFUNDED",
+        "FAILED",
+        "EXPIRED",
+        "CHARGEBACK"
+      ]
+    },
+    "public.product_status": {
+      "name": "product_status",
+      "schema": "public",
+      "values": ["DRAFT", "SCHEDULED", "PUBLISHED", "ARCHIVED"]
+    },
+    "public.reservation_status": {
+      "name": "reservation_status",
+      "schema": "public",
+      "values": ["ACTIVE", "CONSUMED", "EXPIRED", "RELEASED"]
+    },
+    "public.restock_policy": {
+      "name": "restock_policy",
+      "schema": "public",
+      "values": ["NEVER", "SMALL_BATCHES"]
+    },
+    "public.return_reason": {
+      "name": "return_reason",
+      "schema": "public",
+      "values": ["DAMAGED_IN_TRANSIT", "NOT_AS_EXPECTED", "WRONG_SCALE_FOR_SPACE", "CHANGED_MIND"]
+    },
+    "public.return_resolution": {
+      "name": "return_resolution",
+      "schema": "public",
+      "values": ["REPLACE", "REPAIR", "REFUND"]
+    },
+    "public.return_status": {
+      "name": "return_status",
+      "schema": "public",
+      "values": ["REQUESTED", "APPROVED", "IN_TRANSIT", "RECEIVED", "REFUNDED", "REJECTED"]
+    },
+    "public.review_status": {
+      "name": "review_status",
+      "schema": "public",
+      "values": ["PENDING", "PUBLISHED", "REJECTED"]
+    },
+    "public.session_subject_type": {
+      "name": "session_subject_type",
+      "schema": "public",
+      "values": ["CUSTOMER", "ADMIN"]
+    },
+    "public.setting_scope": {
+      "name": "setting_scope",
+      "schema": "public",
+      "values": ["GLOBAL", "MARKET"]
+    },
+    "public.tag_type": {
+      "name": "tag_type",
+      "schema": "public",
+      "values": [
+        "material",
+        "technique",
+        "colour-family",
+        "room",
+        "occasion",
+        "size-class",
+        "price-band",
+        "availability-type",
+        "care"
+      ]
+    },
+    "public.waitlist_type": {
+      "name": "waitlist_type",
+      "schema": "public",
+      "values": ["BACK_IN_STOCK", "SIMILAR_PIECE", "NEW_DROP", "PRE_ORDER_RELEASE"]
+    },
+    "public.webhook_source": {
+      "name": "webhook_source",
+      "schema": "public",
+      "values": ["RAZORPAY", "STRIPE", "SHIPROCKET", "SANITY"]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -1,0 +1,221 @@
+name: CI
+
+on: [push, pull_request]
+
+# A superseded run is wasted money and a confusing signal.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Every `uses:` is pinned to a 40-character commit SHA (PRD §20.9.1 stage 1).
+# A tag is mutable, and a mutable tag is a supply-chain hole.
+
+# Phase 14e: `FORM_HONEYPOT_PEPPER` is REQUIRED by the env schema with no default, so the app
+# (and anything importing @repo/env) refuses to boot without it — that is the point of it. This
+# is a CI PLACEHOLDER, not a secret: the honeypot it peppers guards nothing in CI, and a real
+# deployment sets a real value in the platform's secret store. Declared once, workflow-wide, so
+# no job can quietly forget it.
+# Phase 15c: `REVALIDATE_SECRET` is REQUIRED by the env schema with no default for the same
+# reason — the route it guards can rewrite what Bing is told to crawl, so a fallback value would
+# BE the secret in production. Another CI PLACEHOLDER, never a real key. `INDEXNOW_KEY` is
+# deliberately ABSENT here: unset is the supported default and CI must prove the app boots,
+# builds and tests with no key at all (§5 AC 5).
+env:
+  FORM_HONEYPOT_PEPPER: ci-placeholder-form-honeypot-pepper
+  REVALIDATE_SECRET: ci-placeholder-revalidate-secret-000000
+
+jobs:
+  typecheck:
+    name: typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+
+  lint:
+    name: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      # The two money guards need no database (Phase 3 §2.5): a Minor column that is not
+      # bigint, or a core/money signature taking a bare number, fails the build by name.
+      - run: pnpm tsx scripts/check-money-columns.ts
+      - run: pnpm tsx scripts/check-money-signatures.ts
+      # Phase 12A §2.2 — the DM-10 CMS boundary: the build fails the moment a price-, stock-,
+      # availability-, customer-, order-, payment- or permission-shaped field appears in any
+      # Sanity schema type. This is the only thing standing between Sanity and a price.
+      - name: dm-10-cms-boundary
+        run: pnpm assert:dm-10
+      # Phase 14g §3.2 — the dead-link gate (RELEASE-PLAN deviation D1). It is part of
+      # `pnpm check`, but this workflow runs the individual commands rather than `pnpm check`,
+      # so without this step the gate would never have run in CI at all — and a gate that only
+      # runs when someone remembers to is the manual step §3.2 forbids.
+      - name: dead-link-gate
+        run: pnpm check:dead-links
+      # Phase 30c §2.2 — the three bundle assertions (SEC-201, SEC-207, SEC-212; canon §6 rule 7:
+      # *the public bundle contains zero admin code — CI asserts it*). They walk source, not a
+      # build, so they run in this job and gate every PR rather than waiting on the build job.
+      # 1: no public route reaches apps/console/** or packages/core/src/admin-auth/**.
+      # 2: none of the eight admin tokens is reachable from the public origin.
+      # 3: the converse — no payment SDK and no /checkout or /cart route on the admin origin.
+      - name: public-bundle-assertions
+        run: pnpm check:public-bundle
+      - name: admin-bundle-assertion
+        run: pnpm check:admin-bundle
+      # Phase 32c §2.5 — the ONE WRITE PATH (_context.md §8, D4). Every exported async function
+      # under apps/console/src/actions/** is produced by defineAction(), or the build fails
+      # naming the file and the symbol. It walks source and needs no database, so it gates every
+      # PR here rather than waiting on the db job.
+      - name: one-write-path-guard
+        run: pnpm check:one-write-path
+      # Phase 34e §2.4 — the RUNBOOK COVERAGE gate (NFR-OPS-001, AC-3/AC-4/AC-5). Every GUARDED
+      # admin action (price change, deletion, studio unlock) must have a plain-language "how do I…"
+      # entry in `apps/console/content/runbook/`, or the build goes red naming the gap. It reads the
+      # LIVE action registry — so a guarded action added later with no edit to the script still trips
+      # it — and needs no database, so it gates every PR here in `lint` beside the other source guards.
+      # It is part of `pnpm check`; run explicitly here because this workflow runs the commands one by one.
+      - name: runbook-coverage-gate
+        run: pnpm ci:runbook
+
+  unit:
+    name: unit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The db project needs a real Postgres and runs in the `db` job; a missing
+      # DATABASE_URL here would fail loudly by design, so the unit job scopes to the
+      # database-free projects.
+      # Phase 30c: `admin-console` joins the list. Until now the console's specs — the frozen
+      # 404, the security headers and 30b's fail-closed sign-in limiter, which is AUTH code at
+      # a ≥95% branch gate — ran only inside the db job's `pnpm test`, so nothing about the
+      # admin origin gated a PR on its own. It needs no database.
+      - run: pnpm vitest run --project core --project tooling --project ui --project admin-console
+
+  # Integration: the append-only AuditLog grants and triggers, the enum inventory, and the
+  # updatedAt trigger are proven against a real Postgres — the same compose file developers
+  # run locally, so CI and local cannot drift (images pinned by digest in the compose file).
+  db:
+    name: db
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose -f docker-compose.dev.yml up -d --wait
+      - name: Write .env for the db stack
+        run: |
+          echo "DATABASE_URL=postgres://bua:bua@127.0.0.1:55432/bua" > .env
+          echo "DATABASE_URL_UNPOOLED=postgres://bua:bua@127.0.0.1:55432/bua" >> .env
+      - run: pnpm db:migrate
+      # A second run must be a no-op that exits 0 — every migration is re-runnable (AC 1).
+      - run: pnpm db:migrate
+      # Phase 32b §2.5 — the append-only guard (SEC-246, DM-05). `bua_app` holds no UPDATE, no
+      # DELETE and no TRUNCATE on "AuditLog", and audit_log_immutable()'s two triggers are still
+      # attached and enabled. It is part of `pnpm check`, but this workflow runs the individual
+      # commands, and it needs the real database — so it runs HERE, right after the migration
+      # that could have broken it. A guard that only ever ran on somebody's laptop is not a guard.
+      - name: audit-log-append-only-guard
+        run: pnpm check:audit-grants
+      - run: pnpm test
+      # Phase 10D §2.6 — the structured-data gate (SD-F / SEO-25): seed the same compose
+      # Postgres this job already booted, boot the app against it, parse every ld+json on
+      # the three fixture PDPs and fail the job on a single error.
+      - run: pnpm db:seed
+      - run: pnpm check:structured-data
+
+  build:
+    name: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+        env:
+          BUILD_SHA: ${{ github.sha }}
+          # The env schema requires both at parse time; the build never connects to them.
+          DATABASE_URL: postgres://user:pass@localhost:5432/build-placeholder
+          DATABASE_URL_UNPOOLED: postgres://user:pass@localhost:5432/build-placeholder
+
+  # Phase 13c §2.5 — the §18.2 Home performance budget, asserted on every push and FAILING the
+  # build on breach (not measured once by hand). The budget is asserted WARM: this job boots the
+  # DB, boots a local Redis-REST shim, warms the last-good cache (`pnpm sanity:seed`), then builds
+  # and drives `/` with all eight modules present. `pnpm lhci` asserts the Core Web Vitals and the
+  # transfer-size / count rows; `pnpm home-budget` asserts the rows Lighthouse cannot express
+  # (parsed JS, inline CSS, blocking scripts, preconnects, font families, the LCP-img structure).
+  # ubuntu-latest ships Google Chrome, which chrome-launcher finds. Fix the page on breach, never
+  # the budget (§2.5). The JS-transferred / parsed rows warn rather than fail — a pre-existing
+  # shell/framework breach whose gate is the owner's call (see scripts/home-budget.mjs).
+  home-budget:
+    name: home-budget
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pnpm/action-setup@a7487c7e89a18df4991f7f222e4898a00d66ddda # v4.1.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: docker compose -f docker-compose.dev.yml up -d --wait
+      - name: Write .env for the db stack
+        run: |
+          echo "DATABASE_URL=postgres://bua:bua@127.0.0.1:55432/bua" > .env
+          echo "DATABASE_URL_UNPOOLED=postgres://bua:bua@127.0.0.1:55432/bua" >> .env
+      - run: pnpm db:migrate
+      - run: pnpm db:seed
+      # Warm the last-good cache the storefront reads, through the shim, so the budget runs against
+      # the real (all-modules) homepage — not the cold shell.
+      - name: Warm the last-good cache
+        run: |
+          node scripts/redis-rest-shim.mjs &
+          for i in $(seq 1 20); do curl -sf http://127.0.0.1:8790 -d '["GET","ping"]' && break || sleep 1; done
+          pnpm sanity:seed
+        env:
+          UPSTASH_REDIS_REST_URL: http://127.0.0.1:8790
+          UPSTASH_REDIS_REST_TOKEN: ci-shim
+      - run: pnpm build
+        env:
+          UPSTASH_REDIS_REST_URL: http://127.0.0.1:8790
+          UPSTASH_REDIS_REST_TOKEN: ci-shim
+      - name: Lighthouse Home budget (CWV + resource summary)
+        run: pnpm lhci
+        env:
+          UPSTASH_REDIS_REST_URL: http://127.0.0.1:8790
+          UPSTASH_REDIS_REST_TOKEN: ci-shim
+      - name: Home budget companion (parsed JS, inline CSS, blocking scripts, preconnects)
+        run: |
+          pnpm --filter @repo/storefront start &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/ -o /dev/null && break || sleep 2; done
+          pnpm home-budget http://localhost:3000/
+        env:
+          UPSTASH_REDIS_REST_URL: http://127.0.0.1:8790
+          UPSTASH_REDIS_REST_TOKEN: ci-shim

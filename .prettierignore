@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+pnpm-lock.yaml
+next-env.d.ts
+
+# The specification. Never reformatted, never touched.
+PRD.md
+BUILD-PLAN.md
+RELEASE-PLAN.md
+docs/

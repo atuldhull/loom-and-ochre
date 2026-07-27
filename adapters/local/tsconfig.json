@@ -1,0 +1,10 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // node-crypto.ts names `node:crypto` (phase 14e §2D) — the Node standard library, not a
+    // vendor SDK. deterministic-embedding.ts remains pure arithmetic and needs none of it.
+    "types": ["node"]
+  },
+  "include": ["**/*.ts"],
+  "exclude": ["node_modules"]
+}

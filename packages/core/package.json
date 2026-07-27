@@ -1,0 +1,34 @@
+{
+  "name": "@repo/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./access": "./src/access/index.ts",
+    "./analytics": "./src/analytics/index.ts",
+    "./console": "./src/console/index.ts",
+    "./actions": "./src/actions/index.ts",
+    "./alerts": "./src/alerts/index.ts",
+    "./admin-auth": "./src/admin-auth/index.ts",
+    "./audit": "./src/audit/index.ts",
+    "./authz": "./src/authz/index.ts",
+    "./pricing": "./src/pricing/index.ts",
+    "./rate-limit": "./src/rate-limit/index.ts",
+    "./runbook": "./src/runbook/index.ts",
+    "./security": "./src/security/index.ts",
+    "./settings": "./src/settings/index.ts",
+    "./soft-delete": "./src/soft-delete/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "vitest": "4.1.10"
+  },
+  "dependencies": {
+    "uuidv7": "1.2.1",
+    "zod": "4.4.3"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@repo/adapter-webauthn",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./simplewebauthn": "./simplewebauthn.ts",
+    "./browser": "./browser.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*",
+    "@simplewebauthn/browser": "13.3.0",
+    "@simplewebauthn/server": "13.3.2"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.1",
+    "typescript": "5.9.3"
+  }
+}

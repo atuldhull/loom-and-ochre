@@ -1,0 +1,38 @@
+{
+  "name": "@repo/console",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --turbopack --port 3001",
+    "build": "next build --turbopack",
+    "start": "next start --port 3001",
+    "typecheck": "next typegen && tsc --noEmit -p tsconfig.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@repo/adapter-better-stack": "workspace:*",
+    "@repo/adapter-cloudinary": "workspace:*",
+    "@repo/adapter-local": "workspace:*",
+    "@repo/adapter-resend": "workspace:*",
+    "@repo/adapter-upstash": "workspace:*",
+    "@repo/adapter-webauthn": "workspace:*",
+    "@repo/core": "workspace:*",
+    "@repo/db": "workspace:*",
+    "@repo/ui": "workspace:*",
+    "dotenv": "17.2.4",
+    "jose": "6.2.3",
+    "next": "16.2.10",
+    "react": "19.2.7",
+    "react-dom": "19.2.7",
+    "server-only": "0.0.1",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.61.1",
+    "@types/node": "22.20.1",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "typescript": "5.9.3"
+  }
+}

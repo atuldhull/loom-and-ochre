@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // core/ is framework-free (canon §3, §8): no DOM, no Node globals, no ambient types.
+    // If someone reaches for `document` or `process` in here, it must not compile.
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/**/*.ts"],
+  "exclude": ["node_modules"]
+}

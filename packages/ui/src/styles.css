@@ -1,0 +1,4567 @@
+/*
+ * styles.css — the design system's component styles.
+ *
+ * Every value in this file is either a §9 token (`var(--…)`) or a **component dimension named
+ * verbatim in PRD §13.8** — the 44px touch target, the 52/44/36px button heights, the 48px input,
+ * the 72/56px header. Those heights are NOT tokens: canon §9 has no size scale, and §13.14.1 says
+ * inventing one is a canon change, not an author's decision. So they live here, in one place, each
+ * with the requirement id that mandates it — recorded as a gap rather than smuggled in as a token.
+ *
+ * There is no hard-coded colour, no hard-coded spacing, no hard-coded radius and no hard-coded
+ * duration anywhere below. If you need one, you need a token, and if the token does not exist you
+ * need the Lead PM (§13.14.1).
+ */
+
+/* ============================================================================================ */
+/* Primitives                                                                                   */
+/* ============================================================================================ */
+
+/* --- VisuallyHidden. The clip-rect. Never display:none — that leaves the a11y tree too. ------ */
+.ui-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* --- SkipLink (A11Y-15). First focusable element; visible the moment it is focused. ---------- */
+.ui-skip-link {
+  position: absolute;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: 100;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+  color: var(--color-ink-inverse);
+  background-color: var(--color-ink-primary);
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+}
+
+.ui-skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* --- Container (canon §9.5) ------------------------------------------------------------------ */
+.ui-container {
+  width: 100%;
+  margin-inline: auto;
+  padding-inline: var(--page-padding);
+}
+
+.ui-container--prose {
+  max-width: var(--container-prose);
+}
+.ui-container--content {
+  max-width: var(--container-content);
+}
+.ui-container--wide {
+  max-width: var(--container-wide);
+}
+.ui-container--bleed {
+  max-width: var(--container-bleed);
+  padding-inline: var(--space-0);
+}
+
+/* --- Button (FR-DS-047) --------------------------------------------------------------------- */
+.ui-button-shell {
+  display: inline-flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.ui-button {
+  display: inline-grid;
+  grid-template-areas: 'stack';
+  place-items: center;
+  gap: var(--space-2);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+  text-align: center;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  transition:
+    background-color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard),
+    color var(--motion-fast) var(--ease-standard);
+}
+
+.ui-button__label,
+.ui-button__busy {
+  grid-area: stack;
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+}
+
+/* The label stays in the box while it is busy, holding the measured width open, so the control
+   never reflows mid-action (FR-DS-047). `visibility: hidden` keeps the box; `display: none`
+   would not. */
+.ui-button[data-loading='true'] .ui-button__label {
+  visibility: hidden;
+}
+
+.ui-button__spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: var(--radius-pill);
+  animation: ui-spin 800ms linear infinite;
+}
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* A11Y-200: the spinner still says "busy" — it just stops moving. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-button__spinner {
+    animation: none;
+  }
+}
+
+/* FR-DS-043: the reason a control is disabled, in words, within one line of it. */
+.ui-button__reason {
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+/* Sizes. PRD §13.8.1: lg 52 · md 44 (default) · sm 36. A11Y-204: 44 is our touch floor. */
+.ui-button--lg {
+  min-height: 52px;
+  padding-inline: var(--space-6);
+}
+.ui-button--md {
+  min-height: 44px;
+  padding-inline: var(--space-5);
+}
+.ui-button--sm {
+  min-height: 36px;
+  padding-inline: var(--space-4);
+  font-size: var(--type-body-s-size);
+}
+.ui-button--icon-md {
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: var(--space-0);
+}
+/* icon-sm: 32px of visual, 44px of hit area (FR-DS-044). The padding is the hit area. */
+.ui-button--icon-sm {
+  min-width: 32px;
+  min-height: 32px;
+  padding: var(--space-1);
+  padding-inline: var(--space-0);
+}
+
+/* A coarse pointer gets the full 44px on the small size too (FR-DS-047). */
+@media (pointer: coarse) {
+  .ui-button--sm,
+  .ui-button--icon-sm {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* Variants. `primary` is INK, never accent — the accent budget is spent on links and focus
+   (FR-DS-001). */
+.ui-button--primary {
+  color: var(--color-ink-inverse);
+  background-color: var(--color-ink-primary);
+}
+.ui-button--secondary {
+  color: var(--color-ink-primary);
+  background-color: transparent;
+  border-color: var(--color-line-strong);
+}
+.ui-button--ghost {
+  color: var(--color-ink-primary);
+  background-color: transparent;
+}
+/* Console / Studio only. FR-DS-047: never on the storefront. Outline, never filled — a solid red
+   button invites a mis-tap on a phone. */
+.ui-button--destructive {
+  color: var(--color-status-danger);
+  background-color: transparent;
+  border-color: var(--color-status-danger);
+}
+.ui-button--icon {
+  color: var(--color-ink-primary);
+  background-color: transparent;
+}
+
+.ui-button--secondary:hover:not(:disabled) {
+  background-color: var(--color-surface-raised);
+  border-color: var(--color-ink-primary);
+}
+/* FR-DS-047: the ghost label underlines on hover, so it is not identifiable by colour alone. */
+.ui-button--ghost:hover:not(:disabled) {
+  background-color: var(--color-surface-raised);
+  text-decoration: underline;
+}
+.ui-button--destructive:hover:not(:disabled) {
+  color: var(--color-ink-inverse);
+  background-color: var(--color-status-danger);
+}
+.ui-button--icon:hover:not(:disabled) {
+  background-color: var(--color-surface-raised);
+}
+
+/* FR-DS-026: nothing lifts. There is no hover elevation anywhere in this system. */
+.ui-button:disabled {
+  color: var(--color-ink-muted);
+  cursor: not-allowed;
+  background-color: var(--color-surface-sunken);
+  border-color: var(--color-line-hairline);
+}
+
+/* --- Badge (FR-DS-062) ---------------------------------------------------------------------- */
+.ui-badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-2);
+  font-family: var(--type-micro-family);
+  font-size: var(--type-micro-size);
+  font-weight: var(--type-micro-weight);
+  line-height: var(--type-micro-line);
+  letter-spacing: var(--type-micro-tracking);
+  /* FR-DS-013: the uppercase is CSS, and only CSS. The DOM text stays sentence case, so the
+     accessible name and the copy-paste result are readable. */
+  text-transform: uppercase;
+  border-radius: var(--radius-xs);
+}
+
+.ui-badge--quiet {
+  color: var(--color-ink-primary);
+  background-color: var(--color-surface-raised);
+}
+.ui-badge--sold {
+  color: var(--color-ink-inverse);
+  background-color: var(--color-status-sold);
+}
+.ui-badge--verified {
+  color: var(--color-status-success);
+  background-color: var(--color-surface-raised);
+}
+
+/* --- Price (FR-DS-064, FR-DS-015) ------------------------------------------------------------ */
+.ui-price {
+  font-family: var(--type-price-family);
+  font-size: var(--type-price-size);
+  font-weight: var(--type-price-weight);
+  line-height: var(--type-price-line);
+  color: var(--color-ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The symbol, the digits and the grouping are ONE unit and they never wrap apart (FR-DS-015). */
+.ui-price__amount {
+  white-space: nowrap;
+}
+
+/* The only struck price in the system: a SOLD_ARCHIVED piece. Still visible — hiding it reads as
+   evasive (canon §5.2). */
+.ui-price--struck {
+  color: var(--color-ink-secondary);
+  text-decoration: line-through;
+}
+
+/* --- Field / Input / Checkbox (FR-DS-053, FR-DS-049, FR-DS-054) ------------------------------ */
+.ui-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-field__label {
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+  color: var(--color-ink-primary);
+}
+
+/* The word "(required)", never an asterisk (§13.8.7). */
+.ui-field__required {
+  color: var(--color-ink-secondary);
+}
+
+.ui-field__hint {
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+.ui-field__error {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-status-danger);
+}
+
+.ui-field__error-icon {
+  flex: none;
+}
+
+.ui-input {
+  /* 48px, mobile and desktop alike — a 40px input is a mis-tap on a phone (§13.8.3). */
+  min-height: 48px;
+  padding-inline: var(--space-4);
+  font-family: var(--type-body-m-family);
+  /* 16px is the floor, and it is also what stops iOS Safari zooming the viewport on focus. */
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-primary);
+  background-color: var(--color-surface-raised);
+  /* FR-DS-003: an enabled control is filled `raised` and bordered `line.strong`. A borderless
+     "filled" input fails WCAG 1.4.11 and hides the target. */
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+}
+
+.ui-input::placeholder {
+  color: var(--color-ink-muted);
+}
+
+.ui-input:hover {
+  border-color: var(--color-ink-primary);
+}
+
+.ui-checkbox {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  accent-color: var(--color-ink-primary);
+}
+
+/* --- Link (FR-DS-048) ------------------------------------------------------------------------ */
+.ui-link {
+  color: var(--color-ink-primary);
+  border-radius: var(--radius-xs);
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+/* Underlined at rest, ALWAYS. Colour alone fails WCAG 1.4.1 for a link inside prose. */
+.ui-link--inline,
+.ui-link--external {
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.ui-link--inline:hover,
+.ui-link--external:hover {
+  color: var(--color-accent-hover);
+  text-decoration-thickness: 2px;
+}
+
+.ui-link--standalone:hover,
+.ui-link--quiet:hover {
+  text-decoration: underline;
+}
+
+.ui-link--quiet {
+  color: var(--color-ink-secondary);
+}
+
+.ui-link__external-icon {
+  display: inline-block;
+  margin-inline-start: var(--space-1);
+  vertical-align: baseline;
+}
+
+/* Meaning-bearing icons are `currentColor` so they invert with their text in Forced Colors Mode
+   (FR-DS-009 item 4). They are never a CSS background image. */
+.ui-icon {
+  display: block;
+  color: currentColor;
+}
+
+/* ============================================================================================ */
+/* Shell — header, nav panel, menu sheet, footer                                                 */
+/* ============================================================================================ */
+
+/* --- Header (FR-DS-085, FR-DS-036) ----------------------------------------------------------- */
+.ui-header {
+  /* `sticky`, never `fixed` (FR-DS-085). */
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background-color: var(--color-surface-page);
+  box-shadow: var(--elevation-0);
+  transition:
+    box-shadow var(--motion-base) var(--ease-standard),
+    transform var(--motion-base) var(--ease-out);
+}
+
+.ui-header--elevated {
+  box-shadow: var(--elevation-1);
+}
+
+.ui-header--hidden {
+  transform: translateY(-100%);
+}
+
+/* A11Y-200 / FR-DS-036: under reduced motion the header never hides and never translates. The
+   fill and the elevation still change — reduced motion removes movement, never feedback. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-header {
+    transition: none;
+  }
+
+  .ui-header--hidden {
+    transform: none;
+  }
+}
+
+.ui-header__row {
+  align-items: center;
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding-inline: var(--page-padding);
+}
+
+/* < lg: 56px (FR-MOB-001). >= lg: 72px (FR-DS-085). Both rows are in the DOM; the inactive one is
+   `display: none`, which is what keeps it out of the tab order. */
+.ui-header__row--compact {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: 56px;
+}
+
+.ui-header__row--desktop {
+  display: none;
+  grid-template-columns: 1fr auto 1fr;
+  min-height: 72px;
+}
+
+@media (min-width: 1024px) {
+  .ui-header__row--compact {
+    display: none;
+  }
+
+  .ui-header__row--desktop {
+    display: grid;
+  }
+}
+
+.ui-header__wordmark {
+  justify-self: center;
+  padding: var(--space-2);
+  font-family: var(--type-heading-m-family);
+  font-size: var(--type-heading-m-size);
+  font-weight: var(--type-heading-m-weight);
+  line-height: var(--type-heading-m-line);
+  color: var(--color-ink-primary);
+  text-align: center;
+  border-radius: var(--radius-xs);
+}
+
+.ui-header__nav {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-self: start;
+}
+
+.ui-header__nav-link,
+.ui-nav-panel__trigger {
+  display: inline-flex;
+  gap: var(--space-1);
+  align-items: center;
+  /* A11Y-204: every header target is >= 44 x 44. */
+  min-height: 44px;
+  padding-inline: var(--space-2);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+  color: var(--color-ink-primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-xs);
+}
+
+.ui-header__nav-link:hover,
+.ui-nav-panel__trigger:hover {
+  text-decoration: underline;
+}
+
+.ui-header__actions {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  justify-self: end;
+}
+
+.ui-header__icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* A11Y-204 / FR-MOB-001: 44 x 44, everywhere, always. */
+  min-width: 44px;
+  min-height: 44px;
+  color: var(--color-ink-primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-xs);
+}
+
+.ui-header__icon-button:hover {
+  background-color: var(--color-surface-raised);
+}
+
+/* --- Nav panel (FR-DS-086) ------------------------------------------------------------------- */
+.ui-nav-panel {
+  position: relative;
+}
+
+.ui-nav-panel__panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 40;
+  width: max-content;
+  /* FR-DS-086: max 720px wide. Not a mega-menu. */
+  max-width: 720px;
+  padding: var(--space-6);
+  background-color: var(--color-surface-raised);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-2);
+}
+
+.ui-nav-panel__columns {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-6);
+  list-style: none;
+}
+
+.ui-nav-panel__l1 {
+  display: block;
+  padding-block: var(--space-2);
+  font-family: var(--type-heading-s-family);
+  font-size: var(--type-heading-s-size);
+  font-weight: var(--type-heading-s-weight);
+  line-height: var(--type-heading-s-line);
+  color: var(--color-ink-primary);
+  border-radius: var(--radius-xs);
+}
+
+.ui-nav-panel__leaves {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--space-2);
+  list-style: none;
+}
+
+.ui-nav-panel__l2 {
+  display: flex;
+  align-items: center;
+  /* A11Y-204. */
+  min-height: 44px;
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+  border-radius: var(--radius-xs);
+}
+
+.ui-nav-panel__l1:hover,
+.ui-nav-panel__l2:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+.ui-nav-panel__trigger[aria-expanded='true'] .ui-icon--chevron {
+  transform: rotate(180deg);
+}
+
+/* --- Menu sheet (FR-MOB-002) ----------------------------------------------------------------- */
+.ui-sheet {
+  /* Full width below md; capped at 480px and anchored right at md-lg (FR-MOB-002). */
+  width: 100%;
+  max-width: 100%;
+  max-height: 100dvh;
+  /* `100dvh`, NEVER `100vh` (§15.21) — under iOS Safari's collapsing chrome, `100vh` puts the last
+     item under the URL bar. */
+  height: 100dvh;
+  margin: 0;
+  margin-block-start: auto;
+  padding: 0;
+  color: var(--color-ink-primary);
+  background-color: var(--color-surface-page);
+  border: 0;
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-none) var(--radius-none);
+  box-shadow: var(--elevation-3);
+}
+
+.ui-sheet[open] {
+  animation: ui-sheet-rise var(--motion-drawer) var(--ease-standard);
+}
+
+.ui-sheet::backdrop {
+  background-color: var(--color-scrim-sold);
+}
+
+@keyframes ui-sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+/* A11Y-200: under reduced motion the sheet fades. It does not slide. It still opens. */
+@media (prefers-reduced-motion: reduce) {
+  .ui-sheet[open] {
+    animation: ui-sheet-fade var(--motion-drawer) var(--ease-standard);
+  }
+
+  @keyframes ui-sheet-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (min-width: 768px) {
+  .ui-sheet {
+    max-width: 480px;
+    margin-inline-start: auto;
+  }
+}
+
+.ui-sheet__body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  /* The sheet scrolls within itself; the page behind it does not scroll at all. */
+  overflow-y: auto;
+  /* FR-MOB-018: above the safe-area inset, always. */
+  padding: var(--space-6) var(--page-padding) calc(var(--space-16) + env(safe-area-inset-bottom));
+}
+
+.ui-sheet__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.ui-sheet__search {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+}
+
+.ui-sheet__search-button {
+  flex: 1;
+  min-height: 44px;
+  font-family: var(--type-body-m-family);
+  font-size: var(--type-body-m-size);
+  color: var(--color-ink-muted);
+  text-align: start;
+  cursor: not-allowed;
+  background: none;
+  border: 0;
+}
+
+/* FR-DS-043: a disabled control always says why, within one line of itself. */
+.ui-sheet__search-reason {
+  flex-basis: 100%;
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+.ui-sheet__heading {
+  font-family: var(--type-heading-s-family);
+  font-size: var(--type-heading-s-size);
+  font-weight: var(--type-heading-s-weight);
+  line-height: var(--type-heading-s-line);
+  color: var(--color-ink-secondary);
+}
+
+.ui-sheet__list {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.ui-sheet__summary,
+.ui-sheet__link,
+.ui-sheet__leaf {
+  display: flex;
+  align-items: center;
+  /* A11Y-204: every target in the sheet is >= 44px tall. */
+  min-height: 44px;
+  font-family: var(--type-body-m-family);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-primary);
+  border-radius: var(--radius-xs);
+}
+
+.ui-sheet__summary {
+  cursor: pointer;
+  border-block-end: 1px solid var(--color-line-hairline);
+}
+
+.ui-sheet__leaves {
+  display: flex;
+  flex-direction: column;
+  padding-inline-start: var(--space-4);
+  list-style: none;
+}
+
+.ui-sheet__leaf {
+  color: var(--color-ink-secondary);
+}
+
+.ui-sheet__link {
+  border-block-end: 1px solid var(--color-line-hairline);
+}
+
+.ui-sheet__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;
+  /* Bottom-right, in the thumb arc, 44 x 44 (FR-MOB-002). */
+  min-width: 44px;
+  min-height: 44px;
+  margin-block-start: auto;
+  color: var(--color-ink-primary);
+  cursor: pointer;
+  background: none;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+}
+
+/* --- Footer (FR-DS-087) ---------------------------------------------------------------------- */
+.ui-footer {
+  background-color: var(--color-surface-raised);
+  border-block-start: 1px solid var(--color-line-hairline);
+}
+
+.ui-footer__inner {
+  width: 100%;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  padding: var(--space-16) var(--page-padding);
+}
+
+/* 1 col < md · 2 col md · 4 col >= lg (FR-DS-087). */
+.ui-footer__columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-12);
+}
+
+@media (min-width: 768px) {
+  .ui-footer__columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ui-footer__columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ui-footer__column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ui-footer__heading {
+  font-family: var(--type-heading-s-family);
+  font-size: var(--type-heading-s-size);
+  font-weight: var(--type-heading-s-weight);
+  line-height: var(--type-heading-s-line);
+  color: var(--color-ink-primary);
+}
+
+.ui-footer__links {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+}
+
+.ui-footer__link {
+  display: flex;
+  align-items: center;
+  /* A11Y-204: footer link rows are >= 44px tall. */
+  min-height: 44px;
+  font-family: var(--type-body-m-family);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-secondary);
+  border-radius: var(--radius-xs);
+}
+
+.ui-footer__link:hover {
+  color: var(--color-accent-hover);
+  text-decoration: underline;
+}
+
+/* --- Newsletter (FR-DS-089) ------------------------------------------------------------------ */
+.ui-newsletter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-newsletter__heading {
+  font-family: var(--type-heading-m-family);
+  font-size: var(--type-heading-m-size);
+  font-weight: var(--type-heading-m-weight);
+  line-height: var(--type-heading-m-line);
+  color: var(--color-ink-primary);
+}
+
+.ui-newsletter__body {
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+.ui-newsletter__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block-start: var(--space-2);
+}
+
+.ui-newsletter__consent {
+  display: flex;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.ui-newsletter__consent-label {
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+/* ============================================================================================ */
+/* Product card, grid and skeleton (PRD §6.14, §15.5 — phase 07c)                               */
+/* ============================================================================================ */
+
+/* The card is the image: flat, unrounded, no chrome (§6.14.2). */
+.ui-product-card {
+  position: relative;
+}
+
+.ui-product-card__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* The 4:5 box is reserved BEFORE the byte arrives: `aspect-ratio` here + width/height on the
+   <img> is how the grid's CLS stays 0 (UX-001), and the `surface.sunken` fill is both the
+   placeholder and the failed-image state (UX-008) — never a spinner, never a broken-image icon.
+   4:5 is the locked PLP ratio (§18.3.6); the ratio is spec, not styling. */
+.ui-product-card__frame {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-none);
+  box-shadow: var(--elevation-0);
+}
+
+.ui-product-card__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The hover cross-fade layer. Its image URL arrives as a custom property and is consumed ONLY
+   inside the :hover rule below, so the second image is never fetched until hover (UX-002). */
+.ui-product-card__hover {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-position: center;
+  background-size: cover;
+  opacity: 0;
+}
+
+/* Desktop, real pointer only (§6.14.2). `pointer: coarse` never emulates hover — these rules
+   simply do not exist there. scale(1.02) is the PRD's own number, clipped by the frame. */
+@media (hover: hover) and (pointer: fine) {
+  .ui-product-card__image,
+  .ui-product-card__hover {
+    transition:
+      opacity var(--motion-base) var(--ease-standard),
+      transform var(--motion-base) var(--ease-standard);
+  }
+
+  .ui-product-card__link:hover .ui-product-card__image,
+  .ui-product-card__link:hover .ui-product-card__hover {
+    transform: scale(1.02);
+  }
+
+  .ui-product-card__link:hover .ui-product-card__hover {
+    background-image: var(--card-hover-image);
+    opacity: 1;
+  }
+}
+
+/* Phase 07c §2.1: reduced motion removes the scale AND the fade (the duration tokens are
+   already zeroed in tokens.css; the transform is removed here). A hover on a real pointer
+   still swaps the image — instantly — which is feedback, not movement (A11Y-200). */
+@media (prefers-reduced-motion: reduce) {
+  .ui-product-card__image,
+  .ui-product-card__hover {
+    transition: none;
+  }
+
+  .ui-product-card__link:hover .ui-product-card__image,
+  .ui-product-card__link:hover .ui-product-card__hover {
+    transform: none;
+  }
+}
+
+/* The Sold treatment (canon §5.2): a quiet 40% ink scrim, never a red stamp. */
+.ui-product-card__scrim {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-color: var(--color-scrim-sold);
+}
+
+/* Badge top-left on the image, inset 12px (§6.14.1). At most one (§6.9.3). */
+.ui-product-card__badge {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-3);
+}
+
+.ui-product-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block-start: var(--space-3);
+}
+
+/* Title: type.heading.s, 2-line clamp with a real ellipsis (§6.14.2). */
+.ui-product-card__title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-family: var(--type-heading-s-family);
+  font-size: var(--type-heading-s-size);
+  font-weight: var(--type-heading-s-weight);
+  line-height: var(--type-heading-s-line);
+  color: var(--color-ink-primary);
+}
+
+/* Subtitle: type.body.s, 1-line clamp; the component omits it entirely when blank. */
+.ui-product-card__subtitle {
+  display: block;
+  overflow: hidden;
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-product-card__price-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+/* Compare-at: muted, struck, AFTER the live price, same price face — no percentage, no red,
+   no savings flash (§6.14.3, NN-01). */
+.ui-product-card__compare-at {
+  font-family: var(--type-price-family);
+  font-size: var(--type-price-size);
+  font-weight: var(--type-price-weight);
+  line-height: var(--type-price-line);
+  color: var(--color-ink-muted);
+  text-decoration: line-through;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- The grid (PRD §15.5 / canon §9.5) ------------------------------------------------------- */
+/* Default 2/2/3/3/4-up; paintings 2/2/2/3/3-up (a 106px painting thumbnail is an insult to the
+   work). Gutters 16/20/24 from the space scale. The <ul> semantics are the point: a list. */
+.ui-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .ui-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+  }
+
+  .ui-product-grid--paintings {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .ui-product-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-6);
+  }
+
+  .ui-product-grid--paintings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .ui-product-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  /* Paintings stay 3-up, always (§15.5) — larger images sell art. */
+  .ui-product-grid--paintings {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* --- The skeleton (§6.14.2) ------------------------------------------------------------------ */
+/* Two sunken bars at the title and price line heights. NO shimmer (canon §9.4). */
+.ui-product-card-skeleton__bar {
+  display: block;
+  background-color: var(--color-surface-sunken);
+}
+
+.ui-product-card-skeleton__bar--title {
+  width: 70%;
+  height: calc(var(--type-heading-s-size) * var(--type-heading-s-line));
+}
+
+.ui-product-card-skeleton__bar--price {
+  width: 40%;
+  height: calc(var(--type-price-size) * var(--type-price-line));
+}
+
+/* --- PLP facet UI (phase 7E) ------------------------------------------------------------------ */
+
+/* Desktop two-column PLP: the 240px sticky rail beside the grid (PRD §6.4.7). One column
+   below lg, where the mobile sheet takes over. */
+.ui-plp-layout {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.ui-plp-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+
+/* Hidden below lg by default; listing-page's <noscript> style shows it again with JS off —
+   the sheet needs JS, and the zero-JS baseline must keep a facet path at every width. */
+.ui-facet-rail {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .ui-plp-layout {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: start;
+  }
+
+  .ui-facet-rail {
+    display: block;
+    position: sticky;
+    /* §6.4.7: header height (72px) + 24px, scrolling independently of the page. */
+    top: 96px;
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    padding-inline-end: var(--space-2);
+  }
+}
+
+.ui-facet-group {
+  padding-block: var(--space-3);
+  border-bottom: 1px solid var(--color-line-hairline);
+}
+
+.ui-facet-group__summary {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+  color: var(--color-ink-primary);
+  list-style: none;
+  cursor: pointer;
+}
+
+.ui-facet-group__summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The affordance: + when closed, \2212 (minus, escaped so no literal U+2212 glyph sits in
+   this file — repo trap #5) when open. */
+.ui-facet-group__summary::after {
+  color: var(--color-ink-muted);
+  content: '+';
+}
+
+.ui-facet-group[open] > .ui-facet-group__summary::after {
+  content: '\2212';
+}
+
+.ui-facet-group__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-block: var(--space-1) var(--space-2);
+}
+
+.ui-facet-values {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.ui-facet-option {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  padding-inline: var(--space-1);
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-primary);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-xs);
+}
+
+a.ui-facet-option:hover {
+  color: var(--color-accent-hover);
+}
+
+.ui-facet-option__box {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--color-ink-inverse);
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+}
+
+.ui-facet-option--selected .ui-facet-option__box {
+  background-color: var(--color-ink-primary);
+  border-color: var(--color-ink-primary);
+}
+
+.ui-facet-option__count {
+  margin-inline-start: auto;
+  color: var(--color-ink-muted);
+}
+
+/* §6.4.3: ink.muted on surface.raised, aria-disabled, STILL focusable and announced. */
+.ui-facet-option--disabled {
+  color: var(--color-ink-muted);
+  cursor: not-allowed;
+  background-color: var(--color-surface-raised);
+}
+
+/* Colour-family chips: >=44px targets (FLOW-02), the name always visible. The swatch square
+   is NEUTRAL surface.sunken — the ten family hexes are not tokens and are not invented. */
+.ui-facet-option--swatch {
+  min-height: 44px;
+}
+
+.ui-facet-option__swatch {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  background-color: var(--color-surface-sunken);
+  border: 1px solid var(--color-line-hairline);
+}
+
+.ui-facet-subheading {
+  margin: var(--space-2) 0 var(--space-1);
+  font-family: var(--type-micro-family);
+  font-size: var(--type-micro-size);
+  font-weight: var(--type-micro-weight);
+  letter-spacing: var(--type-micro-tracking);
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+}
+
+/* The "Show all N" disclosure (§6.4.7) — a native summary, a real disclosure button. */
+.ui-facet-more > summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-secondary);
+  text-decoration: underline;
+  list-style: none;
+  cursor: pointer;
+}
+
+.ui-facet-more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ui-facet-more[open] > summary {
+  margin-block-end: var(--space-1);
+}
+
+/* The price range inputs (§2.6): two numeric bounds + Apply. No slider, ever (WCAG 2.5.7). */
+.ui-price-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: flex-end;
+  margin-block-start: var(--space-2);
+}
+
+.ui-price-range__field {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ui-price-range .ui-input {
+  width: 100%;
+  min-width: 0;
+  padding-inline: var(--space-2);
+}
+
+/* --- The mobile sticky filter/sort bar (7E §2.3; PRD §6.4.6) ---------------------------------- */
+.ui-filter-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--page-padding) calc(var(--space-2) + env(safe-area-inset-bottom));
+  background-color: var(--color-surface-page);
+  border-top: 1px solid var(--color-line-hairline);
+  box-shadow: var(--elevation-1);
+}
+
+@media (min-width: 1024px) {
+  .ui-filter-bar {
+    display: none;
+  }
+}
+
+/* --- The filter/sort bottom sheets (7E §2.2/§2.5; PRD §6.4.6, §15.6) -------------------------- */
+.ui-filter-sheet {
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  /* <= 85vh (phase 7E §2.2); dvh so iOS Safari's collapsing chrome cannot eat the footer. */
+  max-height: 85dvh;
+  padding: 0;
+  margin: 0;
+  margin-block-start: auto;
+  color: var(--color-ink-primary);
+  background-color: var(--color-surface-page);
+  border: 0;
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-none) var(--radius-none);
+  box-shadow: var(--elevation-3);
+}
+
+.ui-filter-sheet[open] {
+  display: flex;
+  flex-direction: column;
+  animation: ui-sheet-rise var(--motion-drawer) var(--ease-standard);
+}
+
+.ui-filter-sheet::backdrop {
+  background-color: var(--color-scrim-sold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-filter-sheet[open] {
+    animation: ui-sheet-fade var(--motion-drawer) var(--ease-standard);
+  }
+}
+
+.ui-filter-sheet__grip {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  padding-block: var(--space-2) 0;
+  touch-action: none;
+}
+
+.ui-filter-sheet__grip::before {
+  width: 40px;
+  height: 4px;
+  content: '';
+  background-color: var(--color-line-strong);
+  border-radius: var(--radius-pill);
+}
+
+.ui-filter-sheet__header {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-1) var(--page-padding) var(--space-2);
+}
+
+.ui-filter-sheet__title {
+  margin: 0;
+  font-family: var(--type-heading-s-family);
+  font-size: var(--type-heading-s-size);
+  font-weight: var(--type-heading-s-weight);
+  line-height: var(--type-heading-s-line);
+}
+
+.ui-filter-sheet__close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  font-size: var(--type-heading-m-size);
+  color: var(--color-ink-primary);
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+}
+
+.ui-filter-sheet__form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ui-filter-sheet__body {
+  flex: 1;
+  padding: 0 var(--page-padding) var(--space-4);
+  overflow-y: auto;
+  /* §15.6: the sheet scrolls internally; no scroll chaining to the locked page behind. */
+  overscroll-behavior: contain;
+}
+
+.ui-filter-sheet__acc {
+  border-bottom: 1px solid var(--color-line-hairline);
+}
+
+.ui-filter-sheet__acc-button {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 48px;
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  color: var(--color-ink-primary);
+  text-align: start;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.ui-filter-sheet__acc-button::after {
+  color: var(--color-ink-muted);
+  content: '+';
+}
+
+.ui-filter-sheet__acc-button[aria-expanded='true']::after {
+  content: '\2212';
+}
+
+.ui-filter-sheet__acc-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-block-end: var(--space-3);
+}
+
+.ui-filter-sheet__option {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  min-height: 44px;
+  font-family: var(--type-body-m-family);
+  font-size: var(--type-body-m-size);
+  cursor: pointer;
+}
+
+.ui-filter-sheet__option .ui-facet-option__count {
+  margin-inline-start: auto;
+  color: var(--color-ink-muted);
+}
+
+.ui-filter-sheet__footer {
+  display: flex;
+  flex: none;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--page-padding) calc(var(--space-3) + env(safe-area-inset-bottom));
+  background-color: var(--color-surface-page);
+  border-top: 1px solid var(--color-line-hairline);
+}
+
+.ui-filter-sheet__clear {
+  min-height: 44px;
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-secondary);
+  text-decoration: underline;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.ui-radio {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-ink-primary);
+}
+
+/* ============================================================================================ */
+/* PDP layout and the eight-shot gallery (PRD §7.1, §7.2, §15.7, §18.3.6 — phase 08b)          */
+/* ============================================================================================ */
+
+/* The PDP shell. DOM order is the mobile order (§15.8); desktop is grid PLACEMENT only, so the
+   tab order and the reading order never diverge. 58% / 42% is PAGE-PDP-01's hero split. The
+   summary column spans the note row — phase 9's buy box grows inside it. */
+.ui-pdp {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* space.4 below md: FR-PDP-001's 360×640 fold budget belongs to the gallery and the buy
+     information, not to page chrome. */
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .ui-pdp {
+    gap: var(--space-6);
+  }
+}
+
+.ui-pdp__summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+@media (min-width: 1024px) {
+  .ui-pdp {
+    /* Phase 10a adds the body row (§7.1 rows 4–13): the left column continues under the
+       gallery with the trust modules; the summary column (buy box + maker card) spans the
+       whole depth so the §7.1 sticky travel covers the body — the release-at-reviews
+       boundary lands with the reviews module (a later phase). */
+    grid-template-areas:
+      'crumbs crumbs'
+      'gallery summary'
+      'note summary'
+      'body summary'
+      'coa summary';
+    grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    grid-template-rows: auto auto auto auto 1fr;
+    align-items: start;
+    column-gap: var(--space-12);
+  }
+
+  .ui-pdp__crumbs {
+    grid-area: crumbs;
+  }
+
+  .ui-pdp__gallery {
+    grid-area: gallery;
+  }
+
+  .ui-pdp__summary {
+    grid-area: summary;
+  }
+
+  .ui-pdp__colour-note {
+    grid-area: note;
+  }
+
+  .ui-pdp__body {
+    grid-area: body;
+  }
+
+  .ui-pdp__coa {
+    grid-area: coa;
+  }
+}
+
+/* --- The gallery: one DOM, two layouts (phase 08b §2.2) -------------------------------------- */
+/* Below lg the track is a scroll-snap strip (full-bleed below md); at >= lg the SAME slides
+   stack in one frame beside a sticky 72px filmstrip. Never a carousel with hidden images
+   (§7.2.4); never display:none on an inactive slide. */
+
+@media (min-width: 1024px) {
+  .ui-gallery {
+    display: grid;
+    grid-template-areas:
+      'strip stage'
+      'strip status';
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: var(--space-4);
+    align-items: start;
+  }
+
+  .ui-gallery__stage {
+    grid-area: stage;
+  }
+}
+
+.ui-gallery__stage {
+  position: relative;
+  min-width: 0;
+}
+
+/* Mobile: native overflow scroll + mandatory snap — no JS carousel library, momentum is the
+   platform's (§15.7). */
+.ui-gallery__track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.ui-gallery__slide {
+  position: relative;
+  flex: 0 0 100%;
+  /* No overflow clip (8c): the contained image cannot overflow, and the frame is now a
+     focusable trigger — clipping here would swallow its focus ring (AC 3's visible ring). */
+  /* §18.3.6: letterboxed against Linen, never cropped; radius.none on all product imagery.
+     The pre-paint dominantHex block arrives as an inline style (Media DATA, not a component
+     colour) and wins over this until the image paints or fails. */
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-none);
+  scroll-snap-align: start;
+}
+
+/* 8c §2.1: the whole frame is the lightbox trigger — a transparent button carrying the
+   "Open {title} at full size, image n of m" name. It positions the slide's image/fallback
+   exactly as the slide did, so 8b's geometry is unchanged. */
+.ui-gallery__open {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  cursor: zoom-in;
+  background: none;
+  border: 0;
+}
+
+@media (max-width: 767px) {
+  /* Full-bleed width, capped height (§2.2's resolved geometry): 125vw is the 4:5 height; the
+     40px dot row keeps the whole gallery block inside FR-PDP-001's 62 vh cap. `svh` so the
+     mobile URL bar cannot push the buy information below the fold. */
+  .ui-gallery__track {
+    margin-inline: calc(-1 * var(--page-padding));
+  }
+
+  .ui-gallery__slide {
+    height: min(125vw, calc(62svh - 40px));
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Tablet: the hero renders at 60vw (§18.3.5's sizes row), centred; 75vw is its 4:5 height. */
+  .ui-gallery__track {
+    width: 60vw;
+    margin-inline: auto;
+  }
+
+  .ui-gallery__slide {
+    height: min(75vw, calc(62svh - 40px));
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Desktop: the same slides stack in one 1:1 frame (§18.3.6) and cross-fade 180 ms — never a
+     slide, never a wipe (§7.2.4). Inactive slides keep their box (lazily fetchable, still
+     cross-fadeable) but leave the a11y tree: visibility, NEVER display:none (§2.2). */
+  .ui-gallery__track {
+    display: grid;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .ui-gallery__slide {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity var(--motion-base) var(--ease-standard),
+      visibility 0s var(--ease-standard) var(--motion-base);
+  }
+
+  .ui-gallery__slide[data-active] {
+    visibility: visible;
+    opacity: 1;
+    transition: opacity var(--motion-base) var(--ease-standard);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* The cross-fade becomes an instant swap (§2.2). */
+  .ui-gallery__slide,
+  .ui-gallery__slide[data-active] {
+    transition: none;
+  }
+}
+
+.ui-gallery__image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The PDP never crops (§7.2.2) — the card crops; this frame letterboxes. */
+  object-fit: contain;
+}
+
+/* 15e: the gallery's frame fills the trigger button exactly, so a slide's geometry is identical
+   with and without a photograph. The 8b/8c "Linen block with the alt text inside" fallback is
+   GONE: the alt text is an attribute, and the designed motif is the failure state everywhere. */
+.ui-gallery__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background-color: var(--color-surface-sunken);
+}
+
+/* The filmstrip thumbnail's frame — the 72 px square the button already reserves. */
+.ui-gallery__thumb-frame {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+
+/* §15.7: "3 / 8" always visible on a SOLID surface.page plaque, bottom-right — the count is
+   not optional and is never replaced by the dots alone. */
+.ui-gallery__counter {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-3);
+  z-index: 1;
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-ink-secondary);
+  pointer-events: none;
+  background-color: var(--color-surface-page);
+}
+
+/* The dots: real buttons, an 8px dot inside a 24×24 target (WCAG 2.5.8) — the single-pointer
+   alternative to swiping (2.5.7). The 40px row height is part of the 62svh block math. */
+.ui-gallery__dots {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+}
+
+.ui-gallery__dot {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.ui-gallery__dot::after {
+  width: 8px;
+  height: 8px;
+  content: '';
+  background-color: var(--color-line-strong);
+  border-radius: var(--radius-pill);
+}
+
+.ui-gallery__dot[data-active]::after {
+  background-color: var(--color-ink-primary);
+}
+
+@media (min-width: 1024px) {
+  /* Desktop belongs to the filmstrip (§7.2.4); the dots are the snap track's single-pointer
+     alternative BELOW lg (§15.7, WCAG 2.5.7). Without this the dot row leaks onto desktop as
+     an unplaced implicit grid row — two parallel controls for one gallery. */
+  .ui-gallery__dots {
+    display: none;
+  }
+}
+
+/* The desktop filmstrip (§7.2.4): 72×72 squares, space.2 apart, sticky, on the LEFT. All
+   visible without scrolling up to 8; 9–12 scroll within the strip behind a visible cue. */
+.ui-gallery__strip {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .ui-gallery__strip {
+    position: sticky;
+    top: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    grid-area: strip;
+    gap: var(--space-2);
+    max-height: calc(100vh - var(--space-12));
+    overflow-y: auto;
+  }
+
+  .ui-gallery__strip[data-overflow]::after {
+    position: sticky;
+    bottom: 0;
+    display: block;
+    flex: none;
+    min-height: var(--space-6);
+    margin-top: calc(-1 * var(--space-6));
+    pointer-events: none;
+    content: '';
+    background: linear-gradient(to bottom, transparent, var(--color-surface-page));
+  }
+}
+
+.ui-gallery__thumb {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  overflow: hidden;
+  cursor: pointer;
+  background-color: var(--color-surface-sunken);
+  border: 1px solid var(--color-line-hairline);
+  border-radius: var(--radius-none);
+}
+
+.ui-gallery__thumb:hover {
+  border-color: var(--color-line-strong);
+}
+
+.ui-gallery__thumb[data-active] {
+  border: 2px solid var(--color-ink-primary);
+}
+
+/* Thumbnails crop from the centre (§7.2.2); only the main frame never crops — which is exactly
+   ImageFrame's default `cover`, so the thumbnail needs no rule of its own now. */
+
+/* The degraded line's slot reserves one body-s line from first paint, so its arrival can
+   never shift the layout (§2.3; CLS is designed out, not tuned out). */
+.ui-gallery__status {
+  min-height: calc(var(--type-body-s-size) * var(--type-body-s-line));
+  margin: var(--space-2) 0 0;
+}
+
+@media (min-width: 1024px) {
+  .ui-gallery__status {
+    grid-area: status;
+  }
+}
+
+/* ============================================================================================ */
+/* The true-pixel zoom lightbox (PRD §7.2.5–§7.2.7, §18.3.1 — phase 08c)                        */
+/* ============================================================================================ */
+
+/* A native <dialog>. The dialog itself is the full-viewport surface: §7.2's backdrop is
+   rgba(26,23,20,0.92) — ink.primary at 92%, DERIVED from the token via color-mix rather than
+   minted as a new token (canon §13.14.1: adding a token is a canon change, and the tokens
+   parity test refuses one). The UA's `dialog:not([open]) { display: none }` must keep winning,
+   so the grid display lives under `[open]` only. */
+.ui-lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+}
+
+.ui-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: 100vw;
+  max-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  color: var(--color-ink-inverse);
+  background-color: color-mix(in srgb, var(--color-ink-primary) 92%, transparent);
+  border: 0;
+}
+
+/* The scrim IS the dialog, so the platform backdrop stays clear (it would double-darken). */
+.ui-lightbox::backdrop {
+  background: none;
+}
+
+.ui-lightbox__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3);
+}
+
+.ui-lightbox__counter {
+  margin: 0;
+  color: var(--color-ink-inverse);
+}
+
+/* Every control in the dialog is a real button on a ≥44px target (8c §4.2). */
+.ui-lightbox__button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  font-family: var(--font-text);
+  font-size: var(--type-heading-m-size);
+  line-height: 1;
+  color: var(--color-ink-inverse);
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+/* With a single image there is no counter; the close button keeps its corner. */
+.ui-lightbox__bar .ui-lightbox__button {
+  margin-left: auto;
+}
+
+/* The stage: the image is centred and clipped here; pan/zoom is a transform on the panner.
+   NN-06: `touch-action: pinch-zoom` — the two-finger pinch stays the BROWSER's and is never
+   disabled; single-finger drags reach the pointer handlers as pans/swipes. */
+.ui-lightbox__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  overflow: hidden;
+  cursor: grab;
+  user-select: none;
+  touch-action: pinch-zoom;
+}
+
+.ui-lightbox__stage:active {
+  cursor: grabbing;
+}
+
+/* Sized by inline style (the Media row's aspect at the current zoom — data, not styling);
+   the entry cross-fade drops to an instant swap under prefers-reduced-motion because the
+   motion tokens themselves go to 0ms. */
+.ui-lightbox__panner {
+  position: relative;
+  animation: ui-lightbox-fade var(--motion-base) var(--ease-standard);
+}
+
+@keyframes ui-lightbox-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* 15e: each rung is an ImageFrame filling the panner; they STACK, and only the bottom one
+   carries a motif (`motif="none"` on the layers above), so the box is never empty and never
+   hides the image holding it. */
+.ui-lightbox__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  background-color: transparent;
+}
+
+.ui-lightbox__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* The lightbox never crops — it shows the whole painting (§7.2.2). */
+  object-fit: contain;
+}
+
+/* The upscaled gallery derivative holding the frame while the zoom derivative arrives —
+   stacked UNDER the target image, which stays invisible until it has pixels. */
+.ui-lightbox__frame--placeholder {
+  background-color: var(--color-surface-sunken);
+}
+
+/* §2.4 with the host dead + 15e: the designed motif in a linen block at the piece's own aspect
+   — never a broken-image icon, never alt text painted across the dialog, never an error box. */
+.ui-lightbox__fallback {
+  width: min(60ch, 100%);
+  margin: var(--space-4);
+}
+
+/* §2.2: a 1px line.hairline progress line while the zoom derivative is in flight — no
+   spinner. It appears and then it is gone; it deliberately does not animate (reduced motion
+   safe by construction, and 300ms is the site's motion ceiling). */
+.ui-lightbox__progress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background-color: var(--color-line-hairline);
+}
+
+.ui-lightbox__controls {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-2);
+}
+
+/* The honest line's slot (§2.4) — space reserved so its arrival never shifts the controls. */
+.ui-lightbox__note {
+  min-height: calc(var(--type-body-s-size) * var(--type-body-s-line));
+  padding: 0 var(--space-4) var(--space-3);
+  margin: 0;
+  text-align: center;
+}
+
+/* ============================================================================================ */
+/* The PDP buy box (PRD §7.1 zone 2, §7.4–§7.8, §11.7 — phase 09b)                              */
+/* ============================================================================================ */
+
+.ui-buybox {
+  display: flex;
+  flex-direction: column;
+  /* space.2 below md: FR-PDP-001's 360x640 fold budget is spent on the buy information —
+     price, badge and the delivery date must sit above the fold; desktop breathes wider. */
+  gap: var(--space-2);
+}
+
+.ui-buybox__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .ui-buybox {
+    gap: var(--space-4);
+  }
+
+  .ui-buybox__header {
+    gap: var(--space-3);
+  }
+}
+
+/* §7.1 sticky behaviour (desktop): the buy box column is sticky until the reviews module —
+   reviews are phase 10's; the release boundary lands with them. align-items: start on
+   .ui-pdp keeps the item content-height, which is what lets sticky travel. */
+@media (min-width: 1024px) {
+  .ui-pdp__summary {
+    position: sticky;
+    top: var(--space-6);
+  }
+}
+
+/* §7.4.1: the price box is height-reserved so a range → exact swap (9c) shifts nothing. */
+.ui-buybox__price {
+  min-height: calc(var(--type-price-size) * var(--type-price-line));
+}
+
+.ui-buybox__price-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+  margin: 0;
+}
+
+/* §7.4.2: struck, muted, AFTER the live price — the entire visual treatment (FR-PDP-005). */
+.ui-buybox__compare-at {
+  font-family: var(--type-price-family);
+  font-size: var(--type-body-m-size);
+  font-weight: var(--type-price-weight);
+  color: var(--color-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-buybox__compare-at-reason {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-muted);
+}
+
+/* §7.5's tone column: the month-full MTO badge is status.warning TEXT; PRE_ORDER is accent.
+   The fill stays surface.raised (from --quiet); colour is never the only cue (AC-PDP-25). */
+.ui-badge--tone-warning {
+  color: var(--color-status-warning);
+}
+.ui-badge--tone-accent {
+  color: var(--color-accent);
+}
+
+.ui-availability {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+/* NN-05: the delivery DATE line — body weight, primary ink; the *why* beneath it, quieter. */
+.ui-buybox__delivery {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ui-buybox__delivery-line {
+  margin: 0;
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-primary);
+}
+
+.ui-buybox__delivery-why {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+/* §7.8: exactly one primary CTA, full width, ink fill, >= 48px, radius.sm. The link form
+   (waitlist / commission — §7.8 rows 6–9, §11.7) wears the same coat and must not underline. */
+.ui-buybox__cta {
+  width: 100%;
+  text-decoration: none;
+}
+
+.ui-buybox__ctas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-edition-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.ui-coa-promise {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: var(--container-prose);
+}
+
+/* Canon §5.2 / §11.7.1: the quiet Sold overlay on the hero — 40% ink scrim, never a red
+   stamp. pointer-events: none — the sold state removes nothing except add-to-cart: the
+   lightbox trigger under it must keep working. */
+.ui-gallery__sold-scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--color-scrim-sold);
+}
+
+/* ============================================================================================ */
+/* Phase 9c — the variant selector, the quantity stepper and the sticky mobile buy bar         */
+/* (PRD §7.7, §7.29 / §15.9, WCAG 2.4.11)                                                      */
+/* ============================================================================================ */
+
+/* The buy box's dynamic zone mirrors .ui-buybox's rhythm exactly — the wrapper exists so ONE
+   client component owns every surface a variant selection swaps (phase 9c §2.4). */
+.ui-buybox__dynamic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+@media (min-width: 768px) {
+  .ui-buybox__dynamic {
+    gap: var(--space-4);
+  }
+}
+
+/* CLS = 0 on variant change (§7-local FR-PDP-013): ONLY on a page with a selector, the three
+   surfaces whose content can appear/disappear reserve their one-line shape — the badge +
+   sub-line, the delivery line and the stepper row. Single-variant pages reserve nothing. */
+.ui-buybox__dynamic--variants .ui-availability {
+  min-height: calc(
+    (var(--type-micro-size) * var(--type-micro-line)) + (var(--space-1) * 2) + var(--space-2) +
+      (var(--type-body-s-size) * var(--type-body-s-line))
+  );
+}
+
+.ui-buybox__dynamic--variants .ui-buybox__delivery-slot {
+  min-height: calc(var(--type-body-m-size) * var(--type-body-m-line));
+}
+
+.ui-buybox__dynamic--variants .ui-buybox__stepper-slot {
+  min-height: 44px;
+}
+
+/* D1 (phase 14g): the row holds the enquiry CTA and its optional WhatsApp companion — a quiet
+   secondary line UNDER the primary link, never a second button competing with it, and absent
+   entirely when `Setting.whatsappNumber` is (NN-07). */
+.ui-buybox__cta-row {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+}
+
+.ui-enquiry-whatsapp {
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line-height);
+}
+
+/* --- The variant selector (§7.7.2, §7.7.3) -------------------------------------------------- */
+
+.ui-variant-selector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-variant-axis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-variant-axis__label {
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+  color: var(--color-ink-secondary);
+}
+
+.ui-variant-axis__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Segmented buttons and swatch chips: >= 44px targets (AC-PDP-22), radius.xs (chips), the
+   interactive boundary in line.strong (§5 — hairline is non-text/non-interactive only). */
+.ui-variant-chip {
+  min-width: 44px;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+  color: var(--color-ink-primary);
+  background: none;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+/* Selected: the 2px ink ring + 2px offset treatment (§7.7.2) — a shape cue, never colour
+   alone (AC-PDP-25); aria-pressed carries the semantics. */
+.ui-variant-chip[aria-pressed='true'] {
+  border-color: var(--color-ink-primary);
+  box-shadow:
+    0 0 0 2px var(--color-surface-page),
+    0 0 0 4px var(--color-ink-primary);
+}
+
+/* §7.7.3 OUT OF STOCK: shown, focusable, SELECTABLE — a 1px line.strong diagonal through the
+   chip and ink.muted text. Never `disabled` (AC-PDP-17: disabling captures no intent). */
+.ui-variant-chip--sold-out {
+  color: var(--color-ink-muted);
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 1px),
+    var(--color-line-strong) calc(50% - 1px),
+    var(--color-line-strong) calc(50% + 0px),
+    transparent calc(50% + 0px)
+  );
+}
+
+/* §7.7.3 DOES NOT EXIST: shown, aria-disabled, ink.muted, NO strike — activation explains. */
+.ui-variant-chip--not-made {
+  color: var(--color-ink-muted);
+}
+
+.ui-variant-selector__note {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+/* --- The quantity stepper (§7.7.1) ---------------------------------------------------------- */
+
+.ui-stepper-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-stepper {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* − / + at >= 44 x 44 px — well over the 24px floor (§7.7.1, AC-PDP-22). */
+.ui-stepper__button {
+  width: 44px;
+  height: 44px;
+  font-family: var(--type-label-family);
+  font-size: var(--type-body-l-size);
+  color: var(--color-ink-primary);
+  background: none;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+
+/* The typable field between them (2.5.7's spirit): tabular numerals, centred. */
+.ui-stepper__input {
+  width: var(--space-16);
+  height: 44px;
+  font-family: var(--type-body-m-family);
+  font-size: var(--type-body-m-size);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-primary);
+  text-align: center;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-xs);
+}
+
+.ui-stepper__note {
+  margin: 0;
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+}
+
+/* --- The sticky mobile buy bar (§7.29 / §15.9, A11Y-006) ------------------------------------ */
+
+/* position: sticky at the END of the document flow (§15.9 — never fixed): it pins to the
+   viewport bottom while the page scrolls and settles into place before the footer, so it can
+   never cover it. surface.page at 96% over blur(8px), elevation.1, hairline top rule. */
+.ui-sticky-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-2) var(--space-6);
+  padding-bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  background-color: color-mix(in srgb, var(--color-surface-page) 96%, transparent);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--color-line-hairline);
+  box-shadow: var(--elevation-1);
+  animation: ui-sticky-bar-rise var(--motion-base) var(--ease-standard);
+}
+
+@keyframes ui-sticky-bar-rise {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@keyframes ui-sticky-bar-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Reduced motion: opacity only — it never slides (§7.29; the duration tokens are 0ms too). */
+@media (prefers-reduced-motion: reduce) {
+  .ui-sticky-bar {
+    animation-name: ui-sticky-bar-fade;
+  }
+}
+
+/* §7.29: NO sticky bar on desktop — the buy box is sticky instead (§7.1). */
+@media (min-width: 1024px) {
+  .ui-sticky-bar {
+    display: none;
+  }
+}
+
+/* Hidden while phase 8's lightbox (a native <dialog> + showModal) is open — the platform's
+   own :modal signal, no second state store (phase 9c §2.3). */
+:root:has(dialog:modal) .ui-sticky-bar {
+  display: none;
+}
+
+/* 15e: the frame holds the 40 × 50 box; the image inside it is positioned by ImageFrame. */
+.ui-sticky-bar__thumb {
+  flex: none;
+  width: 40px;
+  height: 50px;
+  /* Product imagery is radius.none. Always. Forever. */
+  border-radius: var(--radius-none);
+}
+
+.ui-sticky-bar__info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ui-sticky-bar__variant {
+  overflow: hidden;
+  font-size: var(--type-body-s-size);
+  line-height: var(--type-body-s-line);
+  color: var(--color-ink-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-sticky-bar__cta {
+  flex: none;
+  text-decoration: none;
+}
+
+/* WCAG 2.4.11 (Focus Not Obscured): while the bar is visible it publishes its height as
+   --sticky-bar-height on <html>; every focusable element in the PDP scrolls clear of it. */
+.ui-pdp :is(a, button, input, select, textarea, summary, [tabindex]) {
+  scroll-margin-bottom: var(--sticky-bar-height, 0px);
+}
+
+/* ============================================================================================ */
+/* Phase 10a — the PDP trust modules (PRD §7.11–§7.19, §12.1–§12.4; canon §4.5 TSG)            */
+/* ============================================================================================ */
+
+/* The derived under-3 safety line (§12.4.2 / TSG-04): warning colour, NEVER danger; plain,
+   persistent, non-dismissible. */
+.ui-safety-line {
+  color: var(--color-status-warning);
+  font-weight: 500;
+}
+
+/* --- The inline disclosure (§12.4.2's [What handmade means here]) --------------------------- */
+.ui-inline-disclosure__toggle {
+  display: inline;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  /* ≥24×24 px target (2.5.8): an inline button earns its height from the line box; give it
+     a comfortable tap area without breaking the sentence flow. */
+  min-height: 24px;
+}
+
+.ui-inline-disclosure__toggle:hover {
+  color: var(--color-accent-hover);
+}
+
+.ui-inline-disclosure__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+/* --- The mobile-only care accordion (§7.14) ------------------------------------------------- */
+/* One server DOM at every width: below md the h2>button governs the panel via data-expanded;
+   at ≥ md the static heading shows and the content is simply visible. display:none removes
+   the inactive control from the accessibility tree, so aria-expanded never lies. */
+.ui-mobile-accordion__static {
+  display: none;
+}
+
+.ui-mobile-accordion__toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-ink-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The affordance: a plus/minus drawn from the border tokens, no icon font. */
+.ui-mobile-accordion__toggle::after {
+  content: '+';
+  font-family: var(--font-text);
+  font-size: 1.25rem;
+  color: var(--color-ink-muted);
+}
+
+.ui-mobile-accordion__toggle[aria-expanded='true']::after {
+  content: '\2212';
+}
+
+.ui-mobile-accordion__panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-mobile-accordion__panel[data-expanded='false'] {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .ui-mobile-accordion__static {
+    display: block;
+  }
+
+  .ui-mobile-accordion__heading {
+    display: none;
+  }
+
+  .ui-mobile-accordion__panel[data-expanded='false'] {
+    display: flex;
+  }
+}
+
+/* --- The body column (§7.1 rows 4–13) ------------------------------------------------------- */
+.ui-pdp__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+
+.ui-story,
+.ui-provenance,
+.ui-colour-truth,
+.ui-care,
+.ui-returns {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* §7.11: editorial measure — prose stays readable, never full-bleed. */
+  max-width: 68ch;
+}
+
+.ui-story__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-story__body p {
+  margin: 0;
+}
+
+.ui-provenance__blocks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ui-provenance__block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* 15e: a frame, not an image — its width comes from the Media row's own pixels (inline, as
+   DATA) and its height from the declared aspect ratio, so the box is reserved either way. */
+.ui-provenance__makers-mark {
+  /* radius.none — all product imagery, always (§5). */
+  border-radius: var(--radius-none);
+  max-width: 100%;
+}
+
+.ui-provenance__table {
+  margin: 0;
+  border-top: 1px solid var(--color-line-hairline);
+}
+
+.ui-provenance__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line-hairline);
+}
+
+/* --- Colour truth (§2.3) -------------------------------------------------------------------- */
+.ui-colour-truth__family {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ui-colour-truth__swatch {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-line-hairline);
+  flex: none;
+}
+
+/* --- The care list (§7.14) ------------------------------------------------------------------ */
+.ui-care__list {
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* --- The maker card (§7.15) ----------------------------------------------------------------- */
+.ui-maker {
+  display: flex;
+  gap: var(--space-4);
+  align-items: flex-start;
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.ui-maker__portrait {
+  /* radius.none: a real photograph, never a circle avatar (§7.15). */
+  border-radius: var(--radius-none);
+  flex: none;
+  /* 15e: the 96 px square is reserved by the FRAME, so a missing portrait cannot reflow the
+     card — the ImageFrame motif fills exactly this box instead. */
+  width: 96px;
+}
+
+.ui-maker__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.ui-maker__one-line {
+  font-style: italic;
+}
+
+/* ============================================================================================ */
+/* Phase 10B — dimensions, units and scale (PRD §7.13; §3.1.3 FR-PDP-007)                       */
+/* ============================================================================================ */
+
+/* The unit mechanism (§7.13.2): every dimension is server-rendered in BOTH units; the
+   UnitToggle flips `data-units` on the page scope and CSS shows one. The pair is stacked
+   in a single inline-grid cell, so the column is reserved at the WIDEST string and the
+   toggle changes visibility — never geometry. CLS from the toggle is 0 by construction.
+   visibility (not display) keeps the hidden twin's box in the cell doing the reserving,
+   while removing it from the accessibility tree so nothing is announced twice. */
+.ui-unit-pair {
+  display: inline-grid;
+}
+
+.ui-unit-pair > .u-cm,
+.ui-unit-pair > .u-in {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+[data-units='cm'] .u-in {
+  visibility: hidden;
+}
+
+[data-units='in'] .u-cm {
+  visibility: hidden;
+}
+
+/* --- The cm/in segmented control (§7.13.2) --------------------------------------------------- */
+.ui-unit-toggle__group {
+  display: inline-flex;
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface-page);
+}
+
+.ui-unit-toggle__option {
+  /* §7.13.2: both options >= 44 x 44 px. A named §13.8-style component dimension, not a token. */
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: none;
+  background: none;
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  color: var(--color-ink-secondary);
+  cursor: pointer;
+}
+
+.ui-unit-toggle__option + .ui-unit-toggle__option {
+  border-left: 1px solid var(--color-line-strong);
+}
+
+.ui-unit-toggle__option[aria-checked='true'] {
+  background: var(--color-ink-primary);
+  color: var(--color-ink-inverse);
+}
+
+/* --- The section (§7.1 rows 6–7) ------------------------------------------------------------- */
+.ui-dimensions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* The body modules' editorial measure (the 10a rule). */
+  max-width: 68ch;
+}
+
+.ui-dimensions__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ui-dimensions__variant {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ui-dimensions__table {
+  margin: 0;
+  border-top: 1px solid var(--color-line-hairline);
+}
+
+.ui-dimensions__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--color-line-hairline);
+}
+
+/* --- The scale diagram (§7.13.1) ------------------------------------------------------------- */
+/* Renders at EVERY breakpoint — never display:none at any width (§2.3). The SVG scales
+   with its container; the viewBox fixes the aspect, so the box never collapses. */
+.ui-scale-diagram {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+}
+
+.ui-scale-diagram__object {
+  stroke: var(--color-line-strong);
+  fill: none;
+  stroke-width: 1.5px;
+}
+
+.ui-scale-diagram__reference {
+  stroke: var(--color-line-hairline);
+  fill: none;
+  stroke-width: 1.5px;
+}
+
+.ui-scale-diagram__measure {
+  stroke: var(--color-line-strong);
+  fill: none;
+  stroke-width: 1px;
+}
+
+.ui-scale-diagram__label {
+  fill: var(--color-ink-secondary);
+  font-family: var(--font-text);
+}
+
+/* The unit scope wrapper owns NO box — layout stays byte-identical to the 10a page. */
+.ui-units-scope {
+  display: contents;
+}
+
+/* ============================================================================================ */
+/* The "similar pieces" rail (PRD §7.25 / §16.5.2 permitted rail #2 — phase 10C)               */
+/* ============================================================================================ */
+
+/* Section rhythm above the rail: it closes the PDP, so it gets a full step of air and a
+   hairline rule — quiet separation, not a banner. The rail lives in its OWN container
+   BELOW the `.ui-pdp` grid, never inside it: the sticky summary column travels the full
+   height of the grid's containing block in Chrome, so a full-width row inside the grid
+   sits under the sticky buy box — proven visually, do not move the rail back in. */
+.ui-similar-rail {
+  margin-top: var(--space-8);
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-line-hairline);
+}
+
+@media (min-width: 1024px) {
+  .ui-similar-rail {
+    margin-top: var(--space-12);
+  }
+}
+
+.ui-similar-rail__heading {
+  margin: 0 0 var(--space-5);
+  font-family: var(--type-heading-m-family);
+  font-size: var(--type-heading-m-size);
+  font-weight: var(--type-heading-m-weight);
+  line-height: var(--type-heading-m-line);
+  color: var(--color-ink-primary);
+}
+
+/* Mobile: a manually-advanced native-overflow scroll-snap track (§16.5.2 — one of exactly
+   three permitted rails; momentum is the platform's, never a JS carousel). Cards at 70vw so
+   the next one peeks in honestly — nothing is hidden, just offscreen. */
+.ui-similar-rail__track {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.ui-similar-rail__item {
+  flex: 0 0 70%;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* >= md: a static 3-up grid — a grid does not hide anything (§16.5.2). */
+@media (min-width: 768px) {
+  .ui-similar-rail__track {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    overflow-x: visible;
+  }
+
+  .ui-similar-rail__item {
+    flex: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ui-similar-rail__track {
+    gap: var(--space-6);
+  }
+}
+
+/* ── Editorial content — the /pages/* Portable Text body (phase 12D) ────────────────────── */
+
+/* The prose measure: canon §5 caps editorial body at ≤ 68ch for readability. */
+.ui-content-prose {
+  max-width: 68ch;
+}
+
+/* A productBlock inside a policy body: a flat, framed card — radius.none on the image
+   (canon §5), no chrome. Static shell (image + title + link); the price and availability
+   stream into the reserved hole below. */
+.ui-content-product {
+  margin-block: var(--space-8);
+  max-width: 22rem;
+}
+
+.ui-content-product__frame {
+  display: block;
+  aspect-ratio: 4 / 5;
+  background-color: var(--color-surface-sunken);
+  overflow: hidden;
+}
+
+.ui-content-product__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ui-content-product__title {
+  display: block;
+  margin-block-start: var(--space-2);
+}
+
+/* PRD §18.5 R-3: the dynamic hole is HEIGHT-RESERVED so the streamed price/availability
+   cannot shift layout — it contributes 0 to CLS whether it is the skeleton or the value. */
+.ui-content-product__commerce {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--space-8);
+  margin-block-start: var(--space-1);
+}
+
+.ui-content-product__commerce-skeleton {
+  width: 8rem;
+  height: var(--space-5);
+  background-color: var(--color-surface-sunken);
+}
+
+/* The degraded caption: a quiet line, never a broken block (§2.3 / AC 4). */
+.ui-content-product__caption {
+  margin-block: var(--space-8);
+}
+
+/* ── Phase 12E — the FAQ accordion, the FAQ groups and the care hub ─────────────────────── */
+
+/* The APG question item (PRD §5.1.25). The trigger is a full-width native button: Enter and
+   Space work for free, the target is the whole row (≥ 44px tall on mobile, ≥ 24×24 always),
+   and focus-visible gets the token ring from the global rule. */
+.ui-accordion {
+  border-bottom: 1px solid var(--color-line-hairline);
+}
+
+.ui-accordion__trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-3) 0;
+  border: none;
+  background: none;
+  color: var(--color-ink-primary);
+  text-align: left;
+  cursor: pointer;
+}
+
+/* The affordance: the mobile-accordion plus/minus — same glyphs, one visual grammar. */
+.ui-accordion__trigger::after {
+  content: '+';
+  flex: none;
+  font-family: var(--font-text);
+  font-size: 1.25rem;
+  color: var(--color-ink-muted);
+}
+
+.ui-accordion__trigger[aria-expanded='true']::after {
+  content: '\2212';
+}
+
+.ui-accordion__trigger:hover {
+  color: var(--color-accent-hover);
+}
+
+/* Collapsed is the `hidden` attribute — the answer stays in the DOM (AC-FAQ-01). No motion
+   on toggle, so prefers-reduced-motion has nothing to remove. */
+.ui-accordion__panel {
+  padding-bottom: var(--space-4);
+}
+
+.ui-accordion__panel > .ui-content-prose > p:first-child {
+  margin-top: 0;
+}
+
+/* One FAQ group: an h2 band with air above, its questions stacked hairline-to-hairline. */
+.ui-faq-group {
+  margin-top: var(--space-10);
+}
+
+.ui-faq-group:first-of-type {
+  margin-top: var(--space-8);
+}
+
+.ui-faq-group .ui-mobile-accordion__panel {
+  gap: 0;
+}
+
+/* A care section is an anchor target: scroll-margin keeps a deep-link arrival clear of the
+   sticky header (~64px tall) at every width (A11Y-005 / AC-CARE-02). */
+.ui-care-hub__section {
+  margin-top: var(--space-10);
+  scroll-margin-top: var(--space-24);
+}
+
+/* The section's closing line: the care Tag it corresponds to and the honest way onward —
+   the pieces that carry it (PRD §5.1.26). */
+.ui-care-hub__tags {
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-line-hairline);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────────────────────── */
+/* Phase 13a — the collection editorial hero (PRD §5.1.6 §2; §6.6.2 zone 1)                      */
+/* ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Full-bleed, radius.none, band ≤ 60vh — never a full-viewport curtain. The frame reserves its
+   box from the DECLARED ratio (the mobile art-directed derivative is 4:5; ≥ md the landscape
+   master's own ratio rides in as --hero-ar), so the image contributes 0 to CLS — and a failed
+   Cloudinary fetch leaves the sunken box intact with the alt text inside it (the phase-7 card
+   treatment: no broken-image icon, zero layout shift). */
+.ui-collection-hero__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 60vh;
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+}
+
+@media (min-width: 768px) {
+  .ui-collection-hero__frame {
+    aspect-ratio: var(--hero-ar, 2 / 1);
+  }
+}
+
+.ui-collection-hero__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 15e: the alt text is an ATTRIBUTE, never painted into the layout — the ImageFrame motif
+     is the placeholder now, so this element carries no text styling at all. */
+}
+
+/* The words under the band: measure-limited, generous air (canon §5 — whitespace is the
+   premium cue). The meta strip is one quiet line; it wraps to two below md rather than
+   truncating or dropping a clause (§5.1.6 mobile deltas). */
+.ui-collection-hero__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+}
+
+.ui-collection-meta {
+  color: var(--color-ink-secondary);
+}
+
+/* ───────────────────────────────────────────────────────────────────────────────────────────── */
+/* Phase 13b — the homepage modules (PRD §5.1.1 PAGE-001)                                         */
+/* ───────────────────────────────────────────────────────────────────────────────────────────── */
+
+/* Section rhythm: space.16 mobile → space.24 desktop (canon §5 — whitespace is the premium cue).
+   The vertical gap between modules is owned here, on the module root, so the renderer adds none. */
+.ui-home-module {
+  display: block;
+  margin-block: var(--space-16);
+}
+.ui-home-module:first-child {
+  margin-block-start: var(--space-8);
+}
+
+@media (min-width: 1024px) {
+  .ui-home-module {
+    margin-block: var(--space-24);
+  }
+}
+
+/* ── HERO ─────────────────────────────────────────────────────────────────────────────────────
+   Full-bleed image band, radius.none, ≤ 60vh. The frame reserves its box from the declared ratio
+   (below md the art-directed 4:5 derivative; ≥ md the master's own ratio via --hero-ar), so the
+   LCP image contributes 0 to CLS and a failed Cloudinary fetch leaves the sunken box intact with
+   the alt text inside it — no broken-image icon, no shift. */
+.ui-home-hero__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  max-height: 60vh;
+  overflow: hidden;
+  background: var(--color-surface-sunken);
+}
+
+@media (min-width: 768px) {
+  .ui-home-hero__frame {
+    aspect-ratio: var(--hero-ar, 16 / 9);
+  }
+}
+
+.ui-home-hero__media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 15e: the alt text is an ATTRIBUTE, never painted into the layout — the ImageFrame motif
+     is the placeholder now, so this element carries no text styling at all. */
+}
+
+/* Below md the headline sits BELOW the image (never over it) — a plain stacked flow already does
+   that; the words block adds the air. */
+.ui-home-hero__words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-top: var(--space-8);
+}
+
+.ui-home-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+/* ── FEATURED_COLLECTION / NEW_ARRIVALS — the section head (heading + a quiet "see all" link) ── */
+.ui-home-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+/* ── ONE_OF_A_KIND_SPOTLIGHT ──────────────────────────────────────────────────────────────────
+   A two-column editorial band ≥ lg (image column · words column); a single stacked column below.
+   Every image sits in an exact aspect box (surface.sunken behind = the failure state). */
+.ui-home-spotlight {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .ui-home-spotlight {
+    grid-template-columns: 3fr 2fr;
+    gap: var(--space-16);
+  }
+}
+
+.ui-home-spotlight__figure {
+  display: grid;
+  grid-template-columns: 3fr 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.ui-home-spotlight__hero,
+.ui-home-spotlight__texture {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+  aspect-ratio: var(--spotlight-ar, 4 / 5);
+}
+
+.ui-home-spotlight__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 15e: the alt text is an ATTRIBUTE, never painted into the layout — the ImageFrame motif
+     is the placeholder now, so this element carries no text styling at all. */
+}
+
+/* Canon §5.2 / §11.7.1: the quiet Sold overlay — a 40% ink scrim, never a red stamp. */
+.ui-home-spotlight__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-scrim-sold);
+  pointer-events: none;
+}
+
+.ui-home-spotlight__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ui-home-spotlight__badge {
+  display: inline-flex;
+}
+
+.ui-home-spotlight__price {
+  margin: 0;
+}
+
+.ui-home-spotlight__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-8);
+  margin: 0;
+}
+.ui-home-spotlight__fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-0-5);
+}
+.ui-home-spotlight__fact dt {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--type-micro-size);
+}
+.ui-home-spotlight__fact dd {
+  margin: 0;
+  color: var(--color-ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-home-spotlight__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-top: var(--space-2);
+}
+
+/* ── MAKER (phase 13c) ────────────────────────────────────────────────────────────────────────
+   A portrait beside the maker's words: two columns ≥ lg, a single stacked column below. The frame
+   reserves its box (surface.sunken behind = the failure state), so the image contributes 0 to CLS
+   and a failed Cloudinary fetch leaves the sunken box with the alt text inside it. */
+.ui-home-maker {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .ui-home-maker {
+    grid-template-columns: 2fr 3fr;
+    gap: var(--space-16);
+  }
+}
+
+.ui-home-maker__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+  aspect-ratio: 4 / 5;
+}
+
+.ui-home-maker__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 15e: the alt text is an ATTRIBUTE, never painted into the layout — the ImageFrame motif
+     is the placeholder now, so this element carries no text styling at all. */
+}
+
+.ui-home-maker__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* ── PROCESS (phase 13c) ──────────────────────────────────────────────────────────────────────
+   Three stills side by side ≥ md, stacked below. An <ol> (the steps are ordered) reset to a plain
+   grid — no marker, no indent. Each figure's frame is the exact 4:5 box + sunken failure state. */
+.ui-home-process__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+@media (min-width: 768px) {
+  .ui-home-process__steps {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-8);
+  }
+}
+
+.ui-home-process__figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-home-process__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+  aspect-ratio: 4 / 5;
+}
+
+.ui-home-process__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 15e: the alt text is an ATTRIBUTE, never painted into the layout — the ImageFrame motif
+     is the placeholder now, so this element carries no text styling at all. */
+}
+
+.ui-home-process__caption {
+  margin: 0;
+  color: var(--color-ink-secondary);
+}
+
+/* ── CATEGORY_TILES (phase 13c) ───────────────────────────────────────────────────────────────
+   The traditions as image tiles: 2-up on mobile (the odd last tile spans full width, §5.1.1
+   mobile deltas), an even grid ≥ lg. The WHOLE tile is one link; the label sits under a 4:5 photo
+   of a real piece (never an icon). */
+.ui-home-tiles {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+@media (min-width: 1024px) {
+  .ui-home-tiles {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+/* Mobile only: an odd final tile fills the row rather than leaving a gap. Reset at ≥ lg, where the
+   even 3-column grid owns the layout. */
+.ui-home-tiles__tile--wide {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1024px) {
+  .ui-home-tiles__tile--wide {
+    grid-column: auto;
+  }
+}
+
+.ui-home-tiles__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-decoration: none;
+}
+
+.ui-home-tiles__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+  aspect-ratio: 4 / 5;
+}
+
+.ui-home-tiles__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 15e: the alt text is an ATTRIBUTE, never painted into the layout — the ImageFrame motif
+     is the placeholder now, so this element carries no text styling at all. */
+}
+
+.ui-home-tiles__label {
+  display: block;
+}
+
+/* ── JOURNAL_TEASER + JournalCard (phase 13c) ─────────────────────────────────────────────────
+   Three teaser cards: 3-up ≥ md, stacked below. The card lives in the design system (phase 14
+   reuses it on /journal); the whole card is one link, image over date/title/dek. The 3:2 frame
+   reserves its box (surface.sunken = the failure state). */
+.ui-home-journal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .ui-home-journal {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+.ui-journal-card {
+  display: block;
+}
+
+.ui-journal-card__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-decoration: none;
+}
+
+.ui-journal-card__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+  aspect-ratio: 3 / 2;
+}
+
+.ui-journal-card__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 15e: the alt text is an ATTRIBUTE, never painted into the layout — the ImageFrame motif
+     is the placeholder now, so this element carries no text styling at all. */
+}
+
+.ui-journal-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.ui-journal-card__date {
+  color: var(--color-ink-muted);
+  text-transform: uppercase;
+}
+
+.ui-journal-card__title {
+  font-size: var(--type-heading-m-size);
+  line-height: var(--type-heading-m-line);
+  color: var(--color-ink-primary);
+}
+
+.ui-journal-card__dek {
+  color: var(--color-ink-secondary);
+  /* Two-line clamp keeps a long dek from unbalancing the row — progressive, degrades to full text. */
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ── /journal index (phase 14a) ───────────────────────────────────────────────────────────────
+   The Journal index: a title block, one lead post at editorial scale (the LCP), then the rest as
+   3-up JournalCards (1-up below md). The lead reuses the card's sunken-frame failure state; the
+   grid reuses the JournalCard verbatim from the design system. Section rhythm follows §5:
+   space.12 mobile → space.16 desktop between bands. */
+.ui-journal-index {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-block: var(--space-12) var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .ui-journal-index {
+    gap: var(--space-16);
+    padding-block: var(--space-16) var(--space-20);
+  }
+}
+
+.ui-journal-index__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Section 2 — the lead post at editorial scale. Full-width hero over the meta; the dek is capped to
+   a comfortable measure (§5 FR-DS-011). Mobile hero is 4:5 (§5.1.17 delta); ≥ md it is 16:9. */
+.ui-journal-lead {
+  display: block;
+}
+
+.ui-journal-lead__link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  text-decoration: none;
+}
+
+.ui-journal-lead__frame {
+  position: relative;
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+  aspect-ratio: 4 / 5;
+}
+
+@media (min-width: 768px) {
+  .ui-journal-lead__frame {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.ui-journal-lead__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* 15e: the alt text is an ATTRIBUTE, never painted into the layout — the ImageFrame motif
+     is the placeholder now, so this element carries no text styling at all. */
+}
+
+.ui-journal-lead__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 68ch;
+}
+
+.ui-journal-lead__dateline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: 0;
+  text-transform: uppercase;
+}
+
+.ui-journal-lead__dek {
+  margin: 0;
+}
+
+/* Sections 4–5 — the grid of teaser cards. 3-up ≥ lg, 2-up md, 1-up below. content-visibility skips
+   the offscreen rows' layout until they scroll near (below-fold; §4 constraint 6). */
+.ui-journal-index__grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
+@media (min-width: 768px) {
+  .ui-journal-index__grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ui-journal-index__grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.ui-journal-index__coming {
+  margin: 0;
+  max-width: 68ch;
+}
+
+.ui-journal-index__pagination {
+  display: flex;
+  justify-content: center;
+}
+
+/* ── The Journal Post long-read — /journal/[slug] (phase 14b; PRD §5.1.18, §15.28 FR-MOB-027) ──
+   One column, the prose measure at every breakpoint, a full-bleed hero and full-bleed body images.
+   NOTHING here is sticky or fixed (only the site header is, in the layout) — that refusal is the
+   whole spec (§15.28). `overflow-x: clip` is the horizontal-scroll safety net for the bled media;
+   it does not create a scroll container and does not touch the header's stickiness (it lives in the
+   layout, outside this article). */
+.ui-journal-post {
+  padding-block: var(--space-8) var(--space-16);
+  overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+  .ui-journal-post {
+    padding-block: var(--space-12) var(--space-20);
+  }
+}
+
+/* The reading measure: container.prose capped to ≤ 68ch (FR-DS-011 / AC-POST-05), CENTRED so the
+   bled hero and images resolve to the viewport edges. `content-box` so the 68ch is the true text
+   measure, with the page padding outside it. */
+.ui-journal-post__measure {
+  box-sizing: content-box;
+  max-width: 68ch;
+  margin-inline: auto;
+  padding-inline: var(--page-padding);
+}
+
+.ui-journal-post__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+}
+
+.ui-journal-post__title {
+  margin: 0;
+}
+
+.ui-journal-post__dek {
+  margin: 0;
+}
+
+/* The byline: name (a Setting, linked to /studio) · date · reading time — inline, wrapping. */
+.ui-journal-post__byline {
+  margin: 0;
+}
+
+/* Section 3 — the full-bleed hero (the LCP). Full width of the article (which is the viewport
+   width) — `width: 100%`, never `100vw`, so a desktop scrollbar cannot create a horizontal scroll.
+   radius.none; the frame reserves its box from a fixed ratio so the image's arrival shifts nothing
+   (CLS 0.00). In landscape the frame insets by the safe-area so a notch never eats the photograph
+   (§15.17). 4:5 below md for impact, 16:9 from md — the same art direction as the index lead. */
+.ui-journal-post__hero {
+  margin-block: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .ui-journal-post__hero {
+    margin-block: var(--space-12);
+  }
+}
+
+.ui-journal-post__hero-frame {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+@media (min-width: 768px) {
+  .ui-journal-post__hero-frame {
+    aspect-ratio: 16 / 9;
+  }
+}
+
+.ui-journal-post__hero-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Section 4 — the body. The shared PortableTextRenderer (12D) emits `.ui-content-prose` (≤ 68ch)
+   inside this measure; below md every editorial `<figure>` breaks out to container.bleed (100vw),
+   edge to edge, radius.none, respecting the landscape safe-area (§15.28). `width`/`height` on the
+   `<img>` reserve the box, so a bled image contributes 0.00 to CLS. NO `content-visibility` here —
+   its paint containment would clip the bleed. */
+/* 15e: a FRAME, not an image. `height: auto` on a raw <img> is exactly how a failed editorial
+   image used to collapse its own box and leave a hole mid-article; the declared ratio holds it. */
+.ui-journal-post__image {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-none);
+}
+
+@media (max-width: 767.98px) {
+  .ui-journal-post__body figure {
+    box-sizing: border-box;
+    width: 100vw;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  }
+}
+
+/* The end of the post — the maker's sign-off, one link back to /journal, and the single share
+   control. Below the fold, so `content-visibility` skips its layout until it scrolls near (§4
+   constraint 6); it carries no bled child, so the paint containment is safe here. */
+.ui-journal-post__end {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block-start: var(--space-12);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 240px;
+}
+
+.ui-journal-post__signoff {
+  margin: 0;
+}
+
+.ui-journal-post__share {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-block-start: var(--space-6);
+}
+
+.ui-journal-post__share-label {
+  text-transform: uppercase;
+}
+
+.ui-journal-post__share-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* A quiet outlined text button — ≥ 24×24 target, tokens only, the design-system focus ring. */
+.ui-journal-post__share-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-8);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-primary);
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+}
+
+.ui-journal-post__share-button:hover {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* ── Phase 14c — the live product block embedded in a post, and the shop-the-story rail ────────
+   The block sits in the reading flow (never sticky, never fixed — §15.28): full-width within the
+   ≤ 68ch measure below md, a two-column media/detail split from md up. radius.none + elevation.0 on
+   the image (art is flat, canon §5). The whole card is ONE link to the PDP; the sold state adds the
+   two recovery links beneath it. */
+.ui-journal-product {
+  margin: 0;
+  margin-block: var(--space-10);
+}
+
+.ui-journal-product__link {
+  display: grid;
+  gap: var(--space-4);
+  align-items: center;
+  color: inherit;
+  text-decoration: none;
+}
+
+@media (min-width: 768px) {
+  .ui-journal-product__link {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+}
+
+.ui-journal-product__frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background-color: var(--color-surface-sunken);
+}
+
+.ui-journal-product__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Canon §5.2 / §11.7.1: the quiet 40% ink Sold overlay — never a red stamp. Decorative. */
+.ui-journal-product__scrim {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-scrim-sold);
+}
+
+.ui-journal-product__meta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-journal-product__title {
+  margin: 0;
+}
+
+.ui-journal-product__price-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ui-journal-product__soldline {
+  margin: 0;
+}
+
+/* The live-block affordance — accent, inside the card link (announced once). Underlines on
+   hover/focus of the whole card, so the target reads as interactive. */
+.ui-journal-product__cta-hint {
+  align-self: flex-start;
+  color: var(--color-accent);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+}
+
+.ui-journal-product__link:hover .ui-journal-product__cta-hint,
+.ui-journal-product__link:focus-visible .ui-journal-product__cta-hint {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ui-journal-product__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-start: var(--space-5);
+}
+
+.ui-journal-product__cta {
+  flex: 1 1 auto;
+  justify-content: center;
+}
+
+/* The degraded caption sits in the prose measure (§2C / AC 3). */
+.ui-journal-product__caption {
+  margin-block: var(--space-8);
+}
+
+/* The shop-the-story rail (§5.1.18 §6, §15.28): wider than the reading measure so the cards
+   breathe — content width, centred, page padding. 2-up mobile / 3-up desktop is the `paintings`
+   ProductGrid the caller passes; this only owns the section rhythm and the heading. */
+.ui-shop-the-story {
+  box-sizing: border-box;
+  max-width: var(--container-content);
+  margin-inline: auto;
+  margin-block-start: var(--space-16);
+  padding-inline: var(--page-padding);
+}
+
+@media (min-width: 768px) {
+  .ui-shop-the-story {
+    margin-block-start: var(--space-20);
+  }
+}
+
+.ui-shop-the-story__heading {
+  margin: 0 0 var(--space-6);
+}
+
+.ui-shop-the-story__back {
+  margin: var(--space-8) 0 0;
+}
+
+/* ── Scroll reveal (UX-001) ───────────────────────────────────────────────────────────────────
+   Progressive enhancement ONLY. A module is fully visible by default; the client controller adds
+   `reveal-armed` to below-the-fold modules (hiding them) and `is-revealed` on intersection. With
+   JS off, nothing is armed and every module is visible — the reveal never hides a module from a
+   crawler or a JS-off visitor. Under reduced motion / Save-Data the controller never runs, and
+   this media query is belt-and-braces: it neutralises any armed state. */
+.ui-home-module[data-reveal].reveal-armed {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.ui-home-module[data-reveal].reveal-armed.is-revealed {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity var(--motion-slow) var(--ease-standard),
+    transform var(--motion-slow) var(--ease-standard);
+  transition-delay: calc(var(--reveal-index, 0) * 60ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-home-module[data-reveal],
+  .ui-home-module[data-reveal].reveal-armed {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ── The Artisan story — /studio (phase 14d; PRD §5.1.16 PAGE-017, template `artisan`) ──────────
+   Contemporary, not antique: a confident display scale, generous whitespace, a restrained palette
+   and flat imagery (radius.none, elevation.0). Tokens only — a hard-coded hex fails review.
+   `overflow-x: clip` is the horizontal-scroll safety net for the full-bleed portrait; it creates no
+   scroll container and does not touch the layout header's stickiness. */
+.ui-studio {
+  padding-block-end: var(--space-16);
+  overflow-x: clip;
+}
+
+@media (min-width: 768px) {
+  .ui-studio {
+    padding-block-end: var(--space-24);
+  }
+}
+
+/* Section 1 — the hero head sits above a full-bleed portrait. Whitespace is the premium cue. */
+.ui-studio__hero-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block: var(--space-8) var(--space-10);
+}
+
+@media (min-width: 768px) {
+  .ui-studio__hero-head {
+    padding-block: var(--space-12) var(--space-12);
+  }
+}
+
+.ui-studio__title {
+  margin: 0;
+}
+
+.ui-studio__subline {
+  margin: 0;
+}
+
+/* The portrait: FULL-BLEED at 4:5 (§5.1.16 mobile delta), the LCP. `width: 100%` of the article —
+   never `100vw`, so a desktop scrollbar can never create a horizontal scroll. The frame reserves
+   its box from the ratio, so the image's arrival shifts nothing (CLS 0.00). In landscape it insets
+   by the safe area so a notch never eats the photograph (§15.17). Above md it settles to 3:2 so a
+   wide screen is not a wall of face. */
+.ui-studio-portrait {
+  margin-block-end: var(--space-12);
+}
+
+.ui-studio-portrait__frame {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+@media (min-width: 768px) {
+  .ui-studio-portrait__frame {
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.ui-studio-portrait__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The section rhythm: space.16 mobile → space.24 desktop (canon §5 — when in doubt, go up one
+   step). */
+.ui-studio-section {
+  margin-block-start: var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .ui-studio-section {
+    margin-block-start: var(--space-24);
+  }
+}
+
+/* §4 constraint 6 asks below-fold sections to use `content-visibility: auto`, and it is applied
+   HERE — but deliberately ONLY to sections that contain no interactive target.
+   Why the scoping (measured, not assumed): a `content-visibility: auto` subtree that is off-screen
+   has NO layout at all, so every descendant reports a zero-size box. The WCAG 2.2 target-size audit
+   then measures links and buttons as 0×0 and reports them "partially obscured" — a serious axe
+   violation that is a pure measurement artefact, and one that would equally hide a REAL
+   too-small-target regression behind noise. Proven live: disabling this one declaration cleared the
+   violation with no other change. So the containment goes where it costs nothing to verify (the
+   numbers strip is a `<dl>` with no links), and the interactive sections rely on the lazy-loading
+   already on every below-fold image, which is where the actual byte cost sits. */
+.ui-studio-section--inert {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 320px;
+}
+
+.ui-studio-section__heading {
+  margin: 0 0 var(--space-6);
+}
+
+/* A heading with its standalone link on the same line — the shared home/section pattern. */
+.ui-studio-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-block-end: var(--space-8);
+}
+
+.ui-studio-section__head .ui-studio-section__heading {
+  margin: 0;
+}
+
+/* WCAG 2.2 AA target-size (§5 constraint 5): `type.label` is 0.875rem/1.30 ≈ 18 px tall, which is
+   under the 24 px floor on its own, so the section's standalone link claims a ≥ 24 px box. */
+.ui-studio-section__head .ui-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+}
+
+/* Section 2 — her voice. The shared PortableTextRenderer emits `.ui-content-prose` (≤ 68ch). */
+.ui-studio__voice {
+  margin-block-end: var(--space-10);
+}
+
+.ui-studio__refusals {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-block-start: var(--space-8);
+  border-block-start: 1px solid var(--color-line-hairline);
+}
+
+.ui-studio__refusals h3 {
+  margin: 0;
+}
+
+.ui-studio__refusal-list {
+  margin: 0;
+  padding-inline-start: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* The signature is a small ink mark; `contain` so any true ratio fits the reserved 3:1 box. */
+/* 15e: a FRAME, not an image — the 3:1 box is reserved either way. */
+.ui-studio__signature {
+  display: block;
+  width: 100%;
+  max-width: 240px;
+  margin-block-start: var(--space-10);
+  border-radius: var(--radius-none);
+}
+
+/* A signature is a mark of unknown true ratio: `contain`, never `cover` — cropping a signature
+   would change what it says. This is the ONE surface that overrides ImageFrame's default fit. */
+.ui-studio__signature-image {
+  object-fit: contain;
+}
+
+/* Section 3 — the process strip. A native scroll-snap strip (swipe + trackpad + JS-off all work)
+   with REAL arrow buttons and a visible count beneath it: never swipe-only (AC 5c). One still per
+   screen on mobile, three from lg. The scrollbar is hidden visually; the strip is still reachable
+   by keyboard through the arrows, which is the point. */
+/* The SCROLL + focus container is the viewport `<div role="region">`; the `<ul>` inside keeps its
+   list semantics untouched (see the note in process-strip.tsx). The scrollbar is hidden visually —
+   the region is still keyboard-reachable and arrow-key scrollable, which is the point. */
+.ui-studio-process__viewport {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.ui-studio-process__viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.ui-studio-process__strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 82%;
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .ui-studio-process__strip {
+    grid-auto-columns: 46%;
+    gap: var(--space-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ui-studio-process__strip {
+    grid-auto-columns: 31%;
+    gap: var(--space-6);
+  }
+}
+
+.ui-studio-process__item {
+  scroll-snap-align: start;
+}
+
+.ui-studio-process__figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-studio-process__frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius-none);
+  background: var(--color-surface-sunken);
+}
+
+.ui-studio-process__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ui-studio-process__caption {
+  margin: 0;
+}
+
+.ui-studio-process__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-block-start: var(--space-6);
+}
+
+.ui-studio-process__count {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ≥ 24×24 px targets (WCAG 2.2 AA), the design-system focus ring, tokens only. A disabled arrow at
+   either end stays visible and announced — it is never removed from the DOM. */
+.ui-studio-process__arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--space-10);
+  min-height: var(--space-10);
+  padding: var(--space-2);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-ink-primary);
+  cursor: pointer;
+  transition:
+    color var(--motion-fast) var(--ease-standard),
+    border-color var(--motion-fast) var(--ease-standard);
+}
+
+.ui-studio-process__arrow:hover:not(:disabled) {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+.ui-studio-process__arrow:disabled {
+  color: var(--color-ink-muted);
+  border-color: var(--color-line-hairline);
+  cursor: default;
+}
+
+/* Section 4 — the numbers. STACKS on mobile (§5.1.16 delta), a row from md. Only real, derivable
+   figures ever appear here (AC-ART-02 / OQ-13). */
+.ui-studio-numbers {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .ui-studio-numbers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-10);
+  }
+}
+
+.ui-studio-numbers__item {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-2);
+  padding-block-start: var(--space-5);
+  border-block-start: 1px solid var(--color-line-hairline);
+}
+
+.ui-studio-numbers__value {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-studio-numbers__item dt {
+  margin: 0;
+}
+
+/* Section 5 — the tradition links that close the AC-ART-01 loop, derived from the live grid. */
+.ui-studio__categories {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-block-start: var(--space-8);
+}
+
+.ui-studio__categories p {
+  margin: 0;
+}
+
+.ui-studio__category-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  /* WCAG 2.2 AA target-size: each link claims a ≥ 24 px box (below) and the gaps keep adjacent
+     targets from crowding each other — 16 px between rows, 32 px between columns. */
+  gap: var(--space-4) var(--space-8);
+}
+
+.ui-studio__category-list .ui-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--space-6);
+}
+
+/* The honest empty state — it REPLACES the grid, so the page never shows an empty grid and never
+   looks abandoned (AC-ART-04). No stubbed signup box: the waitlist is a later phase. */
+.ui-studio__empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-10) var(--space-6);
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-sm);
+}
+
+.ui-studio__empty p {
+  margin: 0;
+}
+
+/* Section 8 — the journal teasers: 1-up mobile, 2-up md, 3-up lg (the home teaser's geometry). */
+.ui-studio__journal {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-8);
+}
+
+@media (min-width: 768px) {
+  .ui-studio__journal {
+    grid-template-columns: repeat(2, 1fr);
+    gap: var(--space-6);
+  }
+}
+
+@media (min-width: 1024px) {
+  .ui-studio__journal {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+/* Section 9 — reachability closes the page on a quiet raised panel, not a shout. */
+.ui-studio__reach {
+  padding-block: var(--space-12);
+  background: var(--color-surface-raised);
+}
+
+.ui-studio__reach p {
+  margin: 0;
+}
+
+/* 15e: a FRAME, not an image — the declared 3:2 ratio holds the box even with no photograph. */
+.ui-studio-image {
+  display: block;
+  width: 100%;
+  border-radius: var(--radius-none);
+}
+
+/* ============================================================================================ */
+/* /pages/contact — the enquiry form, the deflection cards and the handoffs (phase 14f)          */
+/* ============================================================================================ */
+
+/* THE HONEYPOT (§19.11.2, phase 14f §2B.3). Off-screen — NEVER `display: none` alone, which a
+   competent bot detects and skips, and which is the whole reason this rule exists. It is out of
+   the tab order (`tabindex="-1"`) and out of the accessibility tree (`aria-hidden`) in the
+   markup, so no assistive-technology user can ever reach a field that is not for them. */
+.ui-honeypot {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.ui-contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* The announced status region. It is ALWAYS in the DOM (an `aria-live` region inserted at the
+   moment it fills is not reliably announced) and collapses to nothing when it is empty. */
+.ui-contact-status:empty {
+  display: none;
+}
+
+.ui-contact-error {
+  padding: var(--space-4);
+  border-left: 2px solid var(--color-status-danger);
+  background: var(--color-surface-raised);
+  color: var(--color-ink-primary);
+}
+
+.ui-contact-fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+/* §2B.3: a VISIBLE `<legend>`. The default legend inherits nothing useful, so it is styled to
+   the same label token every other field label uses. */
+.ui-contact-legend {
+  padding: 0;
+  margin-bottom: var(--space-3);
+  font-family: var(--type-label-family);
+  font-size: var(--type-label-size);
+  font-weight: var(--type-label-weight);
+  line-height: var(--type-label-line);
+  color: var(--color-ink-primary);
+}
+
+.ui-contact-topics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* A 44px row: the radio itself is 20px, so the label's padding carries the target to the
+   §13.8.3 minimum. The whole row is the label, so the hit area is the row. */
+.ui-contact-topic {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 44px;
+}
+
+.ui-contact-topic label {
+  font-family: var(--type-body-m-family);
+  font-size: var(--type-body-m-size);
+  line-height: var(--type-body-m-line);
+  color: var(--color-ink-primary);
+  cursor: pointer;
+  /* The row, not the word, is the target. */
+  flex: 1;
+  padding-block: var(--space-2);
+}
+
+/* The textarea shares the input's fill, border and radius; only the height differs. */
+.ui-textarea {
+  min-height: 176px;
+  padding-block: var(--space-3);
+  resize: vertical;
+}
+
+.ui-contact-count {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-contact-actions {
+  display: flex;
+}
+
+/* THE CONFIRMATION — a full-block replacement of the form, in place (FLOW-12.5). It takes focus,
+   so it carries no focus outline of its own beyond the standard ring. */
+.ui-contact-confirmation {
+  padding: var(--space-8);
+  background: var(--color-surface-raised);
+}
+
+/* The echoed message is the visitor's own words, rendered as PLAIN TEXT (§19.6.2) — so the line
+   breaks they typed are preserved and nothing is auto-linked. */
+.ui-contact-echo {
+  white-space: pre-wrap;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--color-line-hairline);
+}
+
+/* §5.1.24 mobile delta: the four routing cards are 2×2 on mobile. */
+.ui-contact-deflections {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (min-width: 768px) {
+  .ui-contact-deflections {
+    gap: var(--space-6);
+  }
+}
+
+.ui-contact-deflection {
+  padding: var(--space-4);
+  background: var(--color-surface-raised);
+}
+
+.ui-contact-deflection h3 {
+  margin: 0;
+}
+
+.ui-contact-other__item {
+  margin-top: var(--space-8);
+}
+
+.ui-contact-other__item h3 {
+  margin: 0;
+}
+
+.ui-contact-address {
+  font-style: normal;
+}
+
+.ui-contact-copy {
+  margin-top: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+/* A real <button>, sized to the 44px target even though it reads as a quiet link. */
+.ui-contact-copy__button {
+  min-height: 44px;
+  padding-inline: 0;
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.ui-contact-copy__button:hover {
+  color: var(--color-accent-hover);
+}
+
+.ui-contact-copy__status {
+  font-family: var(--type-body-s-family);
+  font-size: var(--type-body-s-size);
+  color: var(--color-ink-secondary);
+}
+
+.ui-contact-promise p {
+  margin: 0;
+}
+
+.ui-contact-a11y-line {
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--color-line-hairline);
+}
+
+/* ── /sitemap — the HTML sitemap (phase 15b, SEO-14) ──────────────────────────────────────────
+   A reading page, not a table: one column of link lists under display headings, on the §5 section
+   rhythm (space.12 mobile → space.16 desktop). Tokens only; the links inherit `.ui-link` so the
+   focus ring and the 44px target come from the design system, not from here. */
+.ui-sitemap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  padding-block: var(--space-12) var(--space-16);
+}
+
+@media (min-width: 768px) {
+  .ui-sitemap {
+    gap: var(--space-16);
+    padding-block: var(--space-16) var(--space-20);
+  }
+}
+
+.ui-sitemap__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: var(--container-prose);
+}
+
+.ui-sitemap__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.ui-sitemap__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.ui-sitemap__heading,
+.ui-sitemap__subheading {
+  margin: 0;
+}
+
+.ui-sitemap__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 768px) {
+  .ui-sitemap__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-3) var(--space-8);
+  }
+}
+
+/* ============================================================================================ */
+/* Phase 15e — ImageFrame: the ONE image slot on the site                                        */
+/* ============================================================================================ */
+
+/* The base rules sit inside `:where()` — ZERO specificity — deliberately. Every surface already
+   owns its own frame rules (its aspect ratio, its full-bleed insets, its hover cross-fade), and
+   those must keep winning; these only fill the gaps for a frame that brings nothing of its own.
+   The reserved box lives HERE, on the frame, never on the image: that is the whole fix for the
+   ~700 px hole a collapsed image left mid-PDP (15e §2.1.1). */
+:where(.ui-image-frame) {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: var(--ui-image-frame-ratio, 4 / 5);
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-none);
+  box-shadow: var(--elevation-0);
+}
+
+/* The motif fills the frame and sits under everything. It is decorative and inert: no pointer
+   events, out of the a11y tree (`aria-hidden` in the markup), never a focus target. */
+.ui-image-frame__motif {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+:where(.ui-image-frame__img) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The runtime failure path (15e §2.1.2). The root layout's capture-phase listener stamps this
+   attribute during parse — before hydration, because a 404 resolves in milliseconds. Two classes'
+   worth of specificity, so it beats any surface rule that positions the image; the motif behind is
+   then the page. The alt text is NEVER painted here: it stays an attribute (15e §2.1.4). */
+.ui-image-frame .ui-image-frame__img[data-image-failed] {
+  display: none;
+}

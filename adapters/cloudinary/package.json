@@ -1,0 +1,19 @@
+{
+  "name": "@repo/adapter-cloudinary",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./image-url": "./image-url.ts",
+    "./sign": "./sign.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

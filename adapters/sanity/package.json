@@ -1,0 +1,27 @@
+{
+  "name": "@repo/adapter-sanity",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./content-port": "./content-port.ts",
+    "./last-good": "./last-good.ts",
+    "./mapper": "./mapper.ts",
+    "./report": "./report.ts",
+    "./sitemap-dates": "./sitemap-dates.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@repo/adapter-upstash": "workspace:*",
+    "@repo/core": "workspace:*",
+    "@repo/env": "workspace:*",
+    "@sanity/client": "7.23.2",
+    "server-only": "0.0.1",
+    "zod": "4.4.3"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

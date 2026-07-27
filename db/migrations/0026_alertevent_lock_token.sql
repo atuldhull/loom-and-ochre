@@ -1,0 +1,12 @@
+-- 0026_alertevent_lock_token.sql — phase 33g §2.3. Additive + idempotent (the 04a convention: this
+-- file re-runs with exit 0). ONE NULLABLE COLUMN on "AlertEvent". Nothing is dropped, nothing is
+-- rewritten, no existing column changes type.
+--
+-- "lockTokenUsedAt" — SEC-241's single-use burn for THIS alert's lock-link token. The one
+-- credential-bearing alert link carries a token bound to this row's id; tapping "Lock the studio"
+-- POSTs it, and the burn is stamped HERE, in the SAME transaction as the lock. It is in Postgres,
+-- NOT Redis, deliberately: a cache outage must never be able to stop her locking the studio — the
+-- emergency brake FAILS OPEN, the exact opposite of 33b's intent-token nonce (which fails closed
+-- because refusing a price change is safe). Nullable, so every row already in the table is simply
+-- "never used" and costs nothing.
+ALTER TABLE "AlertEvent" ADD COLUMN IF NOT EXISTS "lockTokenUsedAt" timestamptz;

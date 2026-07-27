@@ -1,0 +1,25 @@
+{
+  "name": "@repo/adapter-upstash",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./client": "./client.ts",
+    "./rest": "./rest.ts",
+    "./counter": "./counter.ts",
+    "./counter-store": "./counter-store.ts",
+    "./nonce-store": "./nonce-store.ts",
+    "./rate-limit": "./rate-limit.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@repo/core": "workspace:*",
+    "@repo/env": "workspace:*",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}
