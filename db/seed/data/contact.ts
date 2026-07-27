@@ -43,9 +43,10 @@ export const CONTACT_SETTINGS: readonly { key: string; valueJson: unknown }[] = 
     valueJson: "I'm at the table Monday to Saturday, 10:00 to 18:00 IST. I don't work Sundays.",
   },
   { key: 'studioEmail', valueJson: 'hello@loomandochre.example' },
-  // Digits only — `wa.me` takes no `+` and no spaces. The read path normalises anyway (NN-07:
-  // Aarti types the number the way she knows it), but the seed stores the canonical form.
-  { key: 'whatsappNumber', valueJson: '919876543210' },
+  // NO WhatsApp number is seeded, deliberately. A `wa.me` link opens a chat to whatever number is
+  // present, so ANY placeholder here would message a real stranger on a public deploy. A missing
+  // row simply omits the handoff (AC 14, "an invented value is worse than a blank"); the owner
+  // sets the real number in Console → Settings at go-live.
   {
     key: 'studioPostalAddress',
     valueJson: {

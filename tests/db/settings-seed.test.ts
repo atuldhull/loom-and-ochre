@@ -20,7 +20,7 @@ afterAll(async () => {
 });
 
 describe('the Setting launch defaults (AC 6 — canon #38)', () => {
-  it('given migrations 0009/0019 and the 10a/14d/14f/34g seed, when reading the GLOBAL rows, then all 31 keys exist with canon values and correct JSON types', async () => {
+  it('given migrations 0009/0019 and the 10a/14d/14f/34g seed, when reading the GLOBAL rows, then all 29 keys exist with canon values and correct JSON types', async () => {
     const rows = await query<{ key: string; valueJson: unknown; scope: string }>(
       `SELECT "key", "valueJson", "scope" FROM "Setting"
        WHERE "scope" = 'GLOBAL' AND "deletedAt" IS NULL ORDER BY "key"`,
@@ -47,7 +47,8 @@ describe('the Setting launch defaults (AC 6 — canon #38)', () => {
       'enquirySlaLine',
       'euResponsiblePerson',
       'humanCodePrefix',
-      'instagramHandle', // 14d — the Person JSON-LD `sameAs` on /studio (NN-07, never a literal)
+      // 'instagramHandle' is intentionally NOT seeded — a placeholder handle could point /studio's
+      // JSON-LD `sameAs` at a real stranger's account on a public deploy (set by the owner at go-live).
       'insuranceProvider',
       'legalEntityName', // 34g — the registered business name that legally binds
       'maintenanceMode',
@@ -62,7 +63,8 @@ describe('the Setting launch defaults (AC 6 — canon #38)', () => {
       'studioPostalAddress', // 14f — structured, so the <address> and the PostalAddress agree
       'studioTown', // 10a
       'taxId', // 34g — GSTIN / tax registration (legal pages, later invoices)
-      'whatsappNumber', // 14f — a plain wa.me link; no SDK, no widget (FLOW-12.7)
+      // 'whatsappNumber' is intentionally NOT seeded — a placeholder digits string makes a live
+      // `wa.me` link that messages a real stranger (set by the owner at go-live).
     ]);
 
     // 10a — the artisan card's value types (db/repositories/artisan.ts type-checks them).
@@ -71,11 +73,6 @@ describe('the Setting launch defaults (AC 6 — canon #38)', () => {
     expect(typeof byKey.get('artisanOneLine')).toBe('string');
     expect(typeof byKey.get('artisanYearsPractising')).toBe('number');
     expect(typeof byKey.get('artisanPortraitMediaId')).toBe('string');
-
-    // 14d — the Instagram handle is a bare handle (no `@`, no URL): /studio builds the one
-    // canonical profile URL for the Person `sameAs` (E-1) from it.
-    expect(typeof byKey.get('instagramHandle')).toBe('string');
-    expect(byKey.get('instagramHandle')).not.toMatch(/^@|instagram\.com/);
 
     // JSON numbers, not strings (canon values).
     expect(byKey.get('returnWindowDays')).toBe(14);
@@ -114,7 +111,6 @@ describe('the Setting launch defaults (AC 6 — canon #38)', () => {
     expect(typeof byKey.get('enquirySlaLine')).toBe('string');
     expect(typeof byKey.get('studioHoursLine')).toBe('string');
     expect(typeof byKey.get('studioEmail')).toBe('string');
-    expect(byKey.get('whatsappNumber')).toMatch(/^\d+$/);
     expect(byKey.get('studioLanguages')).toEqual(['en', 'hi']);
     const postal = byKey.get('studioPostalAddress') as Record<string, unknown>;
     expect(postal['addressLocality']).toBe('Kangra');

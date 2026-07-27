@@ -34,11 +34,10 @@ export const ARTISAN_SETTINGS: readonly { key: string; valueJson: unknown }[] = 
       "I make everything here myself, in a room with a north window, and I photograph it on the day it's finished.",
   },
   { key: 'artisanPortraitMediaId', valueJson: ARTISAN_PORTRAIT_MEDIA_ID },
-  // Phase 14d: the maker's Instagram handle — read by `/studio` for the Person JSON-LD `sameAs`
-  // (E-1, §5.1.16 SEO). A bare handle (no `@`, no URL); the storefront builds the profile URL.
-  // Placeholder-realistic seed data for the placeholder brand (D3 — a literal handle is allowed
-  // in seed data only), owner-editable in one Setting row with no deploy (NN-07).
-  { key: 'instagramHandle', valueJson: 'loomandochre' },
+  // NO Instagram handle is seeded, deliberately. `/studio` builds `instagram.com/<handle>` for the
+  // Person JSON-LD `sameAs`, so ANY placeholder handle could point the public site at a real
+  // stranger's account. A missing row omits the `sameAs` entirely; the owner sets the real handle
+  // in Console → Settings at go-live (NN-07).
 ];
 
 /**
