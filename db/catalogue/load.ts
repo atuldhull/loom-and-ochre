@@ -409,6 +409,8 @@ try {
     await applyStudioProfile(tx);
     await upsertContemporaryCategory(tx);
     await seedProducts(tx, CATALOGUE_PAINTINGS);
+    // Painted in the studio in the USA (the seed writer stamps every product 'IN').
+    await tx.update(product).set({ countryOfOrigin: 'US' }).where(inArray(product.id, paintingIds));
     await upsertPiecesAndCoas(tx);
     // A re-priced painting must not keep its old band: clear price-band tags, then re-derive.
     await tx.delete(productTag).where(

@@ -27,7 +27,7 @@ import {
 import { sql } from 'drizzle-orm';
 
 import { db } from '../client';
-import { DISPLAY_CURRENCY } from './display-currency';
+import { DISPLAY_CURRENCY, STUDIO_COUNTRY } from './display-currency';
 
 /**
  * The one implementation of `core/catalog`'s `PdpRepository` port (phase 9a §2.3 —
@@ -133,7 +133,7 @@ function toMoneyMinor(text: string | null, variantId: string): Money {
 
 export function createPdpRepository(
   database: Executor = db,
-  transit: TransitEstimator = createStaticTransitEstimator(),
+  transit: TransitEstimator = createStaticTransitEstimator(STUDIO_COUNTRY),
 ): PdpRepository {
   return {
     async getPdpView(

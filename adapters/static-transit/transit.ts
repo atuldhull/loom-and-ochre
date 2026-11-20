@@ -30,10 +30,29 @@ const TRANSIT_DAYS_BY_COUNTRY: Readonly<Record<string, TransitRange>> = Object.f
   NL: { minDays: 8, maxDays: 15 },
 });
 
-export function createStaticTransitEstimator(): TransitEstimator {
+/**
+ * The same honest, wide ranges for a studio that ships FROM the United States (the US-facing
+ * build): domestic ground/priority 3–7 days, international lanes from the US.
+ */
+const TRANSIT_DAYS_FROM_US: Readonly<Record<string, TransitRange>> = Object.freeze({
+  US: { minDays: 3, maxDays: 7 },
+  CA: { minDays: 6, maxDays: 12 },
+  GB: { minDays: 7, maxDays: 14 },
+  AU: { minDays: 8, maxDays: 16 },
+  DE: { minDays: 7, maxDays: 14 },
+  FR: { minDays: 7, maxDays: 14 },
+  IT: { minDays: 8, maxDays: 15 },
+  ES: { minDays: 8, maxDays: 15 },
+  NL: { minDays: 7, maxDays: 14 },
+  IN: { minDays: 8, maxDays: 16 },
+});
+
+/** `shipsFrom` is the studio's country: 'IN' (the original India-first table) or 'US'. */
+export function createStaticTransitEstimator(shipsFrom: 'IN' | 'US' = 'IN'): TransitEstimator {
+  const table = shipsFrom === 'US' ? TRANSIT_DAYS_FROM_US : TRANSIT_DAYS_BY_COUNTRY;
   return {
     estimateTransit(destinationCountry: string): TransitRange | null {
-      return TRANSIT_DAYS_BY_COUNTRY[destinationCountry.toUpperCase()] ?? null;
+      return table[destinationCountry.toUpperCase()] ?? null;
     },
   };
 }

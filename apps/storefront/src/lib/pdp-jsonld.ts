@@ -28,7 +28,7 @@ export type JsonLdCrumb = {
 };
 
 // One static-table estimator per process — it holds no state beyond the frozen table.
-const transitEstimator = createStaticTransitEstimator();
+const transitEstimator = createStaticTransitEstimator(PRIMARY_MARKET);
 
 export function buildPdpJsonLdScript(args: {
   readonly view: PdpView;
