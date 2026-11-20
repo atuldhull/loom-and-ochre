@@ -123,11 +123,11 @@ export type SeedProcessStill = { mediaId: string; altText: string; caption: stri
 
 /** The Artisan Profile block (phase 14d — PAGE.studioProfile; words + Cloudinary ids only, DM-10). */
 export type SeedStudioProfile = {
-  portraitMediaId: string;
-  portraitAltText: string;
-  practisingSinceYear: number;
-  oneSentence: string;
-  processStills: SeedProcessStill[];
+  portraitMediaId?: string;
+  portraitAltText?: string;
+  practisingSinceYear?: number;
+  oneSentence?: string;
+  processStills?: SeedProcessStill[];
   signatureMediaId?: string;
   pressLinks?: { label: string; url: string }[];
   willNotDo?: string[];
