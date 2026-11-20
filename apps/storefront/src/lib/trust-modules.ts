@@ -81,7 +81,7 @@ export function buildProvenanceBlocks(facts: TrustFacts): readonly ProvenanceBlo
   const itself = facts.pieceUniqueNotes ?? provenance?.variance ?? null;
   const blocks: ProvenanceBlock[] = [];
   if (provenance?.inspiration != null) {
-    blocks.push({ label: 'Why I made it', body: provenance.inspiration });
+    blocks.push({ label: 'Inspiration', body: provenance.inspiration });
   }
   if (provenance !== null && provenance.materials.length > 0) {
     blocks.push({

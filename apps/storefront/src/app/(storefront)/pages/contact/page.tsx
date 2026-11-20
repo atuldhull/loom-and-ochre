@@ -8,14 +8,25 @@ import {
   type ContentResult,
   type Page,
 } from '@repo/core';
+import {
+  findProductBlocks,
+  findVisibleProductIdBySlug,
+} from '@repo/db/repositories/product-block';
 import { settingsRepository, type ContactSettings } from '@repo/db/repositories/settings';
-import { Breadcrumbs, Container, PortableTextRenderer, type PortableTextResolvers } from '@repo/ui';
+import {
+  Breadcrumbs,
+  Container,
+  ImageFrame,
+  PortableTextRenderer,
+  type PortableTextResolvers,
+} from '@repo/ui';
 import type { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 
 import { CONTACT_FORM_ID } from '../../../../actions/enquiry-create';
 import { env } from '../../../../env';
+import { cardMedia } from '../../../../lib/card-media';
 import { buildRouteMetadata } from '../../_seo/metadata';
 import { ContactForm } from './_components/contact-form';
 // The copy button (§5.1.24 section 4). A tiny client island — the only client JS this page adds
@@ -317,6 +328,26 @@ function OtherWays({
   );
 }
 
+type EnquiryPiece = {
+  readonly slug: string;
+  readonly title: string;
+  readonly price: string;
+  readonly image: ReturnType<typeof cardMedia>;
+};
+
+async function loadEnquiryPiece(slug: string): Promise<EnquiryPiece | null> {
+  try {
+    const id = await findVisibleProductIdBySlug(slug);
+    if (id === null) return null;
+    const projection = (await findProductBlocks([id], env.NEXT_PUBLIC_DEFAULT_CURRENCY)).get(id);
+    if (projection?.kind !== 'LIVE') return null;
+    const card = projection.card;
+    return { slug: card.slug, title: card.title, price: card.price, image: cardMedia(card.primaryImage) };
+  } catch {
+    return null;
+  }
+}
+
 export default async function ContactRoute({
   searchParams,
 }: {
@@ -334,6 +365,10 @@ export default async function ContactRoute({
   // `productId` SERVER-SIDE, by slug, inside the mutation — never taken from the client as an id.
   const rawRef = params['ref'];
   const productRef = typeof rawRef === 'string' && rawRef !== '' ? rawRef : null;
+
+  // "You're asking about" — show the piece the visitor came from, so the enquiry has its context
+  // on screen (picture, title, price). Any failure simply omits the panel; the form still works.
+  const enquiryPiece = productRef === null ? null : await loadEnquiryPiece(productRef);
 
   // The signed render token, issued PER REQUEST from the server clock. The honeypot's field name
   // is derived from the same instant and rotates every UTC day, so a bot cannot hard-code it.
@@ -382,6 +417,27 @@ export default async function ContactRoute({
 
       {/* §2B.1 — THE PROMISE. Exactly ONE <h1>. */}
       <h1 className="font-display text-display-l text-ink-primary">{PAGE_TITLE}</h1>
+
+      {enquiryPiece !== null ? (
+        <section className="ui-enquiry-piece mt-6" aria-label="The piece you are asking about">
+          <a className="ui-enquiry-piece__link" href={`/products/${enquiryPiece.slug}`}>
+            <ImageFrame
+              source={enquiryPiece.image}
+              seed={enquiryPiece.slug}
+              frameClassName="ui-enquiry-piece__frame"
+              imageClassName="ui-enquiry-piece__image"
+              decorative
+            />
+            <span className="ui-enquiry-piece__words">
+              <span className="text-label text-ink-secondary">You are asking about</span>
+              <span className="ui-enquiry-piece__title">{enquiryPiece.title}</span>
+              <span className="ui-price">
+                <span className="ui-price__amount">{enquiryPiece.price}</span>
+              </span>
+            </span>
+          </a>
+        </section>
+      ) : null}
 
       {preamble?.dek !== null && preamble?.dek !== undefined && preamble.dek.trim() !== '' ? (
         <p className="mt-4 text-body-l text-ink-secondary">{preamble.dek}</p>

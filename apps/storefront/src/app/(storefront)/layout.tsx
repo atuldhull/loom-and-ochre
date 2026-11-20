@@ -14,15 +14,18 @@ import type { ReactNode } from 'react';
  */
 export default async function StorefrontLayout({ children }: { children: ReactNode }) {
   // 34g / NN-07: the wordmark's name is a `Setting`, read live here, not the deleted env var.
-  const brandName = await settingsRepository.brandName();
+  const [brandName, contact] = await Promise.all([
+    settingsRepository.brandName(),
+    settingsRepository.getContactSettings(),
+  ]);
   return (
     <>
       <SkipLink />
-      <Header brandName={brandName} />
+      <Header brandName={brandName} logoSrc="/brand/logo-mark.png" />
       <main id="main" tabIndex={-1}>
         {children}
       </main>
-      <Footer />
+      <Footer brandName={brandName} studioEmail={contact.studioEmail} />
     </>
   );
 }

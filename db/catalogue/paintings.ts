@@ -38,6 +38,8 @@ function painting(spec: {
   h: number;
   materials: string;
   tags: SeedProduct['tags'];
+  /** The tradition / subject behind the piece — shown as "Inspiration" on the painting page. */
+  inspiration: string;
   image: string;
   heroAlt: string;
   detailAlt: string;
@@ -70,6 +72,7 @@ function painting(spec: {
     customsValueUsdMinor: usdMinor,
     piece: { uniqueNotes: UNIQUE_NOTES_PLACEHOLDER, dimensionsMm },
     tags: spec.tags,
+    provenance: { inspiration: spec.inspiration },
     variants: [
       {
         variantSlug: 'unframed',
@@ -102,6 +105,8 @@ const CARE = ['keep-out-of-direct-sun', 'frame-under-glass'];
 export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   painting({
     slug: 'dashavatar-ten-panels',
+    inspiration:
+      'The Dashavatar — the ten descents of Vishnu, from the fish Matsya to Kalki — is one of the oldest subjects in Mithila painting from Bihar, told panel by panel like a story.',
     sku: 'LO-MM-001',
     title: 'Dashavatar in Ten Panels',
     subtitle: 'The ten avatars of Vishnu, each in its own window',
@@ -132,6 +137,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'saraswati-in-line',
+    inspiration:
+      'Saraswati, goddess of learning and music, drawn in kachni: the line-only style of Mithila painting, where hatching and dots carry the whole image.',
     sku: 'LO-MM-002',
     title: 'Saraswati in Line',
     subtitle: 'Black-and-white kachni line work on a deep green ground',
@@ -162,6 +169,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'the-big-fish-gond',
+    inspiration:
+      'In Gond art from central India the fish stands for plenty and good fortune; the pattern filling each body is as important as its outline.',
     sku: 'LO-GD-001',
     title: 'The Big Fish',
     subtitle: 'A Gond fish surrounded by five small ones',
@@ -192,6 +201,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'tree-of-life-with-peacocks',
+    inspiration:
+      'The tree of life joins earth and sky in Mithila painting; peacocks at its roots are a sign of love and of the monsoon.',
     sku: 'LO-MM-003',
     title: 'Tree of Life with Peacocks',
     subtitle: 'A white-and-gold tree on a black ground',
@@ -222,6 +233,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'saraswati-on-the-lotus',
+    inspiration:
+      'Saraswati seated on a lotus with her veena and swan, painted in bharni — the filled-colour style of Mithila painting.',
     sku: 'LO-MM-004',
     title: 'Saraswati on the Lotus',
     subtitle: 'In full colour, with veena and swan',
@@ -252,6 +265,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'krishna-with-the-gopis',
+    inspiration:
+      'Krishna among the gopis is one of the best-loved scenes of Indian devotional art: music, friendship and play under a shining sun.',
     sku: 'LO-MM-005',
     title: 'Krishna with the Gopis',
     subtitle: 'A court of attendants under the sun and lotuses',
@@ -282,6 +297,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'elephant-under-the-tree',
+    inspiration:
+      'The elephant is strength and good luck in Gond art; here it shares its tree with the birds, as Gond stories so often do.',
     sku: 'LO-GD-002',
     title: 'Elephant under the Tree',
     subtitle: 'A Gond elephant with two birds',
@@ -312,6 +329,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'navdurga-nine-forms',
+    inspiration:
+      'The Navdurga — the nine forms of the goddess Durga — are honoured one each night during Navratri.',
     sku: 'LO-MM-006',
     title: 'Navdurga, the Nine Forms',
     subtitle: 'The nine forms of Durga in a three-by-three grid',
@@ -342,6 +361,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'vishnu-on-the-serpent',
+    inspiration:
+      'Anantashayana: Vishnu resting on the serpent Shesha between the ages of the world, with the forms he takes when he wakes all around him.',
     sku: 'LO-MM-007',
     title: 'Vishnu on the Serpent',
     subtitle: 'Anantashayana at the centre, the avatars around him',
@@ -372,6 +393,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'the-buddha-at-rest',
+    inspiration:
+      'A study of stillness — the Buddha with lowered eyes, the light behind him standing in for a halo.',
     sku: 'LO-CT-001',
     title: 'The Buddha at Rest',
     subtitle: 'A portrait in acrylic, eyes lowered, on a glowing yellow ground',
@@ -402,6 +425,8 @@ export const CATALOGUE_PAINTINGS: readonly CataloguePainting[] = [
   }),
   painting({
     slug: 'lotuses-in-the-window',
+    inspiration:
+      'Pichwai paintings from Nathdwara in Rajasthan are full of lotus ponds; this one lifts the lotuses into a jharokha, the arched window of a palace.',
     sku: 'LO-PW-001',
     title: 'Lotuses in the Window',
     subtitle: 'A small Pichwai of pink lotuses in a yellow arch',

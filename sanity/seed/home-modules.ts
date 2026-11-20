@@ -58,17 +58,7 @@ export const seedHomeModules: readonly unknown[] = [
     heading: 'One of one',
     heroAltText: 'The one-of-a-kind spotlight.',
   },
-  {
-    moduleType: 'MAKER',
-    order: 4,
-    heading: 'One studio, one pair of hands',
-    bodyPortableText: [
-      paragraph(
-        'I paint everything here myself and photograph each piece when it is finished. The scarcity is not a tactic — there is one of me, and one of most things.',
-      ),
-    ],
-    heroAltText: 'The maker module.',
-  },
+  // MAKER module: returns once there is a real portrait of Preeti (an empty frame looks broken).
   {
     moduleType: 'PROCESS',
     order: 5,

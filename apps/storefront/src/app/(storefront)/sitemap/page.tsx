@@ -57,6 +57,7 @@ const PAGE_LABELS: Readonly<Record<PolicySlug, string>> = {
   terms: 'Terms',
   accessibility: 'Accessibility',
   gpsr: 'GPSR and product safety',
+  events: 'Exhibitions & events',
 };
 
 type Link = { readonly href: string; readonly label: string };

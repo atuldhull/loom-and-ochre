@@ -1,5 +1,6 @@
 'use client';
 
+import { ImageFrame } from '../media/image-frame';
 import { useEffect, useState } from 'react';
 
 import { cn } from '../cn';
@@ -39,7 +40,14 @@ import { NavPanel } from './nav-panel';
 const ELEVATE_AFTER_PX = 80;
 const HIDE_AFTER_PX = 240;
 
-export function Header({ brandName }: { brandName: string }) {
+export function Header({
+  brandName,
+  logoSrc = null,
+}: {
+  brandName: string;
+  /** The studio's logo mark (decorative — the name beside it is the link's accessible name). */
+  logoSrc?: string | null;
+}) {
   const [elevated, setElevated] = useState(false);
   const [hidden, setHidden] = useState(false);
 
@@ -84,7 +92,19 @@ export function Header({ brandName }: { brandName: string }) {
 
   const wordmark = (
     <a className="ui-header__wordmark" href="/">
-      {brandName}
+      {logoSrc !== null && (
+        <ImageFrame
+          source={{ src: logoSrc, alt: '', width: 36, height: 39 }}
+          seed="logo"
+          ratio="36 / 39"
+          decorative
+          motif="none"
+          frameClassName="ui-header__logo"
+          imageClassName="ui-header__logo-img"
+          decoding="async"
+        />
+      )}
+      <span>{brandName}</span>
     </a>
   );
 
@@ -102,6 +122,9 @@ export function Header({ brandName }: { brandName: string }) {
           </a>
           <a className="ui-header__nav-link" href="/studio">
             Studio
+          </a>
+          <a className="ui-header__nav-link" href="/pages/events">
+            Events
           </a>
         </nav>
 

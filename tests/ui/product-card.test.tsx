@@ -94,7 +94,7 @@ describe('ProductCard — the image contract (CLS 0, §18.3)', () => {
 });
 
 describe('ProductCard — hover swap (§2.1)', () => {
-  it('given a hover image, when rendered, then the hover layer exists with its URL in the custom property', () => {
+  it('given a hover image, when rendered, then the hover layer is a lazy decorative image of that URL', () => {
     const { container } = render(
       <ProductCard
         view={view()}
@@ -106,10 +106,13 @@ describe('ProductCard — hover swap (§2.1)', () => {
 
     const hover = container.querySelector('.ui-product-card__hover');
     expect(hover).not.toBeNull();
-    expect(hover).toHaveAttribute('aria-hidden', 'true');
-    expect((hover as HTMLElement).style.getPropertyValue('--card-hover-image')).toBe(
-      'url("https://example.test/texture-828")',
-    );
+    // A real lazy, DECORATIVE <img> through ImageFrame (alt="" + role="presentation"). An inline
+    // custom property — the old mechanism — is dropped by the public CSP.
+    expect(hover?.tagName).toBe('IMG');
+    expect(hover).toHaveAttribute('role', 'presentation');
+    expect(hover).toHaveAttribute('src', 'https://example.test/texture-828');
+    expect(hover).toHaveAttribute('loading', 'lazy');
+    expect(hover).toHaveAttribute('alt', '');
   });
 
   it('given a ONE-image card, when rendered, then NO hover layer exists — no swap, no flicker', () => {

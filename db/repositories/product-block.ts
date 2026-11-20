@@ -150,6 +150,23 @@ export function createProductBlockRepository(database: Executor = db): ProductBl
 /** The default instance on the pooled client — request-path reads (canon §8). */
 export const productBlockRepository: ProductBlockRepository = createProductBlockRepository();
 
+/**
+ * The id of a VISIBLE Product by its slug (the PLP rule), or null. Used by the contact page to
+ * show which piece an enquiry is about (`/pages/contact?ref=<slug>`); the slug is matched
+ * exactly and never trusted beyond this read.
+ */
+export async function findVisibleProductIdBySlug(
+  slug: string,
+  database: Executor = db,
+): Promise<string | null> {
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 200) return null;
+  const result = await database.execute(sql`
+    SELECT p."id" AS "id" FROM "Product" p WHERE p."slug" = ${slug} AND ${VISIBLE_BLOCK} LIMIT 1
+  `);
+  const row = (result.rows as { id: string }[])[0];
+  return row?.id ?? null;
+}
+
 // ── Phase 14c — the Journal Post batch read (block + rail + JSON-LD, ONE query) ──────────────
 
 /**

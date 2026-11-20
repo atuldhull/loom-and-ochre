@@ -117,7 +117,7 @@ describe('buildProvenanceBlocks — the four §12.1.2 blocks, present-only', () 
   it('given full facts with a Piece, when built, then all four blocks; "itself" prefers uniqueNotes', () => {
     const blocks = buildProvenanceBlocks(facts());
     expect(blocks.map((block) => block.label)).toEqual([
-      'Why I made it',
+      'Inspiration',
       "What it's made of",
       'How long it took',
       'What makes it itself',

@@ -40,12 +40,11 @@ export function ColourTruthModule({
       {(swatchHex !== null || colourFamilies.length > 0) && (
         <p className="ui-colour-truth__family m-0 text-body-m text-ink-primary">
           {swatchHex !== null && (
-            <span
-              className="ui-colour-truth__swatch"
-              // Media DATA (the analysed dominant colour), not a component style.
-              style={{ backgroundColor: swatchHex }}
-              aria-hidden="true"
-            />
+            // Media DATA (the analysed dominant colour). An SVG `fill` attribute, not an inline
+            // style, because the public CSP drops inline style attributes.
+            <svg className="ui-colour-truth__swatch" viewBox="0 0 24 24" aria-hidden="true">
+              <rect width="24" height="24" fill={swatchHex} />
+            </svg>
           )}
           {colourFamilies.length > 0 && <span>{colourFamilies.join(', ')}</span>}
         </p>

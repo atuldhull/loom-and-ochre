@@ -76,8 +76,6 @@ export function ProvenanceModule({
           source={makersMark}
           seed="makers-mark"
           ratio={`${String(makersMark.width)} / ${String(makersMark.height)}`}
-          // Geometry is DATA from the Media row, not a styled colour (06c's recorded decision).
-          frameStyle={{ width: `${String(makersMark.width)}px` }}
           frameClassName="ui-provenance__makers-mark"
           loading="lazy"
           decoding="async"

@@ -27,8 +27,10 @@ import type { CataloguePainting } from './paintings';
  * `pnpm catalogue:load [sourceDir]` — put the studio's real paintings into the LOCAL database.
  *
  *  1. Prepares the photographs: for each painting, writes `.local-media/<publicId>.jpg` for the
- *     HERO (the full photograph) and a TEXTURE_MACRO detail (a centre crop of the same photo),
- *     each with its `-zoom` twin. `CLOUDINARY_CLOUD_NAME=local` serves them from there.
+ *     HERO (the full photograph) and its `-zoom` twin. `CLOUDINARY_CLOUD_NAME=local` serves them.
+ *     Only REAL photographs are published: no detail shot is ever manufactured by cropping the
+ *     hero (a crop of a small photo is a blurry, misleading "close-up"). Close-ups, backs and
+ *     in-room shots are added as Preeti photographs them.
  *  2. In ONE transaction: adds the "Contemporary" category, upserts the paintings (product,
  *     variant, INR price, inventory, tags) through the seed's own writers, gives each a Piece
  *     and a COA with real sequence codes (kept on re-runs), writes the Media rows, ARCHIVES the
@@ -43,13 +45,12 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..
 const MEDIA_ROOT = path.join(REPO_ROOT, '.local-media');
 const SOURCE_DIR = path.resolve(process.argv[2] ?? 'D:/loom-and-ochre-images/raw');
 
-const publicIdFor = (slug: string, role: 'hero' | 'texture_macro'): string =>
+const publicIdFor = (slug: string, role: 'hero'): string =>
   `loom-and-ochre/catalogue/${slug}/${role}`;
 
 type Prepared = {
   readonly painting: CataloguePainting;
   readonly hero: { readonly w: number; readonly h: number };
-  readonly detail: { readonly w: number; readonly h: number };
 };
 
 async function writeMaster(publicId: string, data: Buffer): Promise<void> {
@@ -62,20 +63,8 @@ async function writeMaster(publicId: string, data: Buffer): Promise<void> {
 async function preparePhotos(painting: CataloguePainting): Promise<Prepared> {
   const source = path.join(SOURCE_DIR, painting.image);
   const hero = await sharp(source).rotate().jpeg({ quality: 92 }).toBuffer({ resolveWithObject: true });
-  const w = hero.info.width;
-  const h = hero.info.height;
-
-  // The detail shot: the middle 45% of the photograph, at full resolution.
-  const cropW = Math.round(w * 0.45);
-  const cropH = Math.round(h * 0.45);
-  const detail = await sharp(hero.data)
-    .extract({ left: Math.round((w - cropW) / 2), top: Math.round((h - cropH) / 2), width: cropW, height: cropH })
-    .jpeg({ quality: 92 })
-    .toBuffer();
-
   await writeMaster(publicIdFor(painting.slug, 'hero'), hero.data);
-  await writeMaster(publicIdFor(painting.slug, 'texture_macro'), detail);
-  return { painting, hero: { w, h }, detail: { w: cropW, h: cropH } };
+  return { painting, hero: { w: hero.info.width, h: hero.info.height } };
 }
 
 /** The US price bands (core/catalog/facets `priceBandsFor('USD')`), as derived Tag rows. */
@@ -250,13 +239,22 @@ async function upsertPiecesAndCoas(tx: Tx): Promise<void> {
 }
 
 async function upsertMedia(tx: Tx, prepared: readonly Prepared[]): Promise<void> {
-  const rows = prepared.flatMap(({ painting, hero, detail }) =>
-    (
-      [
-        ['HERO', 'hero', painting.heroAlt, hero],
-        ['TEXTURE_MACRO', 'texture_macro', painting.detailAlt, detail],
-      ] as const
-    ).map(([role, segment, altText, dims], position) => ({
+  // Retire any manufactured detail crop an earlier version of this loader published.
+  await tx
+    .update(media)
+    .set({ deletedAt: new Date() })
+    .where(
+      and(
+        inArray(
+          media.id,
+          prepared.map(({ painting }) => seedId('media', `catalogue:${painting.slug}:TEXTURE_MACRO`)),
+        ),
+        isNull(media.deletedAt),
+      ),
+    );
+
+  const rows = prepared.flatMap(({ painting, hero }) =>
+    ([['HERO', 'hero', painting.heroAlt, hero]] as const).map(([role, segment, altText, dims], position) => ({
       id: seedId('media', `catalogue:${painting.slug}:${role}`),
       cloudinaryPublicId: publicIdFor(painting.slug, segment),
       ownerType: 'PRODUCT' as const,
@@ -343,6 +341,8 @@ const COLLECTIONS: readonly {
 ];
 
 async function upsertCollections(tx: Tx, prepared: readonly Prepared[]): Promise<void> {
+  // A rupee-banded title means nothing to a US buyer.
+  await tx.update(collection).set({ title: 'Smaller Works' }).where(eq(collection.slug, 'gifts-under-3000'));
   for (const entry of COLLECTIONS) {
     const collectionId = seedId('collection', entry.slug);
     let heroMediaId: string | null = null;

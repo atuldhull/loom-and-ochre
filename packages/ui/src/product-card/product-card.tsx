@@ -1,5 +1,4 @@
 import type { ProductCardView } from '@repo/core';
-import type { CSSProperties } from 'react';
 import { aspectClass } from '../media/aspect-class';
 
 import { cn } from '../cn';
@@ -135,10 +134,22 @@ export function ProductCard({ view, primary, hoverSrc, index }: ProductCardProps
           fetchPriority={isLcpCandidate ? 'high' : undefined}
         >
           {hoverSrc !== null && (
-            <span
-              aria-hidden="true"
-              className="ui-product-card__hover"
-              style={{ '--card-hover-image': `url("${hoverSrc}")` } as CSSProperties}
+            // A real (lazy) image through the one image component, revealed on hover by CSS. It
+            // used to be a CSS custom property in an inline style, which the public CSP drops.
+            <ImageFrame
+              source={{
+                src: hoverSrc,
+                alt: '',
+                width: primary?.width ?? 4,
+                height: primary?.height ?? 5,
+              }}
+              seed={`${view.id}-hover`}
+              decorative
+              motif="none"
+              frameClassName="ui-product-card__hover-frame"
+              imageClassName="ui-product-card__hover"
+              loading="lazy"
+              decoding="async"
             />
           )}
           {view.isSold && <span aria-hidden="true" className="ui-product-card__scrim" />}

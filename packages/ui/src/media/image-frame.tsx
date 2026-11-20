@@ -112,6 +112,15 @@ export function hasUsableSource(source: ImageFrameSource | null | undefined): bo
   return source !== null && source !== undefined && source.src.trim() !== '';
 }
 
+/** `'4 / 5'` → `'ui-frame-ar-16'` (ratio × 20, clamped 0.20 … 5.00). Unparseable → no class. */
+export function frameRatioClass(ratio: string | undefined): string | undefined {
+  if (ratio === undefined) return undefined;
+  const [w, h] = ratio.split('/').map((part) => Number.parseFloat(part.trim()));
+  if (w === undefined || h === undefined || !(w > 0) || !(h > 0)) return undefined;
+  const n = Math.min(100, Math.max(4, Math.round((w / h) * 20)));
+  return `ui-frame-ar-${String(n)}`;
+}
+
 export function ImageFrame({
   source,
   seed,
@@ -134,10 +143,11 @@ export function ImageFrame({
   dataAttributes,
 }: ImageFrameProps) {
   const usable = hasUsableSource(source);
-  const style: CSSProperties | undefined =
-    ratio === undefined
-      ? frameStyle
-      : { ...frameStyle, ['--ui-image-frame-ratio' as string]: ratio };
+  // The ratio travels as a CLASS (`ui-frame-ar-<n>`, n = ratio × 20): the public CSP has no
+  // 'unsafe-inline' for styles, so an inline custom property would be silently dropped.
+  // `frameStyle` stays for client-only callers (set after hydration, which CSP allows).
+  const ratioClass = frameRatioClass(ratio);
+  const style: CSSProperties | undefined = frameStyle;
 
   const image =
     usable && source !== null ? (
@@ -163,7 +173,7 @@ export function ImageFrame({
     ) : null;
 
   return (
-    <span className={cn('ui-image-frame', frameClassName)} style={style}>
+    <span className={cn('ui-image-frame', ratioClass, frameClassName)} style={style}>
       {/* Always rendered, always behind: when the image loads it is simply covered, and when it
           fails (or never existed) it is the page. No swap, no flash, no second mechanism. */}
       {motif === 'auto' && <PlaceholderMotif seed={seed} />}

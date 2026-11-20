@@ -29,7 +29,15 @@ import { CATEGORY_TREE, categoryHref } from '../nav/categories';
 
 const NEWSLETTER_EMAIL_ID = 'newsletter-email';
 
-export function Footer() {
+export function Footer({
+  brandName = null,
+  studioEmail = null,
+}: {
+  /** For the copyright line; omitted when null. */
+  brandName?: string | null;
+  /** The studio's published address; omitted when null. */
+  studioEmail?: string | null;
+} = {}) {
   return (
     <footer className="ui-footer">
       <div className="ui-footer__inner">
@@ -69,6 +77,11 @@ export function Footer() {
               <li>
                 <a className="ui-footer__link" href="/studio">
                   The maker
+                </a>
+              </li>
+              <li>
+                <a className="ui-footer__link" href="/pages/events">
+                  Exhibitions &amp; events
                 </a>
               </li>
               <li>
@@ -151,6 +164,25 @@ export function Footer() {
             </ul>
           </section>
         </div>
+
+        {(brandName !== null || studioEmail !== null) && (
+          <div className="ui-footer__bottom">
+            {studioEmail !== null && (
+              <p className="ui-footer__contact">
+                Write to the studio:{' '}
+                <a className="ui-footer__link" href={`mailto:${studioEmail}`}>
+                  {studioEmail}
+                </a>
+              </p>
+            )}
+            {brandName !== null && (
+              <p className="ui-footer__copyright">
+                © {String(new Date().getFullYear())} {brandName}. All rights reserved. All artwork
+                and images © the artist.
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </footer>
   );

@@ -89,6 +89,7 @@ export function ContactForm({
   const orderNumberId = `${baseId}-order-number`;
   const nameId = `${baseId}-name`;
   const emailId = `${baseId}-email`;
+  const phoneId = `${baseId}-phone`;
   const messageId = `${baseId}-message`;
   const countId = `${baseId}-count`;
 
@@ -262,6 +263,27 @@ export function ContactForm({
           aria-describedby={describedBy(emailId, {
             hint: true,
             error: fieldErrors['email'] !== undefined,
+          })}
+        />
+      </Field>
+
+      <Field
+        id={phoneId}
+        label="Your phone number"
+        hint="Optional — only if you would like a call back."
+        {...(fieldErrors['phone'] === undefined ? {} : { error: fieldErrors['phone'] })}
+      >
+        <input
+          className="ui-input"
+          id={phoneId}
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          inputMode="tel"
+          aria-invalid={fieldErrors['phone'] === undefined ? undefined : true}
+          aria-describedby={describedBy(phoneId, {
+            hint: true,
+            error: fieldErrors['phone'] !== undefined,
           })}
         />
       </Field>

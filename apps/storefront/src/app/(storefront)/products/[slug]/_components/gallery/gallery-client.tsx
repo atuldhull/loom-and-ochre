@@ -246,15 +246,8 @@ export function GalleryClient({
         data-gallery-slide=""
         data-role={slide.role}
         data-active={index === active || undefined}
-        // The flat dominantHex block fills the box until the image paints (8a's LQIP
-        // resolution): zero bytes, zero requests, no spinner, no shift. Once painted (or
-        // failed) the box falls back to the `surface.sunken` letterbox (§18.3.6). The hex is
-        // DATA from the Media row, not a styled component colour (06c's recorded decision).
-        style={
-          slide.dominantHex !== null && slideStatus === undefined
-            ? { backgroundColor: slide.dominantHex }
-            : undefined
-        }
+        // The `surface.sunken` letterbox shows until the image paints (§18.3.6). (The old
+        // dominant-colour inline style was dropped by the CSP, so it never painted anyway.)
       >
         {/* 8c §2.1: the frame IS the trigger — a real button (Enter and Space for free) that
             opens the lightbox on this image, even when the image itself is broken (§2.4: the

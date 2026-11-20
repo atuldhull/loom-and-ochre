@@ -171,6 +171,11 @@ export function MenuSheet() {
                 </a>
               </li>
               <li>
+                <a className="ui-sheet__link" href="/pages/events">
+                  Exhibitions &amp; events
+                </a>
+              </li>
+              <li>
                 <a className="ui-sheet__link" href="/pages/contact">
                   Contact
                 </a>

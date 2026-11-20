@@ -74,7 +74,7 @@ export function CollectionHero({ media }: { readonly media: Media }) {
       seed={media.id}
       frameClassName="ui-collection-hero__frame"
       imageClassName="ui-collection-hero__media"
-      frameStyle={{ ['--hero-ar' as string]: `${String(media.width)} / ${String(media.height)}` }}
+      ratio={`${String(media.width)} / ${String(media.height)}`}
       fetchPriority="high"
     />
   );

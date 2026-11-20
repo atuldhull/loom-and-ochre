@@ -160,7 +160,8 @@ describe('ColourTruthModule (§2.3 / FR-PDP-008)', () => {
       <ColourTruthModule swatchHex="#B7410E" colourFamilies={['Ochre']} />,
     );
     const swatch = container.querySelector('.ui-colour-truth__swatch');
-    expect((swatch as HTMLElement).style.backgroundColor).not.toBe('');
+    // An SVG fill (presentation attribute) — not an inline style, which the CSP would drop.
+    expect(swatch?.querySelector('rect')?.getAttribute('fill')).toMatch(/^#[0-9a-f]{6}$/i);
     rerender(<ColourTruthModule swatchHex={null} colourFamilies={['Ochre']} />);
     expect(container.querySelector('.ui-colour-truth__swatch')).toBeNull();
   });
@@ -171,7 +172,7 @@ describe('ProvenanceModule (§7.12 / §12.1.2)', () => {
     render(
       <ProvenanceModule
         blocks={[
-          { label: 'Why I made it', body: 'The rains broke over the terrace.' },
+          { label: 'Inspiration', body: 'The rains broke over the terrace.' },
           { label: 'How long it took', body: '90 hours with nib and brush' },
         ]}
         makersMark={null}
@@ -183,7 +184,7 @@ describe('ProvenanceModule (§7.12 / §12.1.2)', () => {
       />,
     );
     const module = screen.getByTestId('provenance-module');
-    expect(module.textContent).toContain('Why I made it');
+    expect(module.textContent).toContain('Inspiration');
     expect(module.textContent).toContain('90 hours with nib and brush');
     const rows = screen.getByTestId('materials-table').querySelectorAll('dd');
     expect([...rows].map((dd) => dd.textContent)).toEqual([

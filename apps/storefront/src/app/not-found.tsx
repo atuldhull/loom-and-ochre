@@ -104,7 +104,7 @@ export default async function NotFound() {
   return (
     <>
       <SkipLink />
-      <Header brandName={brandName} />
+      <Header brandName={brandName} logoSrc="/brand/logo-mark.png" />
       <main id="main" tabIndex={-1}>
         <Container width="prose" className="py-16">
           {/* PRD §5.1.57 — locked copy, verbatim, including the straight apostrophe. This is not a
@@ -141,7 +141,7 @@ export default async function NotFound() {
           </nav>
         </Container>
       </main>
-      <Footer />
+      <Footer brandName={brandName} />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { Fragment, type ReactNode } from 'react';
 import { CategoryTilesModule } from './modules/category-tiles';
 import { FeaturedCollectionModule } from './modules/featured-collection';
 import { HeroModule } from './modules/hero';
+import { TopPicksModule } from './modules/top-picks';
 import { JournalTeaserModule } from './modules/journal-teaser';
 import { MakerModule } from './modules/maker';
 import { NewArrivalsModule } from './modules/new-arrivals';
@@ -25,7 +26,13 @@ import { SpotlightModule } from './modules/spotlight';
 function renderModuleBody(module: HomeModuleView): ReactNode {
   switch (module.type) {
     case 'HERO':
-      return <HeroModule module={module} />;
+      // "Top picks" rides directly under the hero (the slideshow brought over from the first site).
+      return (
+        <>
+          <HeroModule module={module} />
+          <TopPicksModule />
+        </>
+      );
     case 'FEATURED_COLLECTION':
       return <FeaturedCollectionModule />;
     case 'NEW_ARRIVALS':

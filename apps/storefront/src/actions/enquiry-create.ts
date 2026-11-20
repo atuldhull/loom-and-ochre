@@ -113,6 +113,21 @@ export const EnquiryCreateSchema = z.object({
     .default(null),
   /** §5.1.24: capped at 2,000 characters, and the cap is enforced HERE, server-side. */
   message: z.string().trim().min(1).max(ENQUIRY_MESSAGE_MAX_LENGTH),
+  /**
+   * Optional phone number, for a buyer who would rather be called (US buyers often do). There is no
+   * phone column on an enquiry, so it is appended to the stored message as a plain line; digits,
+   * spaces and + ( ) - . only.
+   */
+  phone: z
+    .string()
+    .max(40)
+    .transform((value) => value.trim())
+    .refine((value) => value === '' || /^[0-9+().\-\s]{7,40}$/.test(value), {
+      message: 'Use digits, spaces and + ( ) - only, like (201) 555-0123.',
+    })
+    .transform((value) => (value === '' ? null : value))
+    .nullable()
+    .default(null),
   /** `LO-xxxxx`, as typed. Stored verbatim, never resolved, never validated (FLOW-12 A1). */
   orderNumber: z
     .string()
@@ -278,6 +293,7 @@ export function createEnquiryAction(deps: EnquiryDeps) {
       name: submission.fields['name'] ?? '',
       topic: submission.fields['topic'] ?? null,
       message: submission.fields['message'] ?? '',
+      phone: submission.fields['phone'] ?? '',
       orderNumber: submission.fields['orderNumber'] ?? '',
       ref: submission.fields['ref'] ?? '',
     });
@@ -296,7 +312,10 @@ export function createEnquiryAction(deps: EnquiryDeps) {
 
         const record = await insertEnquiryMessage(ctx.tx, {
           // §19.6.2: stored as PLAIN TEXT, verbatim. Never linkified — enquiry spam gets no SEO.
-          bodyText: validated.message,
+          bodyText:
+            validated.phone === null
+              ? validated.message
+              : `${validated.message}\n\nPhone: ${validated.phone}`,
           // The SERVER clock, shared with the audit row so the two can never disagree.
           sentAt: ctx.now,
           senderEmail: validated.email,

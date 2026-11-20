@@ -72,9 +72,8 @@ function SpotlightImage({
       seed={media.id}
       frameClassName={className}
       imageClassName="ui-home-spotlight__img"
-      frameStyle={{
-        ['--spotlight-ar' as string]: `${String(media.width)} / ${String(media.height)}`,
-      }}
+      // The master's own shape, as a ratio CLASS (the CSP drops inline style attributes).
+      ratio={`${String(media.width)} / ${String(media.height)}`}
       loading="lazy"
       decoding="async"
     >

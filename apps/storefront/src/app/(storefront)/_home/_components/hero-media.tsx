@@ -75,7 +75,7 @@ export function HomeHeroMedia({ media }: { readonly media: Media }) {
       seed={media.id}
       frameClassName="ui-home-hero__frame"
       imageClassName="ui-home-hero__media"
-      frameStyle={{ ['--hero-ar' as string]: `${String(media.width)} / ${String(media.height)}` }}
+      ratio={`${String(media.width)} / ${String(media.height)}`}
       fetchPriority="high"
     />
   );

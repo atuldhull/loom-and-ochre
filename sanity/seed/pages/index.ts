@@ -3,6 +3,7 @@ import { accessibility } from './accessibility';
 import type { SeedPage } from './blocks';
 import { care } from './care';
 import { contact } from './contact';
+import { events } from './events';
 import { faq } from './faq';
 import { gpsr } from './gpsr';
 import { privacy } from './privacy';
@@ -31,4 +32,5 @@ export const seedPages: readonly SeedPage[] = [
   gpsr,
   studio,
   contact,
+  events,
 ];

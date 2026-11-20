@@ -116,9 +116,10 @@ describe('given the same frame with and without a working image', () => {
     const frameA = withImage.container.querySelector('.ui-image-frame');
     const frameB = withoutImage.container.querySelector('.ui-image-frame');
 
-    // The ratio is a custom property ON THE FRAME, so the box never depends on the image.
-    expect(frameA?.getAttribute('style')).toBe(frameB?.getAttribute('style'));
-    expect(frameA?.getAttribute('style')).toContain('--ui-image-frame-ratio: 4 / 5');
+    // The ratio is a CLASS on the frame (`ui-frame-ar-16` = 4:5), so the box never depends on the
+    // image — and it survives the public CSP, which drops inline style attributes.
+    expect(frameA?.getAttribute('style')).toBeNull();
+    expect(frameA?.className).toContain('ui-frame-ar-16');
     expect(frameA?.className).toBe(frameB?.className);
   });
 
