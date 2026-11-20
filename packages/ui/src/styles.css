@@ -900,7 +900,9 @@
   position: relative;
   display: block;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
+  /* The painting's own shape when the card knows it (ProductCard → ImageFrame `ratio`), 4:5 for
+     the placeholder. Never a uniform crop of a landscape painting. */
+  aspect-ratio: var(--ar, 0.8);
   background-color: var(--color-surface-sunken);
   border-radius: var(--radius-none);
   box-shadow: var(--elevation-0);
@@ -1071,6 +1073,141 @@
   .ui-product-grid--paintings {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* Paintings in their own shapes — JUSTIFIED ROWS, like a hung wall: every painting in a row has
+   the same height, each is as wide as its real proportions demand, nothing is cropped, and every
+   row fills the width. The card publishes its ratio as `--ar`; flex-basis is `--ar × row height`
+   and flex-grow is `--ar`, so stretching a row keeps every image in it the same height.
+   The <li> becomes `display: contents` so the card itself is the flex item (list semantics stay
+   on the <ul>/<li>). The ::after spacer stops the last, short row from blowing up. */
+.ui-product-grid.ui-product-grid--paintings {
+  --row-h: 190px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+
+.ui-product-grid--paintings > li {
+  display: contents;
+}
+
+.ui-product-grid--paintings > li > * {
+  flex: var(--ar, 0.8) 1 calc(var(--ar, 0.8) * var(--row-h));
+  min-width: 0;
+}
+
+.ui-product-grid--paintings::after {
+  content: '';
+  flex: 1000 1 0;
+}
+
+@media (min-width: 768px) {
+  .ui-product-grid.ui-product-grid--paintings {
+    --row-h: 260px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .ui-product-grid.ui-product-grid--paintings {
+    --row-h: 300px;
+  }
+}
+
+/* Aspect classes (media/aspect-class.ts): `--ar` from 0.50 to 2.00 in 0.05 steps. Classes, not
+   inline styles — the public CSP has no 'unsafe-inline' for style attributes. */
+.ui-ar-10 {
+  --ar: 0.5;
+}
+.ui-ar-11 {
+  --ar: 0.55;
+}
+.ui-ar-12 {
+  --ar: 0.6;
+}
+.ui-ar-13 {
+  --ar: 0.65;
+}
+.ui-ar-14 {
+  --ar: 0.7;
+}
+.ui-ar-15 {
+  --ar: 0.75;
+}
+.ui-ar-16 {
+  --ar: 0.8;
+}
+.ui-ar-17 {
+  --ar: 0.85;
+}
+.ui-ar-18 {
+  --ar: 0.9;
+}
+.ui-ar-19 {
+  --ar: 0.95;
+}
+.ui-ar-20 {
+  --ar: 1;
+}
+.ui-ar-21 {
+  --ar: 1.05;
+}
+.ui-ar-22 {
+  --ar: 1.1;
+}
+.ui-ar-23 {
+  --ar: 1.15;
+}
+.ui-ar-24 {
+  --ar: 1.2;
+}
+.ui-ar-25 {
+  --ar: 1.25;
+}
+.ui-ar-26 {
+  --ar: 1.3;
+}
+.ui-ar-27 {
+  --ar: 1.35;
+}
+.ui-ar-28 {
+  --ar: 1.4;
+}
+.ui-ar-29 {
+  --ar: 1.45;
+}
+.ui-ar-30 {
+  --ar: 1.5;
+}
+.ui-ar-31 {
+  --ar: 1.55;
+}
+.ui-ar-32 {
+  --ar: 1.6;
+}
+.ui-ar-33 {
+  --ar: 1.65;
+}
+.ui-ar-34 {
+  --ar: 1.7;
+}
+.ui-ar-35 {
+  --ar: 1.75;
+}
+.ui-ar-36 {
+  --ar: 1.8;
+}
+.ui-ar-37 {
+  --ar: 1.85;
+}
+.ui-ar-38 {
+  --ar: 1.9;
+}
+.ui-ar-39 {
+  --ar: 1.95;
+}
+.ui-ar-40 {
+  --ar: 2;
 }
 
 /* --- The skeleton (§6.14.2) ------------------------------------------------------------------ */
@@ -1675,7 +1812,8 @@ a.ui-facet-option:hover {
     grid-area: 1 / 1;
     width: 100%;
     height: auto;
-    aspect-ratio: 1 / 1;
+    /* The hero photograph's own shape (set by the gallery), square when unknown. */
+    aspect-ratio: var(--ar, 1);
     visibility: hidden;
     opacity: 0;
     transition:

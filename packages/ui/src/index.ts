@@ -4,6 +4,7 @@ export { cn } from './cn';
 // nothing else in the storefront or the design system may emit an `<img>` (AC 6, gated by
 // tests/lint/one-image-component.test.ts).
 export { hasUsableSource, ImageFrame } from './media/image-frame';
+export { aspectClass } from './media/aspect-class';
 export type { ImageFrameProps, ImageFrameSource, ImageFrameSourceSet } from './media/image-frame';
 export { motifHash, motifVariant, PlaceholderMotif } from './media/placeholder-motif';
 export type { MotifVariant, PlaceholderMotifProps } from './media/placeholder-motif';

@@ -1,5 +1,6 @@
 import type { ProductCardView } from '@repo/core';
 import type { CSSProperties } from 'react';
+import { aspectClass } from '../media/aspect-class';
 
 import { cn } from '../cn';
 import { ImageFrame } from '../media/image-frame';
@@ -75,13 +76,43 @@ export function productCardBadgeVariant(view: {
   }
 }
 
+/**
+ * A painting is shown in its OWN shape, never cropped to a uniform box. The card carries an
+ * aspect class (`ui-ar-<n>`, see media/aspect-class.ts — a class, because the CSP drops inline
+ * styles) that sets `--ar`; the frame's aspect-ratio and the painting grid's justified rows
+ * (equal height per row, width proportional to shape) both read it.
+ * `wide` (wider than 1.15 : 1) only asks for a larger image, since a wide card is wider.
+ */
+const WIDE_RATIO = 1.15;
+
+export function cardShape(primary: ProductCardMedia | null): { className: string; wide: boolean } {
+  if (primary === null) return { className: aspectClass(0, 0), wide: false };
+  return {
+    className: aspectClass(primary.width, primary.height),
+    wide: primary.height > 0 && primary.width / primary.height > WIDE_RATIO,
+  };
+}
+
 export function ProductCard({ view, primary, hoverSrc, index }: ProductCardProps) {
   const titleId = `product-card-title-${view.id}`;
   const isLcpCandidate = index === 0;
   const eager = index < 4;
+  const shape = cardShape(primary);
+  // A wide card spans two grid columns, so it asks for a larger image than a 1-column card.
+  const source =
+    primary !== null && shape.wide
+      ? { ...primary, sizes: '(min-width: 1024px) 66vw, (min-width: 768px) 100vw, 100vw' }
+      : primary;
 
   return (
-    <article className={cn('ui-product-card', view.isSold && 'ui-product-card--sold')}>
+    <article
+      className={cn(
+        'ui-product-card',
+        view.isSold && 'ui-product-card--sold',
+        shape.wide && 'ui-product-card--wide',
+        shape.className,
+      )}
+    >
       {/* §6.14.2: image + title + subtitle + price are ONE link; the full title is its
           accessible name (aria-labelledby), so 24 cards read as 24 titles, not 24 paragraphs. */}
       <a
@@ -93,7 +124,7 @@ export function ProductCard({ view, primary, hoverSrc, index }: ProductCardProps
             motif behind the image IS the placeholder and the failure state (UX-008) — never a
             broken-image icon, never alt text painted across the card. */}
         <ImageFrame
-          source={primary}
+          source={source}
           seed={view.id}
           frameClassName="ui-product-card__frame"
           imageClassName="ui-product-card__image"

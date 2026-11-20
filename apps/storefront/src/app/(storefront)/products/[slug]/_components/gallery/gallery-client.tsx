@@ -1,6 +1,6 @@
 'use client';
 
-import { ImageFrame } from '@repo/ui';
+import { aspectClass, ImageFrame } from '@repo/ui';
 import dynamic from 'next/dynamic';
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react';
 
@@ -322,9 +322,16 @@ export function GalleryClient({
     );
   };
 
+  // The stage takes the HERO photograph's own shape on desktop (clamped between 4:5 tall and 2:1
+  // wide), so a landscape painting is not letterboxed inside a square and a tall one is not lost.
+  // (A class, not an inline style: the CSP drops inline style attributes.)
+  const heroSlide = slides[0];
+  const stageClass =
+    heroSlide === undefined ? 'ui-ar-20' : aspectClass(heroSlide.width, heroSlide.height, 0.8, 2);
+
   return (
     <section
-      className="ui-gallery"
+      className={`ui-gallery ${stageClass}`}
       role="group"
       aria-roledescription="image gallery"
       aria-label={`Photographs of ${productTitle}`}

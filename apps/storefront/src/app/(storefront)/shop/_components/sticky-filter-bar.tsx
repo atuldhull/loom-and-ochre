@@ -43,7 +43,8 @@ export function StickyFilterBar({
 
   useEffect(() => {
     setMounted(true);
-    const firstCard = document.querySelector('.ui-product-grid > li');
+    const firstCard = // The card itself: a painting grid's <li> is `display: contents` and has no box.
+    document.querySelector('.ui-product-grid > li > *');
     if (firstCard === null) {
       setPastFirstRow(true);
       return undefined;
