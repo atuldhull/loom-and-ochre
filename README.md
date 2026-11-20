@@ -35,6 +35,12 @@ To load the studio's real paintings on top of the seed: `pnpm catalogue:load [ph
 development. Run the test suite against a **separate** database (e.g. `bua_test`) — several tests
 re-run the seed and would put the demo catalogue back on sale.
 
+The policy pages, home sections and collection intros come from Sanity. Without a Sanity project,
+show them locally from the bundled seed text: start the cache stand-in with
+`node scripts/redis-rest-shim.mjs`, set `UPSTASH_REDIS_REST_URL=http://127.0.0.1:8790` and
+`UPSTASH_REDIS_REST_TOKEN=local-shim` in `.env`, then run `pnpm content:local` (the stand-in is
+in-memory, so re-run it after every restart). `content:local` skips the demo journal posts.
+
 For end-to-end tests, install the browser once (it is not in the lockfile):
 
 ```bash

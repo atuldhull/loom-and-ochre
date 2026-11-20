@@ -40,7 +40,7 @@ export const privacy = page({
     ),
     h2('Who helps me handle it'),
     p(
-      'A one-person studio cannot host, email and take payment alone, so a short list of trusted processors act on my instructions and nothing more: Razorpay and Stripe take payment; Resend sends order and account email; Cloudinary stores the photographs; a database and hosting provider keep the site running; and a privacy-first analytics tool measures traffic. Each is bound by a data-processing agreement and may use your data only to do the job I hired them for.',
+      'A one-person studio cannot host, email and take payment alone, so a short list of trusted processors act on my instructions and nothing more: a card-payment provider and PayPal take payment; Resend sends order and account email; Cloudinary stores the photographs; a database and hosting provider keep the site running; and a privacy-first analytics tool measures traffic. Each is bound by a data-processing agreement and may use your data only to do the job I hired them for.',
     ),
     h2('How long I keep it'),
     p(
@@ -52,6 +52,10 @@ export const privacy = page({
     h2('Your rights, and how to use them'),
     p(
       'You can ask me for a copy of your data, ask me to correct it, ask me to delete it, or object to a use of it. Write to me and I answer within one working day and act within the statutory deadline. Consent is never pre-ticked, and turning something off is exactly as easy as turning it on.',
+    ),
+    h2('If you live in California or another US state with a privacy law'),
+    p(
+      'You have the right to know what personal information I collect, to see it, to correct it, to have it deleted, and to opt out of its sale or sharing. I do not sell your personal information and I do not share it for advertising, so there is nothing to opt out of — but if your browser sends a Global Privacy Control signal, I treat it as that request anyway. Using any of these rights never changes the price or service you get.',
     ),
   ],
 });

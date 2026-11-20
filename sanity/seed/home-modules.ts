@@ -18,8 +18,8 @@ import { seedId } from '../../db/seed/ids';
  * (DM-10); a commercial key here would be dropped by the same guard that guards a live read.
  */
 
-const HERO_MEDIA_ID = seedId('media', 'product:the-tree-of-life-at-first-light:HERO');
-const PORTRAIT_MEDIA_ID = seedId('media', 'journal:the-studio:portrait');
+// The studio's own Tree of Life with Peacocks (db/catalogue) — a real photograph, not the demo seed's.
+const HERO_MEDIA_ID = seedId('media', 'catalogue:tree-of-life-with-peacocks:HERO');
 
 /** One normal Portable Text paragraph — the shape phase 12A froze (`block` + `span` children). */
 function paragraph(text: string): unknown {
@@ -33,12 +33,12 @@ export const seedHomeModules: readonly unknown[] = [
     heading: 'Folk painting, made one at a time',
     bodyPortableText: [
       paragraph(
-        'Madhubani, Gond and Pichwai work from a single studio in the Kangra Valley — most of it one of a kind, each with its own story and a certificate of authenticity.',
+        'Madhubani, Gond and Pichwai-style paintings by Preeti Singh, painted by hand in her New Jersey studio — most of them one of a kind, each with its own story and a certificate of authenticity.',
       ),
     ],
     heroMediaId: HERO_MEDIA_ID,
     heroAltText:
-      'A Madhubani tree of life in ochre and indigo, painted on handmade paper and lit by morning daylight.',
+      'A tree of life in white and gold filling a black ground, with two peacocks at its base and a floral border all around.',
   },
   {
     moduleType: 'FEATURED_COLLECTION',
@@ -64,11 +64,10 @@ export const seedHomeModules: readonly unknown[] = [
     heading: 'One studio, one pair of hands',
     bodyPortableText: [
       paragraph(
-        'I paint everything here myself, in a room with a north window, and I photograph each piece on the day it is finished. The scarcity is not a tactic — there is one of me, and one of most things.',
+        'I paint everything here myself and photograph each piece when it is finished. The scarcity is not a tactic — there is one of me, and one of most things.',
       ),
     ],
-    heroMediaId: PORTRAIT_MEDIA_ID,
-    heroAltText: 'The painter at her work table by the north window, mixing ochre in a steel bowl.',
+    heroAltText: 'The maker module.',
   },
   {
     moduleType: 'PROCESS',
@@ -76,7 +75,7 @@ export const seedHomeModules: readonly unknown[] = [
     heading: 'How it is made',
     bodyPortableText: [
       paragraph(
-        'Handmade paper, hand-ground pigment, and a nib pen for the black kachni line. Every stage happens in the same room, by the same hands.',
+        'Every line is drawn and every colour laid in by hand — the fine black kachni line, the flat bharni fills, the patterned borders. Every stage happens in the same studio, by the same hands.',
       ),
     ],
     heroAltText: 'The process module.',
@@ -87,10 +86,5 @@ export const seedHomeModules: readonly unknown[] = [
     heading: 'The traditions',
     heroAltText: 'The category tiles.',
   },
-  {
-    moduleType: 'JOURNAL',
-    order: 7,
-    heading: 'From the journal',
-    heroAltText: 'The journal teaser.',
-  },
+  // No JOURNAL module until the studio has written its own posts.
 ];

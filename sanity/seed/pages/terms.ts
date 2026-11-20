@@ -36,7 +36,7 @@ export const terms = page({
     ),
     h2('Price and payment'),
     p(
-      'Prices are shown in full, including any tax that applies, with nothing added at the last step. Because pieces are sold by enquiry, we agree the price and how you pay it in writing before any money moves — I tell you the whole figure, including carriage, before you commit to anything. The piece is yours once that payment has cleared, and nothing is held for you before then.',
+      'Prices are in US dollars. New Jersey sales tax is added for deliveries to New Jersey addresses, and any tax and the shipping cost are shown before you pay — nothing is added at the last step. Because pieces are sold by enquiry, we agree the price and how you pay it in writing before any money moves — I tell you the whole figure, including carriage, before you commit to anything. The piece is yours once that payment has cleared, and nothing is held for you before then.',
     ),
     h2('Delivery and risk'),
     p(
@@ -45,6 +45,14 @@ export const terms = page({
     h2('Your rights'),
     p(
       'Nothing in these terms takes away a right you have under consumer law. You can return most pieces within the window stated on the returns page, and the exceptions — seconds sold as-is, commissions and personalised work — are named there and shown to you before you buy. If anything here is ever unclear, write to me and I will explain it in person.',
+    ),
+    h2('Copyright'),
+    p(
+      'You own the painting you buy. The artist keeps the copyright in the image, so it may not be reproduced, printed or sold as copies without written permission — ask, and I am usually glad to say yes to a personal use.',
+    ),
+    h2('Governing law'),
+    p(
+      'These terms are governed by the laws of the State of New Jersey and the United States. Nothing here limits a right you have under the consumer law of the state where you live.',
     ),
     h2('The studio'),
     p(

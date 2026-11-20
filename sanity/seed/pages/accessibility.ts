@@ -42,7 +42,7 @@ export const accessibility = page({
     ),
     h2('Reach a person'),
     p(
-      'If anything on this site gets in your way, write to me — Aarti, who makes and runs everything here. My email is on the contact page, and I answer accessibility messages within one working day. Tell me what you were trying to do and what stopped you, and I will fix it or find you another way to get it done.',
+      'If anything on this site gets in your way, write to me — Preeti, who makes and runs everything here. My email is on the contact page, and I answer accessibility messages within one working day. Tell me what you were trying to do and what stopped you, and I will fix it or find you another way to get it done.',
     ),
   ],
 });

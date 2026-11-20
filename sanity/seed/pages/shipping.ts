@@ -34,10 +34,10 @@ export const shipping = page({
     ),
     h2('Where I ship'),
     bullet(
-      'Across India, to any address a courier will reach, with a tracking link sent by email.',
+      'Across the United States, from my studio in New Jersey, by USPS or UPS — insured, tracked, and with a tracking link sent by email.',
     ),
     bullet(
-      'Internationally on request — write to me first with your city and country and I will quote the real carriage and the customs paperwork before you pay.',
+      'Outside the US on request — write to me first with your city and country and I will quote the real carriage before you pay. Import duties and taxes in your country are set by your customs office and are paid on arrival; I tell you about them up front.',
     ),
     h2('Two pieces, two parcels'),
     p(

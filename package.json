@@ -38,6 +38,7 @@
     "check:dead-links": "tsx scripts/check-dead-links.ts",
     "content:probe": "node --conditions=react-server --import tsx scripts/content-probe.ts",
     "sanity:seed": "node --conditions=react-server --import tsx scripts/sanity-seed.ts",
+    "content:local": "node --conditions=react-server --import tsx scripts/sanity-seed.ts --no-journal",
     "check:structured-data": "tsx scripts/rich-results-check.ts",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",

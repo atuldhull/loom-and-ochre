@@ -77,21 +77,24 @@ async function main(): Promise<void> {
   await redis.set(homeKey, JSON.stringify(mapHomeModules(seedHomeModules)));
   console.log(`  warmed ${homeKey} — ${String(seedHomeModules.length)} home module(s)`);
 
+  // `--no-journal`: the studio has not written its own posts yet, so warm an EMPTY list and skip
+  // the demo persona's posts (they stay in the seed for the test suite).
+  const journalSeed = process.argv.includes('--no-journal') ? [] : seedJournalPosts;
   const journalKey = lastGoodKey('JOURNAL_POST_LIST', 'all');
-  await redis.set(journalKey, JSON.stringify(mapJournalPosts(seedJournalPosts)));
-  console.log(`  warmed ${journalKey} — ${String(seedJournalPosts.length)} journal post(s)`);
+  await redis.set(journalKey, JSON.stringify(mapJournalPosts(journalSeed)));
+  console.log(`  warmed ${journalKey} — ${String(journalSeed.length)} journal post(s)`);
 
   // Phase 14b — the per-slug JOURNAL_POST keys the post route (`getJournalPost(slug)`) reads. The
   // LIST above is the index (14a); a single long-read needs its own last-good, so warm each post at
   // `JOURNAL_POST:{slug}` through the SAME `mapJournalPost` boundary a live read + webhook would
   // leave behind. Without this the post route degrades to its minimal fallback even with a warm LIST.
-  for (const raw of seedJournalPosts) {
+  for (const raw of journalSeed) {
     const post = mapJournalPost(raw);
     const key = lastGoodKey('JOURNAL_POST', post.slug);
     await redis.set(key, JSON.stringify(post));
   }
   console.log(
-    `sanity:seed — warmed ${String(seedJournalPosts.length)} per-slug journal post(s) into the last-good cache.`,
+    `sanity:seed — warmed ${String(journalSeed.length)} per-slug journal post(s) into the last-good cache.`,
   );
 }
 

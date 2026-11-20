@@ -158,6 +158,10 @@ const STUDIO_SETTINGS: readonly { key: string; valueJson: unknown }[] = [
   { key: 'humanCodePrefix', valueJson: 'PSA' },
   { key: 'artisanName', valueJson: 'Preeti Singh' },
   { key: 'studioEmail', valueJson: 'hello@preetisingharts.com' },
+  {
+    key: 'studioHoursLine',
+    valueJson: 'I answer every message myself within one working day, Monday to Saturday, US Eastern Time.',
+  },
 ];
 const STUDIO_SETTINGS_NOT_YET_GIVEN = [
   'studioTown',

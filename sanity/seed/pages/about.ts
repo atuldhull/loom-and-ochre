@@ -17,30 +17,21 @@ export const about = page({
   dek: 'Who is behind this shop, what gets made here, and what I will always tell you before you buy.',
   seoTitle: 'About the studio',
   seoDescription:
-    'A single studio in the Kangra Valley painting Madhubani, Gond and Pichwai work by hand. Who makes each piece, how it is photographed, and the three promises behind every sale.',
-  hero: {
-    mediaId: 'loom-and-ochre/seed/studio/the-workroom',
-    altText:
-      'The workroom in morning light: a paper-strewn table under a north window, pigment bowls at one edge and a half-finished Madhubani painting taped flat in the middle.',
-  },
+    'Original Madhubani, Gond and Pichwai-style paintings, painted by hand by Preeti Singh in New Jersey. Who makes each piece, how it is photographed, and the three promises behind every sale.',
   body: [
     p(
-      'I paint traditional Indian folk work — Madhubani from Mithila, Gond, and Pichwai — by hand, one piece at a time, in a single room in the Kangra Valley in Himachal Pradesh. This page tells you who I am, plainly, so you can decide whether to trust me with a wall in your home.',
-    ),
-    h2('Where this began'),
-    p(
-      'I learned the Mithila line the slow way, from my grandmother, filling the margins of her wedding-season kohbar drawings before I was allowed a wall of my own. I have been practising for fourteen years, and painting full-time from this room since 2019. The paper is handmade, the pigments are ground and mixed here, and the nib pens are the same kind she used.',
+      'I am Preeti Singh. I paint in the folk traditions of India — Madhubani, Gond and Pichwai — by hand, one piece at a time, in my studio in New Jersey. This page tells you who I am, plainly, so you can decide whether to trust me with a wall in your home.',
     ),
     h2('What I make, and what I refuse'),
     p(
-      'Everything in the shop is one of three traditions: Madhubani and Mithila work, Gond painting, and Pichwai with Kalamkari narrative pieces. Most of it exists exactly once. Some are small editioned runs, numbered by hand, and the edition size never grows.',
+      'Most of the shop is in three traditions — Madhubani, Gond and Pichwai — with a few contemporary pieces beside them. Almost everything exists exactly once: an original, not a print.',
     ),
     p(
       'Just as important is what this shop will never carry: no drop-shipping, no resale of anyone else’s work, no AI imagery, no stock photography, and no reviews written by anyone but real buyers. If that sounds ordinary, look around at how rare it has become.',
     ),
     h2('How I photograph'),
     p(
-      'Every photograph on this site is of the actual object, taken by me, in daylight, in this room. The close-up of a flaw is the actual flaw. If a colour cannot be trusted to your screen, the page says so.',
+      'Every photograph on this site is of the actual painting, taken by me. If a colour cannot be trusted to your screen, the page says so — and I will send you a daylight photo on request.',
     ),
     pullQuote(
       'The scarcity here is not a sales tactic. There is one of me, and one of most things.',

@@ -58,9 +58,9 @@ export const faq = page({
           '.',
         ),
       ]),
-      faqItem('do-you-ship-outside-india', 'Do you ship outside India?', [
+      faqItem('do-you-ship-outside-the-us', 'Do you ship outside the US?', [
         pLinked(
-          'Yes. Write to me first with your city and country, and I will quote the real carriage and the customs paperwork before you pay — no surprise costs invented at the door. Every international parcel is insured and tracked. ',
+          'Everything ships from my studio in New Jersey, so US orders are simple: insured, tracked, no customs. For anywhere else, write to me first with your city and country and I will quote the real carriage before you pay — and tell you plainly that your country may charge import duties on arrival. ',
           { text: 'The shipping page has the details', href: '/pages/shipping' },
           '.',
         ),
@@ -72,9 +72,9 @@ export const faq = page({
           '.',
         ),
       ]),
-      faqItem('can-i-pay-cash-on-delivery', 'Can I pay cash on delivery?', [
+      faqItem('does-it-come-framed', 'Does it come framed?', [
         p(
-          'Not at the moment. Because pieces are sold by enquiry, we agree how you pay when we agree the piece — and nothing leaves the studio until payment has cleared. If that ever changes, this answer will change with it.',
+          'Most pieces are sold unframed, so you can choose a frame that suits your room — any local framer can do it, and works on paper look best under glass with a small spacer. Each painting’s page says whether it is framed and its exact size in inches. If you would like it framed before it ships, write to me and I will quote it.',
         ),
       ]),
     ]),
@@ -139,14 +139,14 @@ export const faq = page({
     faqGroup('The studio', [
       faqItem('who-makes-these', 'Who makes these?', [
         pLinked(
-          'I do — Aarti. One room, one north window, one pair of hands, in the Kangra Valley in Himachal Pradesh. There is no workshop behind a curtain and no outsourcing; if it is in the shop, I painted it. ',
+          'I do — Preeti Singh. Every piece is painted by hand in my studio in New Jersey. There is no workshop behind a curtain and no outsourcing; if it is in the shop, I painted it. ',
           { text: 'The whole story', href: '/pages/about' },
           '.',
         ),
       ]),
       faqItem('can-i-visit', 'Can I visit the studio?', [
         p(
-          'The studio is my workroom, not a shop, so there is nothing hung for browsing — but if you are travelling through the valley, write to me and we will find a time. Bring questions; I like them.',
+          'The studio is my workroom, not a shop, so there is nothing hung for browsing — but if you are near New Jersey and would like to see a piece in person, write to me and we will find a time.',
         ),
       ]),
       faqItem('do-you-sell-wholesale', 'Do you sell to shops and stylists?', [
