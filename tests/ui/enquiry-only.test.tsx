@@ -111,7 +111,7 @@ describe('D1 gate — the chrome carries no cart, wishlist or search affordance'
   });
 
   it('given the header, then there is no /cart link, no /wishlist link and no search control', () => {
-    const { container } = render(<Header brandName="Loom & Ochre" />);
+    const { container } = render(<Header brandName="PREETISINGHARTS" />);
     const hrefs = [...container.querySelectorAll('a')].map((anchor) => anchor.getAttribute('href'));
     expect(hrefs).not.toContain('/cart');
     expect(hrefs).not.toContain('/wishlist');

@@ -215,8 +215,8 @@ describe('the zero-count table (AC 6 — §6.4.2/§6.4.3)', () => {
       for (const value of byParam.get('material')?.values ?? []) {
         expect(value.disabled, value.value).toBe(value.count === 0);
       }
-      // Orientation never appears on ALL (§2.4).
-      expect(byParam.has('orientation')).toBe(false);
+      // Orientation is offered on every scope, ALL included (US launch: buyers filter by it).
+      expect(byParam.has('orientation')).toBe(true);
       expect(byParam.has('under-3')).toBe(false);
       // Hidden-policy groups only ever render values that exist.
       for (const param of ['room', 'occasion', 'gifting', 'care'] as const) {
@@ -342,7 +342,7 @@ describe('gifting and the nine Tag types (AC 8)', () => {
 
 describe('orientation (AC 9 — derived, never a Tag)', () => {
   it(
-    'given 600x590, 600x400 and 400x600 pieces, when orientation filters, then they are square, landscape and portrait — and the group exists on L1/L2 scopes but never on ALL',
+    'given 600x590, 600x400 and 400x600 pieces, when orientation filters, then they are square, landscape and portrait — and the group exists on L1/L2 scopes and on ALL',
     { timeout: LONG },
     async () => {
       await inRollbackTx(async (tx) => {
@@ -382,7 +382,7 @@ describe('orientation (AC 9 — derived, never a Tag)', () => {
         expect(onCategory.facetGroups.some((g) => g.param === 'orientation')).toBe(true);
 
         const onAll = await repo.listProducts(listingQuery({ kind: 'ALL' }));
-        expect(onAll.facetGroups.some((g) => g.param === 'orientation')).toBe(false);
+        expect(onAll.facetGroups.some((g) => g.param === 'orientation')).toBe(true);
       });
     },
   );

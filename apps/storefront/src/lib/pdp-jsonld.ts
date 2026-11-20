@@ -11,6 +11,7 @@ import {
   type PdpView,
 } from '@repo/core';
 
+import { PRIMARY_MARKET } from './market';
 import { reportInvalidJsonLdPrice } from './observability';
 
 /**
@@ -99,7 +100,8 @@ export function buildPdpJsonLdScript(args: {
     breadcrumbs,
     // §2.5: `shippingDestination` is IN — the launch market; the same static adapter the
     // delivery promise reads (phase 21 replaces the table behind the same port).
-    transit: transitEstimator.estimateTransit('IN'),
+    transit: transitEstimator.estimateTransit(PRIMARY_MARKET),
+    market: PRIMARY_MARKET,
   });
 
   return serializeJsonLd(graph);

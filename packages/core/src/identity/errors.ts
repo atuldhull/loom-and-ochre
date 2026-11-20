@@ -4,7 +4,7 @@ import { DomainError } from '../errors';
  * HUMAN_CODE_PREFIX_MISSING — thrown by db/human-codes.ts when the 'humanCodePrefix'
  * Setting row is missing, soft-deleted, or not a non-empty JSON string. There is
  * deliberately NO fallback to "LO": a silent fallback is how a placeholder brand prefix
- * ships to a shop that is not called Loom & Ochre (D3 / NN-07).
+ * ships to a shop that is not called PREETISINGHARTS (D3 / NN-07).
  */
 export class HumanCodePrefixMissingError extends DomainError {
   public constructor() {

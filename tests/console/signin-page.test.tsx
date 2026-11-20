@@ -47,8 +47,8 @@ describe('/signin', () => {
   });
 
   it('given the component source, when it is rendered with another brand, then no literal leaks through', () => {
-    // D3 in one assertion: nothing about "Loom & Ochre" — or any other brand — is baked in.
-    expect(markupFor('Aleph')).not.toContain('Loom');
+    // D3 in one assertion: nothing about "PREETISINGHARTS" — or any other brand — is baked in.
+    expect(markupFor('Aleph')).not.toContain('PREETISINGH');
     expect(markupFor('Aleph')).toContain('Aleph Studio Console.');
   });
 

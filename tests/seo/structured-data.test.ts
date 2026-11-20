@@ -20,7 +20,7 @@ import { describe, expect, it } from 'vitest';
  */
 
 const SETTINGS = {
-  brandName: 'Loom & Ochre',
+  brandName: 'PREETISINGHARTS',
   siteUrl: 'https://shop.example.com',
   title: 'Studio journal',
   description: "Notes from the bench — dye lots, mistakes, and what's on the loom.",
@@ -104,7 +104,7 @@ describe('/journal structured data — AC 6', () => {
     ) as { '@id': string; url: string; publisher: { name: string } };
     expect(blog.url).toBe('https://shop.example.com/journal');
     expect(blog['@id']).toBe('https://shop.example.com/journal#blog');
-    expect(blog.publisher.name).toBe('Loom & Ochre');
+    expect(blog.publisher.name).toBe('PREETISINGHARTS');
   });
 });
 
@@ -117,7 +117,7 @@ describe('/journal structured data — AC 6', () => {
  * route serialises (the Product-shaped `validateJsonLdGraph` cannot judge a Product-free post graph).
  */
 const POST_SETTINGS = {
-  brandName: 'Loom & Ochre',
+  brandName: 'PREETISINGHARTS',
   siteUrl: 'https://shop.example.com',
   slug: 'grinding-ochre',
   title: 'Grinding ochre by the north window',
@@ -312,7 +312,7 @@ describe('/journal/[slug] related-product link block — AC 8 / AC-POST-02', () 
  * Checked here against its own contract, from the same pure builder the route serialises.
  */
 const STUDIO_SETTINGS = {
-  brandName: 'Loom & Ochre',
+  brandName: 'PREETISINGHARTS',
   siteUrl: 'https://shop.example.com',
   artisanName: 'Aarti',
   pageName: 'The studio',
@@ -386,7 +386,7 @@ describe('/studio structured data — AC 8', () => {
       (node) => (node as { '@type'?: unknown })['@type'] === 'Organization',
     ) as { '@id': string; name: string };
     expect(organization['@id']).toBe(person.worksFor['@id']);
-    expect(organization.name).toBe('Loom & Ochre');
+    expect(organization.name).toBe('PREETISINGHARTS');
   });
 
   it('sameAs is the Instagram profile plus the press links — how a knowledge panel is assembled (E-1)', () => {
@@ -440,7 +440,7 @@ describe('/studio structured data — AC 8', () => {
  * that handoff and the markup must omit it too — never a literal, never an invented address.
  */
 const CONTACT_SETTINGS = {
-  brandName: 'Loom & Ochre',
+  brandName: 'PREETISINGHARTS',
   siteUrl: 'https://shop.example.com',
   pageName: 'Write to the studio',
   description: 'Write to the studio about an order, a return, a commission, trade or press.',
@@ -502,7 +502,7 @@ describe('/pages/contact structured data — AC 12', () => {
       };
     };
     expect(organization['@id']).toBe('https://shop.example.com/#organization');
-    expect(organization.name).toBe('Loom & Ochre');
+    expect(organization.name).toBe('PREETISINGHARTS');
     expect(organization.contactPoint['@type']).toBe('ContactPoint');
     expect(organization.contactPoint.contactType).toBe('customer support');
     expect(organization.contactPoint.email).toBe('hello@loomandochre.example');

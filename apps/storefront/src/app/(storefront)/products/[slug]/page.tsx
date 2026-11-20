@@ -47,6 +47,7 @@ import { cache } from 'react';
 import { z } from 'zod';
 
 import { env } from '../../../../env';
+import { PRIMARY_MARKET } from '../../../../lib/market';
 import { cardHoverSrc, cardMedia } from '../../../../lib/card-media';
 import { buildRouteMetadata } from '../../_seo/metadata';
 import type { GalleryProductContext } from '../../../../lib/gallery-view';
@@ -120,7 +121,7 @@ const ProductSlugSchema = z
 async function resolveDestinationCountry(): Promise<string> {
   const requestHeaders = await headers();
   const geo = requestHeaders.get('x-vercel-ip-country')?.trim() ?? '';
-  return geo === '' ? 'IN' : geo.toUpperCase();
+  return geo === '' ? PRIMARY_MARKET : geo.toUpperCase();
 }
 
 /**
@@ -135,6 +136,8 @@ async function resolveUnitsPreference(): Promise<Unit> {
   return resolveUnits(
     cookieStore.get('units')?.value ?? null,
     requestHeaders.get('x-vercel-ip-country'),
+    // A US-facing (USD) storefront defaults unknown visitors to inches.
+    env.NEXT_PUBLIC_DEFAULT_CURRENCY === 'USD' ? 'in' : 'cm',
   );
 }
 

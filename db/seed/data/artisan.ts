@@ -52,14 +52,14 @@ export const ARTISAN_SETTINGS: readonly { key: string; valueJson: unknown }[] = 
  * and a wiped `brandName` row render the same name.
  */
 export const BRAND_BUSINESS_SETTINGS: readonly { key: string; valueJson: unknown }[] = [
-  { key: 'brandName', valueJson: 'Loom & Ochre' },
+  { key: 'brandName', valueJson: 'PREETISINGHARTS' },
   { key: 'brandTagline', valueJson: 'Folk painting, made one at a time' },
-  { key: 'legalEntityName', valueJson: 'Loom & Ochre Studio (sole proprietorship)' },
+  { key: 'legalEntityName', valueJson: 'PREETISINGHARTS (sole proprietorship)' },
   // A realistic multi-line Indian address, stored verbatim (newlines preserved). Plainly a
   // placeholder — no such premises exists; the owner overwrites it before go-live.
   {
     key: 'businessAddress',
-    valueJson: 'Loom & Ochre Studio\nHouse 12, Dharamkot Road\nMcLeod Ganj\nKangra, Himachal Pradesh 176219\nIndia',
+    valueJson: 'PREETISINGHARTS\nHouse 12, Dharamkot Road\nMcLeod Ganj\nKangra, Himachal Pradesh 176219\nIndia',
   },
   // A syntactically-shaped GSTIN (2-digit state + the canonical dummy PAN ABCDE1234F + entity/Z/check).
   // It is deliberately the textbook placeholder PAN — obviously not a real registration.

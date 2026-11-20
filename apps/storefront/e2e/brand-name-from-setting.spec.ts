@@ -10,7 +10,7 @@ import { sql } from 'drizzle-orm';
  * is never raced.
  */
 
-const SEEDED = 'Loom & Ochre';
+const SEEDED = 'PREETISINGHARTS';
 const CHANGED = 'Zzz Test Brand Studio';
 
 async function setBrandName(value: string): Promise<void> {

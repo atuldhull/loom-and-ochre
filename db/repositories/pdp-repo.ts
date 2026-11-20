@@ -27,6 +27,7 @@ import {
 import { sql } from 'drizzle-orm';
 
 import { db } from '../client';
+import { DISPLAY_CURRENCY } from './display-currency';
 
 /**
  * The one implementation of `core/catalog`'s `PdpRepository` port (phase 9a §2.3 —
@@ -126,8 +127,8 @@ function requireNumberSetting(settings: Record<string, unknown>, key: string): n
 }
 
 function toMoneyMinor(text: string | null, variantId: string): Money {
-  if (text === null) throw new CurrencyUnpricedError(variantId, 'INR');
-  return money(BigInt(text), 'INR');
+  if (text === null) throw new CurrencyUnpricedError(variantId, DISPLAY_CURRENCY);
+  return money(BigInt(text), DISPLAY_CURRENCY);
 }
 
 export function createPdpRepository(
@@ -227,7 +228,7 @@ export function createPdpRepository(
             LEFT JOIN LATERAL (
               SELECT vp."priceMinor", vp."compareAtPriceMinor"
               FROM "VariantPrice" vp
-              WHERE vp."variantId" = v."id" AND vp."currency" = 'INR'
+              WHERE vp."variantId" = v."id" AND vp."currency" = ${DISPLAY_CURRENCY}
                 AND vp."deletedAt" IS NULL
               LIMIT 1
             ) price ON true
@@ -292,7 +293,7 @@ export function createPdpRepository(
           dimensionsMmJson: v.dimensionsMmJson,
           price: toMoneyMinor(v.priceMinor, v.id),
           compareAtPrice:
-            v.compareAtPriceMinor === null ? null : money(BigInt(v.compareAtPriceMinor), 'INR'),
+            v.compareAtPriceMinor === null ? null : money(BigInt(v.compareAtPriceMinor), DISPLAY_CURRENCY),
           quantity,
           reservedQuantity,
           available: Math.max(0, quantity - reservedQuantity),

@@ -1,6 +1,7 @@
 import {
   FACET_VALUE_CAP,
   FACET_VALUE_REGISTER,
+  priceBandsFor,
   isPassThroughParam,
   parseFacets,
   priceMajorToMinor,
@@ -317,7 +318,21 @@ describe('the closed register itself', () => {
       '15000-30000',
       '30000-60000',
       'above-60000',
+      'usd-under-250',
+      'usd-250-500',
+      'usd-500-1000',
+      'usd-1000-2500',
+      'usd-above-2500',
     ]);
+    // Each display currency lists only its own bands.
+    expect(priceBandsFor('USD')).toEqual([
+      'usd-under-250',
+      'usd-250-500',
+      'usd-500-1000',
+      'usd-1000-2500',
+      'usd-above-2500',
+    ]);
+    expect(priceBandsFor('INR')).toHaveLength(6);
     expect(FACET_VALUE_REGISTER.availability).toEqual([
       'one-of-a-kind',
       'limited-stock',

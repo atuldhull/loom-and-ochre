@@ -100,7 +100,20 @@ const PRICE_BAND_VALUES = [
   '15000-30000',
   '30000-60000',
   'above-60000',
+  // US-facing launch: USD bands, derived from the USD price (db/catalogue/load.ts).
+  'usd-under-250',
+  'usd-250-500',
+  'usd-500-1000',
+  'usd-1000-2500',
+  'usd-above-2500',
 ] as const;
+
+/** The price bands that belong to one display currency — USD bands for USD, the INR set otherwise. */
+export function priceBandsFor(currency: string): readonly string[] {
+  return currency === 'USD'
+    ? PRICE_BAND_VALUES.filter((band) => band.startsWith('usd-'))
+    : PRICE_BAND_VALUES.filter((band) => !band.startsWith('usd-'));
+}
 
 // Derived facets — computed from Product columns, never a tenth Tag type (phase 7A §2.2).
 const GIFTING_VALUES = ['gift-ready'] as const; // from products.isGiftable

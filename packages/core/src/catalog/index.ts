@@ -65,6 +65,7 @@ export {
   isUnder3Safe,
   orientationOf,
   parseFacets,
+  priceBandsFor,
   priceMajorToMinor,
 } from './facets';
 export type { Orientation, ParsedFacets, RawSearchParams } from './facets';
@@ -129,6 +130,7 @@ export {
   parseDimensionsMm,
   resolveUnits,
   SIZE_CLASS_LABELS,
+  SIZE_CLASS_LABELS_IN,
   sizeClassFor,
 } from './dimensions';
 export type { SizeClass, Unit } from './dimensions';

@@ -7,6 +7,7 @@ import {
   longestSideOf,
   DEPTH_TRIVIAL_UNDER_MM,
   SIZE_CLASS_LABELS,
+  SIZE_CLASS_LABELS_IN,
   sizeClassFor,
 } from '@repo/core';
 import type { ReactNode } from 'react';
@@ -100,9 +101,10 @@ export function VariantDimensions({
           </div>
           <div className="ui-dimensions__row">
             <dt className="text-label text-ink-secondary">Size class</dt>
-            {/* Canon §4.2's band label, verbatim — the bands are defined in cm and the
-                label is the band's name, so it does not convert with the toggle. */}
-            <dd className="m-0 text-body-m text-ink-primary">{SIZE_CLASS_LABELS[sizeClass]}</dd>
+            {/* The band label follows the cm/in toggle (bands are defined in cm). */}
+            <dd className="m-0 text-body-m text-ink-primary">
+              <UnitPair cm={SIZE_CLASS_LABELS[sizeClass]} inch={SIZE_CLASS_LABELS_IN[sizeClass]} />
+            </dd>
           </div>
           {framed && (
             <div className="ui-dimensions__row">

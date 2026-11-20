@@ -2,6 +2,7 @@ import type { Currency, ProductCardView } from '@repo/core';
 import { sql } from 'drizzle-orm';
 
 import { db } from '../client';
+import { DISPLAY_CURRENCY } from './display-currency';
 import { CARD_ROW_SELECT, cardRowJoins, toCard, type CardRow } from './catalog-listing';
 
 /**
@@ -47,7 +48,7 @@ const MAX_COSINE_DISTANCE = 0.25;
  */
 const KNN_OVERFETCH = 30;
 
-const CURRENCY: Currency = 'INR';
+const CURRENCY: Currency = DISPLAY_CURRENCY;
 
 type Executor = Pick<typeof db, 'execute'>;
 

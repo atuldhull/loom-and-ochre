@@ -2421,7 +2421,10 @@ export type SeedTagRef = { readonly type: TagType; readonly slug: string };
  * Product graph goes down inside the ONE seed transaction — the deferred 0007 triggers
  * (`trg_product_has_a_variant`, `trg_variant_has_inr_price`) check it at COMMIT.
  */
-export async function seedProducts(tx: Tx): Promise<void> {
+export async function seedProducts(
+  tx: Tx,
+  products: readonly SeedProduct[] = SEED_PRODUCTS,
+): Promise<void> {
   const prefix = await seedPrefix(tx);
   const today = seedToday();
   const daysAgo = (days: number): Date => new Date(today.getTime() - days * MS_PER_DAY);
@@ -2445,7 +2448,7 @@ export async function seedProducts(tx: Tx): Promise<void> {
     });
 
   // ── The 43 Products, one batch (sibling self-FKs resolve at end of statement) ──────────
-  const productRows = SEED_PRODUCTS.map((fixture) => ({
+  const productRows = products.map((fixture) => ({
     id: seedProductId(fixture.slug),
     slug: fixture.slug,
     title: fixture.title,
@@ -2533,7 +2536,7 @@ export async function seedProducts(tx: Tx): Promise<void> {
     });
 
   // ── Variants (46), prices (INR mandatory + the 9 multi-currency sets), inventory ───────
-  const variantRows = SEED_PRODUCTS.flatMap((fixture) =>
+  const variantRows = products.flatMap((fixture) =>
     fixture.variants.map((variant) => ({
       id: seedVariantId(fixture.slug, variant.variantSlug),
       productId: seedProductId(fixture.slug),
@@ -2567,7 +2570,7 @@ export async function seedProducts(tx: Tx): Promise<void> {
       },
     });
 
-  const priceRows = SEED_PRODUCTS.flatMap((fixture) =>
+  const priceRows = products.flatMap((fixture) =>
     fixture.variants.flatMap((variant) =>
       variant.prices.map((price) => ({
         id: seedVariantPriceId(fixture.slug, variant.variantSlug, price.currency),
@@ -2593,7 +2596,7 @@ export async function seedProducts(tx: Tx): Promise<void> {
       },
     });
 
-  const inventoryRows = SEED_PRODUCTS.flatMap((fixture) =>
+  const inventoryRows = products.flatMap((fixture) =>
     fixture.variants.map((variant) => ({
       id: seedInventoryItemId(fixture.slug, variant.variantSlug),
       variantId: seedVariantId(fixture.slug, variant.variantSlug),

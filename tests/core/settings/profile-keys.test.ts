@@ -56,9 +56,9 @@ describe('the registry shape', () => {
 
 describe('brandName (34g — the wordmark, every page title, every JSON-LD name, the enquiry emails)', () => {
   it('accepts a real shop name and trims it', () => {
-    expect(parse('brandName', '  Loom & Ochre  ')).toMatchObject({
+    expect(parse('brandName', '  PREETISINGHARTS  ')).toMatchObject({
       success: true,
-      data: 'Loom & Ochre',
+      data: 'PREETISINGHARTS',
     });
   });
   it('rejects an empty string and a 61-character string (1..60)', () => {
@@ -84,9 +84,9 @@ describe('brandTagline (34g — optional, <=120)', () => {
 
 describe('legalEntityName (34g — legally binding, optional but required for go-live)', () => {
   it('accepts a registered name and clears to null on empty', () => {
-    expect(parse('legalEntityName', 'Loom & Ochre Studio (sole proprietorship)')).toMatchObject({
+    expect(parse('legalEntityName', 'PREETISINGHARTS (sole proprietorship)')).toMatchObject({
       success: true,
-      data: 'Loom & Ochre Studio (sole proprietorship)',
+      data: 'PREETISINGHARTS (sole proprietorship)',
     });
     expect(parse('legalEntityName', '')).toMatchObject({ success: true, data: null });
   });
@@ -98,7 +98,7 @@ describe('legalEntityName (34g — legally binding, optional but required for go
 
 describe('businessAddress (34g — multiline, stored verbatim)', () => {
   it('preserves internal newlines exactly (a multi-line address round-trips verbatim)', () => {
-    const address = 'Loom & Ochre Studio\nHouse 12, Dharamkot Road\nKangra, Himachal Pradesh 176219\nIndia';
+    const address = 'PREETISINGHARTS\nHouse 12, Dharamkot Road\nKangra, Himachal Pradesh 176219\nIndia';
     expect(parse('businessAddress', address)).toMatchObject({ success: true, data: address });
   });
   it('trims only the outer whitespace, keeping the inner lines', () => {
@@ -234,8 +234,8 @@ describe('studioPostalAddress (structured — matches the storefront storage)', 
 describe('goLiveSummary', () => {
   it('counts the eight required details still missing and reads honestly (34g added brand/legal/address)', () => {
     const summary = goLiveSummary({
-      brandName: 'Loom & Ochre',
-      legalEntityName: 'Loom & Ochre Studio',
+      brandName: 'PREETISINGHARTS',
+      legalEntityName: 'PREETISINGHARTS',
       businessAddress: 'Kangra, Himachal Pradesh',
       artisanName: 'Preeti',
       studioTown: 'Kangra',
@@ -267,8 +267,8 @@ describe('goLiveSummary', () => {
 
   it('reports ready when every required detail is present', () => {
     const summary = goLiveSummary({
-      brandName: 'Loom & Ochre',
-      legalEntityName: 'Loom & Ochre Studio',
+      brandName: 'PREETISINGHARTS',
+      legalEntityName: 'PREETISINGHARTS',
       businessAddress: 'Kangra, Himachal Pradesh',
       artisanName: 'Preeti',
       studioTown: 'Kangra',

@@ -42,13 +42,18 @@ export const CATEGORY_TREE: readonly L1[] = Object.freeze([
     ]),
   }),
   Object.freeze({
-    label: 'Pichwai & Kalamkari',
+    // The slug keeps its launch name (URLs, redirects); the studio paints Pichwai, not Kalamkari.
+    label: 'Pichwai',
     slug: 'pichwai-kalamkari',
     children: Object.freeze([
       Object.freeze({ label: 'Devotional Pichwai', slug: 'pichwai-devotional' }),
       Object.freeze({ label: 'Lotus & Cow Motifs', slug: 'pichwai-lotus-and-cows' }),
-      Object.freeze({ label: 'Kalamkari Narrative Cloth', slug: 'kalamkari-narrative' }),
     ]),
+  }),
+  Object.freeze({
+    label: 'Contemporary',
+    slug: 'contemporary',
+    children: Object.freeze([Object.freeze({ label: 'Portraits', slug: 'contemporary-portraits' })]),
   }),
 ]);
 

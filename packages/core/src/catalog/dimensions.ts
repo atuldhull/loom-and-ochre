@@ -109,6 +109,15 @@ export const SIZE_CLASS_LABELS: Readonly<Record<SizeClass, string>> = {
   statement: 'Statement (>120 cm)',
 };
 
+/** The same bands in inches (20/40/80/120 cm ≈ 8/16/31/47 in), for the inch side of the toggle. */
+export const SIZE_CLASS_LABELS_IN: Readonly<Record<SizeClass, string>> = {
+  mini: 'Mini (<8 in)',
+  small: 'Small (8–16 in)',
+  medium: 'Medium (16–31 in)',
+  large: 'Large (31–47 in)',
+  statement: 'Statement (>47 in)',
+};
+
 /** §7.13.3: the longest side is what decides whether it fits. */
 export function longestSideOf(dims: DimensionsMm): number {
   return Math.max(dims.w, dims.h, dims.d);
@@ -169,8 +178,11 @@ export function isFrameVariant(optionValuesJson: unknown): boolean {
 export function resolveUnits(
   cookieValue: string | null | undefined,
   geoCountry: string | null | undefined,
+  fallback: Unit = 'cm',
 ): Unit {
   if (cookieValue === 'cm' || cookieValue === 'in') return cookieValue;
   const country = geoCountry?.trim().toUpperCase() ?? '';
-  return country === 'US' || country === 'GB' ? 'in' : 'cm';
+  if (country === 'US' || country === 'GB') return 'in';
+  if (country === 'IN') return 'cm';
+  return fallback;
 }

@@ -3,6 +3,7 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 
 import { db } from '../client';
+import { DISPLAY_CURRENCY } from './display-currency';
 import { CARD_ROW_SELECT, cardRowJoins, toCard, type CardRow } from './catalog-listing';
 
 /**
@@ -30,7 +31,6 @@ import { CARD_ROW_SELECT, cardRowJoins, toCard, type CardRow } from './catalog-l
  * 500-ing a policy page over one bad block.
  */
 
-const DISPLAY_CURRENCY = 'INR' as const;
 
 type Executor = Pick<typeof db, 'execute'>;
 

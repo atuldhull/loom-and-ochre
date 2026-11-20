@@ -1,6 +1,7 @@
 import { buildMerchantReturnPolicy, serializeJsonLd, type JsonLdGraph } from '@repo/core';
 import { settingsRepository } from '@repo/db/repositories/settings';
 
+import { PRIMARY_MARKET } from '../../../../../lib/market';
 import { reportReturnWindowSettingMissing } from '../../../../../lib/observability';
 
 /**
@@ -23,7 +24,7 @@ export async function ReturnPolicyJsonLd() {
   }
   const graph: JsonLdGraph = {
     '@context': 'https://schema.org',
-    '@graph': [buildMerchantReturnPolicy(days)],
+    '@graph': [buildMerchantReturnPolicy(days, PRIMARY_MARKET)],
   };
   return (
     <script

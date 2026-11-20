@@ -34,9 +34,9 @@ export async function generateMetadata(): Promise<Metadata> {
     // D3: the brand name comes from config, never a literal. AMENDMENT-02 (paintings-first): the
     // catalogue is folk-art paintings, so the title names the three traditions — not the phase
     // file's stale "wool and crochet" wording (the amendment wins; flagged for the Lead PM).
-    title: `${brand} — one-of-a-kind Madhubani, Gond and Pichwai paintings from one Indian studio`,
+    title: `${brand} — original Madhubani, Gond and Pichwai paintings, hand-painted in India`,
     description:
-      'Handmade folk-art paintings from a single Indian studio — Madhubani, Gond and Pichwai. ' +
+      'Original folk-art paintings, hand-painted in India — Madhubani, Gond and Pichwai. ' +
       'Most are one of a kind: each with its own story, its true dimensions and a certificate of authenticity.',
   });
 }

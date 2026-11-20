@@ -23,7 +23,7 @@ const CORE_SRC = fileURLToPath(new URL('../../../packages/core/src', import.meta
 
 const INPUT = {
   to: 'meera@example.com',
-  brandName: 'Loom & Ochre',
+  brandName: 'PREETISINGHARTS',
   artisanName: 'Aarti',
   slaLine: 'I reply within one working day, from the studio.',
   studioHoursLine: 'I am at the table Monday to Saturday, 10:00 to 18:00 IST.',
@@ -35,7 +35,7 @@ describe('the EnquiryAcknowledgement message (§2E)', () => {
   it('given an enquiry, then the mail carries the SLA, the hours and a copy of what they wrote', () => {
     const message = renderEnquiryAcknowledgement(INPUT);
     expect(message.to).toBe('meera@example.com');
-    expect(message.subject).toContain('Loom & Ochre');
+    expect(message.subject).toContain('PREETISINGHARTS');
     expect(message.text).toContain(INPUT.slaLine);
     expect(message.text).toContain(INPUT.studioHoursLine);
     expect(message.text).toContain(INPUT.messageText);
@@ -68,13 +68,13 @@ describe('the EnquiryAcknowledgement message (§2E)', () => {
   it('given a different brand, then nothing is hard-coded (D3)', () => {
     const message = renderEnquiryAcknowledgement({ ...INPUT, brandName: 'Another Name' });
     expect(message.subject).toContain('Another Name');
-    expect(message.text).not.toContain('Loom & Ochre');
+    expect(message.text).not.toContain('PREETISINGHARTS');
   });
 });
 
 const NOTIFICATION = {
   to: 'studio@example.com',
-  brandName: 'Loom & Ochre',
+  brandName: 'PREETISINGHARTS',
   senderEmail: 'meera@example.com',
   senderName: 'Meera',
   topicLabel: 'A piece I am looking at',
@@ -161,7 +161,7 @@ describe('the EnquiryNotification message (RELEASE-PLAN D2 — "this was the hol
   it('given a different brand, then nothing is hard-coded (D3)', () => {
     const message = renderEnquiryNotification({ ...NOTIFICATION, brandName: 'Another Name' });
     expect(message.subject).toContain('Another Name');
-    expect(message.subject).not.toContain('Loom & Ochre');
+    expect(message.subject).not.toContain('PREETISINGHARTS');
   });
 });
 

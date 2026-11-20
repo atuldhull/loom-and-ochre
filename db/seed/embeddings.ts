@@ -28,9 +28,11 @@ import { SEED_PRODUCTS, seedProductId } from './data/products';
  *   - `tree-of-life-giclee-no-3` (SOLD_ARCHIVED) has 3 available neighbours (the
  *     "Close to the one that sold" fixture).
  */
-export async function seedEmbeddings(tx: Tx): Promise<void> {
+export async function seedEmbeddings(
+  tx: Tx,
+  productIds: string[] = SEED_PRODUCTS.map((fixture) => seedProductId(fixture.slug)),
+): Promise<void> {
   const embedder = createDeterministicEmbeddingAdapter();
-  const productIds = SEED_PRODUCTS.map((fixture) => seedProductId(fixture.slug));
 
   const heroRows = await tx
     .select({ ownerId: media.ownerId, dominantHex: media.dominantHex })

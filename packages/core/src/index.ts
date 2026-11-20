@@ -52,6 +52,7 @@ export {
   MIN_PUBLISH_WORDS,
   FACET_VALUE_CAP,
   FACET_VALUE_REGISTER,
+  priceBandsFor,
   featuredScore,
   fillCopy,
   formatPriceRange,
@@ -92,6 +93,7 @@ export {
   parseDimensionsMm,
   resolveUnits,
   SIZE_CLASS_LABELS,
+  SIZE_CLASS_LABELS_IN,
   sizeClassFor,
 } from './catalog';
 export type {

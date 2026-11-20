@@ -47,3 +47,6 @@ OVERNIGHT-REPORT.md
 
 # Local tooling / assistant working files.
 .claude/
+
+# Local image store for development (CLOUDINARY_CLOUD_NAME=local) — real photographs, never committed.
+.local-media/

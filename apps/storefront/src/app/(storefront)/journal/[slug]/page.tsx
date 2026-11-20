@@ -260,7 +260,7 @@ export default async function JournalPostPage({ params }: { params: Params }) {
   // read (INR only, D1). A Postgres failure degrades to an empty Map, so the prose still renders and
   // every block falls back to its quiet caption — the read never takes the post down (§13.9 / AC 10).
   const { relatedIds, allIds } = collectProductIds(post);
-  const blocks = await findProductBlocks(allIds, 'INR').catch(
+  const blocks = await findProductBlocks(allIds, env.NEXT_PUBLIC_DEFAULT_CURRENCY).catch(
     () => new Map<string, ProductBlockProjection>(),
   );
   const resolvers = buildResolvers(blocks, now, whatsappNumber);

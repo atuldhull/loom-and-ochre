@@ -19,6 +19,7 @@ import {
   availableQuantity,
   CurrencyUnpricedError,
   FACET_VALUE_REGISTER,
+  priceBandsFor,
   formatMoney,
   formatPriceRange,
   money,
@@ -548,9 +549,7 @@ function groupPlans(scopeKind: ListingScope['kind'], isToysScope: boolean): Grou
     { param: 'technique', label: 'Technique', zeroPolicy: materialPolicy },
     { param: 'size-class', label: 'Size', zeroPolicy: 'shown-disabled' },
   );
-  if (scoped) {
-    plans.push({ param: 'orientation', label: 'Orientation', zeroPolicy: 'shown-disabled' });
-  }
+  plans.push({ param: 'orientation', label: 'Orientation', zeroPolicy: 'shown-disabled' });
   plans.push(
     { param: 'room', label: 'Room', zeroPolicy: 'hidden' },
     { param: 'occasion', label: 'Occasion', zeroPolicy: 'hidden' },
@@ -571,9 +570,13 @@ function buildGroup(
   countsByValue: ReadonlyMap<string, number>,
   labelByValue: ReadonlyMap<string, string>,
   selectedValues: readonly string[],
+  currency: string,
 ): FacetGroup | null {
   const values: FacetValue[] = [];
-  for (const value of FACET_VALUE_REGISTER[plan.param]) {
+  // Price bands are per display currency: a USD storefront never lists the ₹ bands.
+  const register =
+    plan.param === 'price-band' ? priceBandsFor(currency) : FACET_VALUE_REGISTER[plan.param];
+  for (const value of register) {
     const count = countsByValue.get(value) ?? 0;
     const isSelected = selectedValues.includes(value);
     if (count === 0 && plan.zeroPolicy === 'hidden' && !isSelected) continue;
@@ -724,7 +727,13 @@ export function createCatalogListingRepository(database: Executor = db): Catalog
             counts = await tagCounts(query, plan.param);
             labelByValue = labels.get(plan.param) ?? new Map<string, string>();
         }
-        return buildGroup(plan, counts, labelByValue, query.facets.values[plan.param] ?? []);
+        return buildGroup(
+          plan,
+          counts,
+          labelByValue,
+          query.facets.values[plan.param] ?? [],
+          query.currency,
+        );
       }),
     );
 

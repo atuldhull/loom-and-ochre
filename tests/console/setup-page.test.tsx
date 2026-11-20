@@ -112,8 +112,8 @@ describe('/setup — the exact labels (PAGE-ADM-02)', () => {
   );
 
   it('given a brand name and a date, when the download filename is built, then it is a plain .txt', () => {
-    expect(recoveryCodesFilename('Loom & Ochre', new Date('2026-07-22T09:00:00Z'))).toBe(
-      'loom-ochre-recovery-codes-2026-07-22.txt',
+    expect(recoveryCodesFilename('PREETISINGHARTS', new Date('2026-07-22T09:00:00Z'))).toBe(
+      'preetisingharts-recovery-codes-2026-07-22.txt',
     );
   });
 });

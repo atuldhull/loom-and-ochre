@@ -57,7 +57,7 @@ const EnvSchema = z.object({
   // --- Storefront --------------------------------------------------------------------------
   NEXT_PUBLIC_SITE_URL: z.url().default('http://localhost:3000'),
   // D1: INR is the default display and settlement currency.
-  NEXT_PUBLIC_DEFAULT_CURRENCY: z.literal('INR').default('INR'),
+  NEXT_PUBLIC_DEFAULT_CURRENCY: z.enum(['INR', 'USD']).default('INR'),
   // NB (phase 34g / NN-07): the shop name was a brand NEXT_PUBLIC_* env var until 34g moved it into
   // an owner-editable `Setting` row (`Setting.brandName`, read via `db/repositories/settings`). A
   // brand NEXT_PUBLIC_* is baked into the client bundle at build time — un-editable — which is

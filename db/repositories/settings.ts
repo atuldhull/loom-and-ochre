@@ -152,7 +152,7 @@ const REQUIRED_STUDIO_PROFILE_KEYS: readonly StudioProfileKey[] = [
  * fresh database and a wiped `brandName` row render identically. This is the one brand LITERAL left
  * in the codebase, and it lives here — a fallback, never a hard-coded surface (D3, NN-07).
  */
-export const BRAND_NAME_FALLBACK = 'Loom & Ochre';
+export const BRAND_NAME_FALLBACK = 'PREETISINGHARTS';
 
 /**
  * The current profile as the Console needs it: every value (null when absent, soft-deleted or

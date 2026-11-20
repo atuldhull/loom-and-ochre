@@ -4,6 +4,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
 import { db } from '../client';
+import { DISPLAY_CURRENCY } from './display-currency';
 
 /**
  * The one implementation of `core/catalog`'s `HomeRepository` port (phase 13b §2.2). Reads
@@ -26,7 +27,7 @@ import { db } from '../client';
 
 type Executor = Pick<typeof db, 'execute'>;
 
-const CURRENCY: Currency = 'INR';
+const CURRENCY: Currency = DISPLAY_CURRENCY;
 
 type MediaRow = {
   id: string;

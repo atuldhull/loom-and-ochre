@@ -23,14 +23,14 @@ const EXPECTED: readonly (readonly [string, string, readonly (readonly [string, 
     ],
   ],
   [
-    'Pichwai & Kalamkari',
+    'Pichwai',
     'pichwai-kalamkari',
     [
       ['Devotional Pichwai', 'pichwai-devotional'],
       ['Lotus & Cow Motifs', 'pichwai-lotus-and-cows'],
-      ['Kalamkari Narrative Cloth', 'kalamkari-narrative'],
     ],
   ],
+  ['Contemporary', 'contemporary', [['Portraits', 'contemporary-portraits']]],
 ];
 
 /**
@@ -55,8 +55,8 @@ const RESERVED = [
 ];
 
 describe('CATEGORY_TREE — AMENDMENT-02 §2', () => {
-  it('given the tree, when the L1s are counted, then there are exactly three traditions', () => {
-    expect(CATEGORY_TREE).toHaveLength(3);
+  it('given the tree, when the L1s are counted, then there are three traditions plus Contemporary', () => {
+    expect(CATEGORY_TREE).toHaveLength(4);
   });
 
   it('given the tree, when the leaves are counted, then there are exactly ten', () => {

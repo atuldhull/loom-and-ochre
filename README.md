@@ -1,6 +1,6 @@
 # Storefront monorepo
 
-A premium handmade-crafts boutique for a single Indian studio. Most of what it sells is
+A premium boutique for original paintings, hand-painted in India and sold mainly to buyers in the US. Most of what it sells is
 one-of-one — a single physical object, with its own photographs, its own honest flaw and a
 Certificate of Authenticity.
 
@@ -23,9 +23,17 @@ pnpm dev            # storefront — http://localhost:3000
 pnpm dev:console    # admin origin — http://localhost:3001
 ```
 
-Node 22 (`.nvmrc`), pnpm 11. Copy `.env.example` to `.env` to override a default — every name in it
-has a working default, so the app boots without one. A local Postgres is provided by
+Node 22 (`.nvmrc`), pnpm 11. Copy `.env.example` to `.env` and fill the **required** values — the
+app refuses to boot without them: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `FORM_HONEYPOT_PEPPER`,
+`REVALIDATE_SECRET` (storefront) and `AUTH_SECRET`, `RECOVERY_CODE_PEPPER`,
+`ADMIN_GOOGLE_SUBJECT_ALLOWLIST` (console). For the local Docker database both URLs are
+`postgres://bua:bua@127.0.0.1:55432/bua`. A local Postgres is provided by
 `docker compose -f docker-compose.dev.yml up -d`; then `pnpm db:migrate && pnpm db:seed`.
+
+To load the studio's real paintings on top of the seed: `pnpm catalogue:load [photoFolder]`
+(see `db/catalogue/`). With `CLOUDINARY_CLOUD_NAME=local` the photographs are served from disk in
+development. Run the test suite against a **separate** database (e.g. `bua_test`) — several tests
+re-run the seed and would put the demo catalogue back on sale.
 
 For end-to-end tests, install the browser once (it is not in the lockfile):
 

@@ -138,6 +138,8 @@ export type SeoSettings = {
   readonly breadcrumbs: readonly PdpBreadcrumb[];
   /** The static transit adapter's IN range — `shippingDetails.transitTime`. Null omits `shippingDetails`' transit leg honestly. */
   readonly transit: TransitRange | null;
+  /** ISO country the shipping + return policy are written for (default IN; US for the USD launch). */
+  readonly market?: string;
 };
 
 // ── Helpers ────────────────────────────────────────────────────────────────────────────────
@@ -229,10 +231,10 @@ function dimensionProperties(variant: PdpVariantView): Record<string, JsonLdValu
  * PDP Offer and the `/pages/returns` route) pass the value from the SAME Setting, so the two
  * markups can never quote different windows.
  */
-export function buildMerchantReturnPolicy(returnWindowDays: number): JsonLdNode {
+export function buildMerchantReturnPolicy(returnWindowDays: number, market = 'IN'): JsonLdNode {
   return {
     '@type': 'MerchantReturnPolicy',
-    applicableCountry: 'IN',
+    applicableCountry: market,
     returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
     merchantReturnDays: returnWindowDays,
     returnMethod: 'https://schema.org/ReturnByMail',
@@ -282,11 +284,11 @@ export function buildPdpJsonLd(view: PdpView, settings: SeoSettings): JsonLdGrap
       // §17.11.3: shippingDetails and hasMerchantReturnPolicy are ALWAYS present — they
       // unlock the shipping/returns annotations. `shippingRate` is omitted (no shipping
       // Settings exist until phase 21 — omit rather than invent).
-      shippingDetails: shippingDetailsFor(view.product.leadTimeDays, settings.transit),
+      shippingDetails: shippingDetailsFor(view.product.leadTimeDays, settings.transit, settings.market),
       // `Setting.returnWindowDays`, on the view from the same single round trip — never a
       // hard-coded 14 (FR-PDP-006). The SAME builder serves `/pages/returns` (phase 12D
       // AC 8), so the PDP Offer and the policy page can never quote different windows.
-      hasMerchantReturnPolicy: buildMerchantReturnPolicy(view.returnWindowDays),
+      hasMerchantReturnPolicy: buildMerchantReturnPolicy(view.returnWindowDays, settings.market),
     };
     if (availabilityDate !== null) {
       // §17.11.3's `availability_date`, emitted as schema.org's `availabilityStarts`
@@ -412,7 +414,11 @@ export function buildPdpJsonLd(view: PdpView, settings: SeoSettings): JsonLdGrap
   };
 }
 
-function shippingDetailsFor(leadTimeDays: number, transit: TransitRange | null): JsonLdNode {
+function shippingDetailsFor(
+  leadTimeDays: number,
+  transit: TransitRange | null,
+  market = 'IN',
+): JsonLdNode {
   const deliveryTime: Record<string, JsonLdValue> = {
     '@type': 'ShippingDeliveryTime',
     // `handlingTime` = `Product.leadTimeDays` (§17.11.3): the dispatch rule consumes the
@@ -435,7 +441,7 @@ function shippingDetailsFor(leadTimeDays: number, transit: TransitRange | null):
   }
   return {
     '@type': 'OfferShippingDetails',
-    shippingDestination: { '@type': 'DefinedRegion', addressCountry: 'IN' },
+    shippingDestination: { '@type': 'DefinedRegion', addressCountry: market },
     deliveryTime,
   };
 }

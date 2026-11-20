@@ -39,6 +39,13 @@ import type { ImageFormat, ImagePreset, ImageUrlBuilder, ImageUrlRequest } from 
  */
 export const UNCONFIGURED_CLOUD_NAME = 'unconfigured';
 
+/**
+ * Development-only "local DAM": with `CLOUDINARY_CLOUD_NAME=local`, every derivative URL points at
+ * the storefront's own `/api/local-media/…` route, which resizes the master from `.local-media/`
+ * on disk using the same transform string. The route refuses to serve in production.
+ */
+export const LOCAL_CLOUD_NAME = 'local';
+
 export function isCloudinaryConfigured(cloudName: string): boolean {
   return cloudName.trim() !== '' && cloudName !== UNCONFIGURED_CLOUD_NAME;
 }
@@ -78,6 +85,9 @@ function composeUrl(
   transform: string,
   publicId: string,
 ): string {
+  if (cloudName === LOCAL_CLOUD_NAME) {
+    return `/api/local-media/${resourceType}/${transform}/${encodePublicId(publicId)}`;
+  }
   return (
     `https://res.cloudinary.com/${encodeURIComponent(cloudName)}/${resourceType}/upload/` +
     `${transform}/${encodePublicId(publicId)}`

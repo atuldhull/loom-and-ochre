@@ -35,9 +35,10 @@ import { SEED_PRODUCTS, seedProductId } from './data/products';
 
 const FULL_RECIPE_ROLE_COUNT = 8; // canon §8.2 #9 — the locked 8-shot recipe
 
-export async function seedFeaturedScores(tx: Tx): Promise<void> {
-  const productIds = SEED_PRODUCTS.map((fixture) => seedProductId(fixture.slug));
-
+export async function seedFeaturedScores(
+  tx: Tx,
+  productIds: string[] = SEED_PRODUCTS.map((fixture) => seedProductId(fixture.slug)),
+): Promise<void> {
   const productRows = await tx
     .select({
       id: product.id,

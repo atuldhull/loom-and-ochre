@@ -27,7 +27,7 @@ const ADMIN_ORIGIN = 'https://admin.example.test';
 const rp: WebAuthnRelyingParty = {
   rpId: ADMIN_HOST,
   rpOrigin: ADMIN_ORIGIN,
-  rpName: 'Loom & Ochre Studio Console',
+  rpName: 'PREETISINGHARTS Console',
 };
 
 const port = createSimpleWebAuthnPort();

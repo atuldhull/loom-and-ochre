@@ -60,7 +60,7 @@ export function Gallery({
 
   // §18.3.7: warm the media origin before the hero request — but only when there IS one. With
   // no DAM account the slide carries no URL (15e), and there is nothing to preconnect to.
-  const mediaOrigin = first.src === '' ? null : new URL(first.src).origin;
+  const mediaOrigin = first.src === '' || first.src.startsWith('/') ? null : new URL(first.src).origin;
 
   return (
     <>

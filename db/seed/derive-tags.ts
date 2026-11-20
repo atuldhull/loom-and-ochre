@@ -71,8 +71,11 @@ export function productTagRefs(fixture: SeedProduct): readonly SeedTagRef[] {
  * not a publish precondition, §2.4). Idempotent: upsert on the (productId, tagId) pk; the
  * join table carries nothing else to re-affirm.
  */
-export async function seedProductTags(tx: Tx): Promise<void> {
-  const rows = SEED_PRODUCTS.flatMap((fixture) =>
+export async function seedProductTags(
+  tx: Tx,
+  products: readonly SeedProduct[] = SEED_PRODUCTS,
+): Promise<void> {
+  const rows = products.flatMap((fixture) =>
     productTagRefs(fixture).map((ref) => ({
       productId: seedProductId(fixture.slug),
       tagId: seedTagId(ref.type, ref.slug),
