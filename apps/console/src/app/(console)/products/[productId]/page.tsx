@@ -132,7 +132,19 @@ export default async function ProductEditorPage({
           />
         )}
 
+        {/* US storefront: the USD price is what buyers see; INR stays the mandatory base price. */}
         <PricePanel
+          currency="USD"
+          panelId="panel-price-usd"
+          title="Price (US dollars — shown to buyers)"
+          variantId={panels.defaultVariant?.variantId ?? null}
+          currentPriceMinor={panels.defaultVariant?.usdPriceMinor ?? null}
+          locked={locked}
+          lockedReason={STUDIO_LOCKED_MESSAGE}
+        />
+
+        <PricePanel
+          title="Base price (Indian rupees — required)"
           variantId={panels.defaultVariant?.variantId ?? null}
           currentPriceMinor={panels.defaultVariant?.inrPriceMinor ?? null}
           locked={locked}

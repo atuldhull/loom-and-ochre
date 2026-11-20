@@ -51,6 +51,8 @@ export type DefaultVariantFacts = {
   readonly inrPriceMinor: string | null;
   /** The INR `VariantPrice.version` — the `expectedVersion` phase 33's `updatePrice` is checked on. */
   readonly inrPriceVersion: number | null;
+  /** Decimal minor-unit string of the USD price (what US buyers see), or `null` when unpriced. */
+  readonly usdPriceMinor: string | null;
 };
 
 /** One row of the closed, seeded Category tree (max depth 2). */
@@ -150,6 +152,13 @@ export async function loadProductPanelData(productId: string): Promise<ProductPa
       priceMinor: string;
       version: number | string;
     }[])[0];
+    const usdResult = await db.execute(sql`
+      SELECT "priceMinor"::text AS "priceMinor"
+      FROM "VariantPrice"
+      WHERE "variantId" = ${variant.id} AND "currency" = 'USD' AND "deletedAt" IS NULL
+      LIMIT 1
+    `);
+    const usd = (usdResult.rows as unknown as readonly { priceMinor: string }[])[0];
     const dims = variant.dimensionsMmJson;
     defaultVariant = {
       variantId: variant.id,
@@ -160,6 +169,7 @@ export async function loadProductPanelData(productId: string): Promise<ProductPa
           : { w: dims.w ?? 0, h: dims.h ?? 0, d: dims.d ?? 0 },
       inrPriceMinor: price === undefined ? null : price.priceMinor,
       inrPriceVersion: price === undefined ? null : (toInt(price.version) ?? 0),
+      usdPriceMinor: usd === undefined ? null : usd.priceMinor,
     };
   }
 

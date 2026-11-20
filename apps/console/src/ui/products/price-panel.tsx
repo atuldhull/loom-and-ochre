@@ -35,9 +35,15 @@ import { useStepUp } from './use-step-up';
  * a price by any other path.
  */
 
-const CURRENCY = 'INR';
+/** The currencies a price panel can edit: INR (the mandatory base price) and USD (the US storefront). */
+export type PanelCurrency = 'INR' | 'USD';
 
-/** Rupees (up to two decimals) → a decimal string of minor units (paise). Integer-only, no float. */
+const CURRENCY_WORDS: Record<PanelCurrency, { noun: string; example: string }> = {
+  INR: { noun: 'rupee', example: '8400 or 8400.00' },
+  USD: { noun: 'US dollar', example: '480 or 480.00' },
+};
+
+/** Major units (up to two decimals) → a decimal string of minor units. Integer-only, no float. */
 function rupeesToMinorString(input: string): string | null {
   const trimmed = input.trim();
   if (!/^\d+(\.\d{1,2})?$/.test(trimmed)) return null;
@@ -54,9 +60,13 @@ function groupIndian(digits: string): string {
   return `${head.replace(/\B(?=(\d{2})+(?!\d))/g, ',')},${tail}`;
 }
 
-/** A minor-unit string → a display rupee price. Display only; money math stays in the domain. */
-function formatInrMinor(minor: string): string {
+/** A minor-unit string → a display price. Display only; money math stays in the domain. */
+function formatInrMinor(minor: string, currency: PanelCurrency = 'INR'): string {
   const n = BigInt(minor);
+  if (currency === 'USD') {
+    const dollars = (n / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return `$${dollars}.${(n % 100n).toString().padStart(2, '0')}`;
+  }
   const rupees = (n / 100n).toString();
   const paise = (n % 100n).toString().padStart(2, '0');
   return `₹${groupIndian(rupees)}.${paise}`;
@@ -74,7 +84,14 @@ export function PricePanel({
   currentPriceMinor,
   locked,
   lockedReason,
+  currency = 'INR',
+  panelId = PRICE_PANEL_ID,
+  title = 'Price',
 }: {
+  readonly currency?: PanelCurrency;
+  /** DOM id of the section — the INR panel keeps PRICE_PANEL_ID (the publish gate focuses it). */
+  readonly panelId?: string;
+  readonly title?: string;
   readonly variantId: string | null;
   /** The live INR price in minor units, or `null` when the piece has no rupee price yet. */
   readonly currentPriceMinor: string | null;
@@ -124,12 +141,12 @@ export function PricePanel({
     setMessage(null);
     const minor = rupeesToMinorString(draft);
     if (minor === null) {
-      setMessage('Type the price in rupees, like 8400 or 8400.00.');
+      setMessage(`Type the price in ${CURRENCY_WORDS[currency].noun}s, like ${CURRENCY_WORDS[currency].example}.`);
       return;
     }
     if (variantId === null) return;
     setBusy(true);
-    const result = await postPricePreview({ variantId, currency: CURRENCY, newPriceMinor: minor }).catch(
+    const result = await postPricePreview({ variantId, currency, newPriceMinor: minor }).catch(
       () => null,
     );
     setBusy(false);
@@ -153,7 +170,7 @@ export function PricePanel({
     setRetype('');
     setReason('');
     setConfirming({ newPriceMinor: minor, preview: result.data });
-  }, [draft, variantId]);
+  }, [currency, draft, variantId]);
 
   const confirmChange = useCallback(async (): Promise<void> => {
     if (confirming === null || variantId === null) return;
@@ -188,7 +205,7 @@ export function PricePanel({
 
     const payload = {
       variantId,
-      currency: CURRENCY,
+      currency,
       newPriceMinor: confirming.newPriceMinor,
       retypedPriceMinor: confirming.newPriceMinor,
       reason: reason.trim(),
@@ -216,13 +233,13 @@ export function PricePanel({
     // (`PRICE_CONFIRMATION_INVALID`, `PRICE_RETYPE_MISMATCH`, `STEP_UP_REQUIRED`, `STALE_VERSION`…)
     setConfirming(null);
     setMessage(result.message);
-  }, [confirming, reason, retype, stepUp, variantId]);
+  }, [confirming, currency, reason, retype, stepUp, variantId]);
 
   if (variantId === null) {
     return (
-      <section id={PRICE_PANEL_ID} className="editor-panel" tabIndex={-1} aria-labelledby="panel-price-title">
-        <h2 id="panel-price-title" className="editor-panel__title">
-          Price
+      <section id={panelId} className="editor-panel" tabIndex={-1} aria-labelledby={`${panelId}-title`}>
+        <h2 id={`${panelId}-title`} className="editor-panel__title">
+          {title}
         </h2>
         <p className="editor-panel__note">This piece has no purchasable variant yet, so it has no price.</p>
       </section>
@@ -230,23 +247,23 @@ export function PricePanel({
   }
 
   return (
-    <section id={PRICE_PANEL_ID} className="editor-panel" tabIndex={-1} aria-labelledby="panel-price-title">
-      <h2 id="panel-price-title" className="editor-panel__title">
-        Price
+    <section id={panelId} className="editor-panel" tabIndex={-1} aria-labelledby={`${panelId}-title`}>
+      <h2 id={`${panelId}-title`} className="editor-panel__title">
+        {title}
       </h2>
 
       <p className="editor-panel__note">
         {savedPrice === null
-          ? 'No rupee price is set yet.'
-          : `The rupee price on the site right now is ${formatInrMinor(savedPrice)}.`}
+          ? `No ${CURRENCY_WORDS[currency].noun} price is set yet.`
+          : `The ${CURRENCY_WORDS[currency].noun} price on the site right now is ${formatInrMinor(savedPrice, currency)}.`}
       </p>
 
       <div className="editor-panel__field">
-        <label className="console-form__label" htmlFor="price-inr">
-          New rupee price (INR)
+        <label className="console-form__label" htmlFor={`${panelId}-input`}>
+          New {CURRENCY_WORDS[currency].noun} price ({currency})
         </label>
         <input
-          id="price-inr"
+          id={`${panelId}-input`}
           className="console-form__input"
           inputMode="decimal"
           type="text"
@@ -288,11 +305,11 @@ export function PricePanel({
 
           {confirming.preview.verdict.requiresRetype && (
             <div className="editor-panel__field">
-              <label className="console-form__label" htmlFor="price-retype">
-                This is a big change. Re-type the exact new rupee price to confirm.
+              <label className="console-form__label" htmlFor={`${panelId}-retype`}>
+                This is a big change. Re-type the exact new {CURRENCY_WORDS[currency].noun} price to confirm.
               </label>
               <input
-                id="price-retype"
+                id={`${panelId}-retype`}
                 className="console-form__input"
                 inputMode="decimal"
                 type="text"
@@ -305,11 +322,11 @@ export function PricePanel({
           )}
 
           <div className="editor-panel__field">
-            <label className="console-form__label" htmlFor="price-reason">
+            <label className="console-form__label" htmlFor={`${panelId}-reason`}>
               Why are you changing the price?
             </label>
             <textarea
-              id="price-reason"
+              id={`${panelId}-reason`}
               className="console-form__textarea"
               value={reason}
               onChange={(event) => {
