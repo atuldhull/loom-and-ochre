@@ -5222,3 +5222,34 @@ a.ui-facet-option:hover {
 .ui-image-frame .ui-image-frame__img[data-image-failed] {
   display: none;
 }
+
+/* Phones: the long brand name must fit beside the menu button (it pushed 360px screens sideways). */
+.ui-header__row--compact .ui-header__wordmark {
+  min-width: 0;
+  font-size: clamp(1rem, 5vw, var(--type-heading-m-size));
+  white-space: nowrap;
+}
+
+/* While slides cross-fade, only the incoming caption shows (two overlapping titles read as a smear). */
+.ui-top-picks__slide:not(.is-active) .ui-top-picks__caption {
+  opacity: 0;
+}
+
+/* Phones: dots get their own row above the buttons, so the controls never overflow the screen. */
+@media (max-width: 599px) {
+  .ui-top-picks__controls {
+    flex-wrap: wrap;
+  }
+
+  .ui-top-picks__dots {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    order: -1;
+  }
+}
+
+/* "PREETISINGHARTS" is one long word: on phones the display size must follow the screen width. */
+.ui-home-hero__words {
+  --type-display-xl-size: clamp(1.75rem, 8.5vw, 3.5rem);
+}
