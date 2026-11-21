@@ -67,9 +67,14 @@ export const faq = page({
       ]),
       faqItem('how-do-i-buy-a-piece', 'How do I buy a piece?', [
         pLinked(
-          'You write to me. There is no cart and no checkout on this site yet — every piece is sold by enquiry. Tell me which piece you are looking at, I answer from the studio within one working day, and we agree the price, the payment and the delivery between us. ',
+          'Press “Enquire” on the painting you like. I reply within one working day to confirm it is still available, then email you a secure payment link — you pay online by card. Once it is paid the painting is marked sold and ships within three working days. There is no cart on this site; every piece is sold this way, one buyer at a time. ',
           { text: 'Write to the studio', href: '/pages/contact' },
           '.',
+        ),
+      ]),
+      faqItem('how-much-is-shipping', 'How much is shipping?', [
+        p(
+          'Shipping within the United States is free, insured for the full price, and tracked — the price you see is the price you pay, plus New Jersey sales tax if the painting is delivered in New Jersey. For anywhere outside the US, write to me first and I will quote the real cost before you pay.',
         ),
       ]),
       faqItem('does-it-come-framed', 'Does it come framed?', [

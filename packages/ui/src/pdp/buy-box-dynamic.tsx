@@ -124,6 +124,14 @@ export function BuyBoxDynamic({
         <EnquiryCta slug={model.slug} label={cta.label} whatsappNumber={whatsappNumber} />
       </div>
 
+      {/* How buying works (simple site): no cart — an enquiry, then a payment link by email. */}
+      {availability.available > 0 && (
+        <p className="ui-buybox__how-to-buy text-body-s text-ink-secondary" data-testid="how-to-buy">
+          How buying works: send an enquiry, I confirm the painting is yours and email you a secure
+          payment link. Free insured shipping within the US.
+        </p>
+      )}
+
       {/* The ONE polite live region for every buy-box status change (AC-PDP-26): variant
           selection announces HERE. */}
       <p role="status" className="sr-only" data-testid="buybox-status">

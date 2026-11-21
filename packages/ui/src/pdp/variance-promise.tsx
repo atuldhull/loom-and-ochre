@@ -16,38 +16,30 @@ import { InlineDisclosure } from './pdp-disclosures';
  * `Order.variancePolicyVersion` snapshot (FR-PDP-607) — checkout's.
  */
 
-/** §12.4.2, verbatim but for the interpolated day count (em dash U+2014). */
+/** The short promise above the Enquire button (rewritten for original paintings). */
 export function varianceLine(returnWindowDays: number): string {
   return (
-    `Made by hand, so no two are the same — expect a close sibling of the photograph, ` +
-    `not an identical twin. ${String(returnWindowDays)}-day returns if it isn't right.`
+    `A hand-painted original — the photographs are of this exact painting. ` +
+    `${String(returnWindowDays)}-day returns if it isn't right.`
   );
 }
 
 export const HANDMADE_MEANING_HEADING = 'What handmade means here';
 
-/**
- * §12.4.1, the exact copy, locked — one exported constant. `{n}` marks the interpolated
- * return window; the markdown emphasis of the source renders as plain prose here.
- */
+/** The expanded "What handmade means here" copy. `{n}` marks the interpolated return window. */
 export const HANDMADE_MEANING_COPY: readonly string[] = [
-  'Wool is dyed in small lots. Paint moves differently on a Tuesday than it did on a Monday. ' +
-    'So the piece that arrives will be a close sibling of the one you saw — not an identical twin.',
-  'You may find a slub in the yarn. A knot where two lengths were joined. A brushstroke that ' +
-    'sits a little proud of the rest. A stitch that leans. Those are not faults I missed. They ' +
-    'are the record of a hand, and I photograph them on purpose — look for the shot ' +
-    "captioned the maker's mark.",
-  'What I do promise: the colour family, the dimensions and the materials are exactly as ' +
-    'stated. The photographs are of the actual piece, taken in daylight, unfiltered, on the day ' +
-    'it was finished. Nothing on this site is a stock photograph, and nothing on this site was ' +
-    'made by a machine that has never touched wool.',
-  "And if it still isn't right when you open the box — if the ochre is not your " +
-    'ochre, if it is smaller than the wall wanted — send it back within {n} days and I ' +
-    'will refund you in full. No questions, no restocking fee, and I will pay the return ' +
-    'postage if it arrived damaged.',
-  'The one exception is work made only for you: commissions and personalised pieces cannot be ' +
-    'returned. I tell you that before you pay, and I show you proofs before I finish, so that ' +
-    'we both know what is coming.',
+  'Every painting is painted by hand, one at a time. The painting you see is the painting you ' +
+    'get: the photographs are of this exact piece, not a sample of it.',
+  'Look closely and you will find the marks of a hand — a line that wavers, a dot a little ' +
+    'larger than its neighbour, colour that sits thicker in one place. Those are not faults; ' +
+    'they are what makes it an original.',
+  'Screens differ, so the colours may look a little warmer or cooler on yours. The size and ' +
+    'the materials are exactly as stated. If you want to be sure, ask me for an extra photo in ' +
+    'daylight before you buy.',
+  "And if it still isn't right when you open the box, send it back within {n} days for a " +
+    'full refund. I pay the return postage if it arrived damaged.',
+  'The one exception is work made only for you: commissions cannot be returned. I tell you ' +
+    'that before you pay, and I show you the work in progress so that we both know what is coming.',
 ];
 
 export function handmadeMeaningParagraphs(returnWindowDays: number): readonly string[] {

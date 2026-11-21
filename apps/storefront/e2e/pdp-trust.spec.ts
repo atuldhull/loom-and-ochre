@@ -234,7 +234,7 @@ test.describe('returns and the variance promise (AC 6, 7 — FR-PDP-006/606)', (
     await expect(button).toHaveAttribute('aria-expanded', 'true');
     expect(page.url()).toBe(urlBefore); // in place: no navigation
     await expect(page.locator('dialog[open]')).toHaveCount(0); // and no modal
-    await expect(page.getByText('close sibling of the one you saw')).toBeVisible();
+    await expect(page.getByText('is the painting you get')).toBeVisible();
     // WCAG 2.4.11 with the sticky bar visible: scroll until the CTA is out above so the
     // bar shows, focus the disclosure, and prove the focused control clears the bar.
     await page.evaluate(() => {

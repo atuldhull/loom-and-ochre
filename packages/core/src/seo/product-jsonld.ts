@@ -442,6 +442,10 @@ function shippingDetailsFor(
   return {
     '@type': 'OfferShippingDetails',
     shippingDestination: { '@type': 'DefinedRegion', addressCountry: market },
+    // US studio: shipping within the US is free (published on /pages/shipping and the FAQ).
+    ...(market === 'US'
+      ? { shippingRate: { '@type': 'MonetaryAmount', value: 0, currency: 'USD' } }
+      : {}),
     deliveryTime,
   };
 }

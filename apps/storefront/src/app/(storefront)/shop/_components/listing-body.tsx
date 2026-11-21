@@ -19,13 +19,28 @@ import { ListingPage, type ListingPageProps } from './listing-page';
  * (true, server-computed — never guessed) and the §2.8 recovery view is built here, where the
  * query's currency lives.
  */
+/** The only filter groups shown in the shop (simple site). */
+const SHOWN_FILTERS: ReadonlySet<string> = new Set(['price-band', 'size-class', 'orientation']);
+
 export async function ListingBody({
   query,
   ...props
 }: Omit<ListingPageProps, 'result' | 'currency' | 'zeroResults'> & {
   readonly query: ListingQuery;
 }) {
-  const result = await catalogListingRepository.listProducts(query);
+  // Simple-site scope: a small catalogue needs only these three filters (style is the category).
+  const full = await catalogListingRepository.listProducts(query);
+  const result = {
+    ...full,
+    // Only options that match a painting (or are already ticked) — no rows of "(0)".
+    facetGroups: full.facetGroups
+      .filter((group) => SHOWN_FILTERS.has(group.param))
+      .map((group) => ({
+        ...group,
+        values: group.values.filter((value) => value.count > 0 || value.isSelected),
+      }))
+      .filter((group) => group.values.length > 1 || group.values.some((v) => v.isSelected)),
+  };
 
   // PG-9 / SEO-24 (phase 15a §2.2.1): a WELL-FORMED `?page=n` past the last page is a real
   // request for a page that does not exist — 404, never an empty 200, which is a soft-404.

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 import { CATEGORY_TREE, categoryHref, leafHref } from '../nav/categories';
-import { CloseIcon, MenuIcon, SearchIcon } from './icons';
+import { CloseIcon, MenuIcon } from './icons';
 
 /**
  * The mobile menu — FR-MOB-002.
@@ -118,18 +118,7 @@ export function MenuSheet() {
         */}
         <div className="ui-sheet__body" tabIndex={-1}>
           <nav className="ui-sheet__nav" aria-label="Main">
-            {/* An inert placeholder. There is no search until phase 11, and a search box that does
-                nothing when you type into it is a worse lie than a search box that says so. */}
-            <div className="ui-sheet__search">
-              <SearchIcon />
-              <button type="button" className="ui-sheet__search-button" disabled>
-                Search the shop
-              </button>
-              <span className="ui-sheet__search-reason">
-                Not open yet — search goes live shortly.
-              </span>
-            </div>
-
+            {/* No search box: a small catalogue is browsed, not searched (simple-site scope). */}
             <h2 className="ui-sheet__heading">Shop</h2>
             <ul className="ui-sheet__list">
               {CATEGORY_TREE.map((l1) => (
@@ -160,11 +149,6 @@ export function MenuSheet() {
                 that do not exist and are removed. Contact — the one action the whole site turns
                 on now — takes their place beside the two real editorial routes. */}
             <ul className="ui-sheet__list">
-              <li>
-                <a className="ui-sheet__link" href="/journal">
-                  Journal
-                </a>
-              </li>
               <li>
                 <a className="ui-sheet__link" href="/studio">
                   The studio

@@ -93,7 +93,7 @@ const PAGE_TITLE = 'Write to the studio';
 
 /** The `ContactPage` description, and the `<meta name="description">` when Sanity is silent. */
 const PAGE_DESCRIPTION =
-  'Write to the studio about an order, a return, a commission, trade, press or anything else. One maker reads every message herself.';
+  'Write to the studio to buy a painting, ask about an order or a return, or commission a piece. Preeti reads every message herself.';
 
 /**
  * The 12D `DegradedRead` posture, verbatim: a degraded read must NEVER enter the cache, or the
@@ -174,10 +174,16 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 const DEFLECTIONS: readonly { question: string; href: string | null; answer: string }[] = [
   {
+    question: 'How do I buy a painting?',
+    href: null,
+    answer:
+      'Press “Enquire” on the painting. I confirm it is still available and email you a secure payment link. Once it is paid, it ships within three working days.',
+  },
+  {
     question: 'Where is my order?',
     href: null,
     answer:
-      'Nothing is bought on this site yet — pieces are sold by enquiry, so if we have spoken, reply to my email and I will find it.',
+      'When it ships you get a tracking number by email. Can’t find it? Reply to that email and I will look it up.',
   },
   {
     question: 'Can I return it?',
@@ -189,12 +195,6 @@ const DEFLECTIONS: readonly { question: string; href: string | null; answer: str
     href: null,
     answer:
       'Often, yes. Choose “A commission” below and tell me the room, the size and the date you need it by.',
-  },
-  {
-    question: 'I want 40 of them',
-    href: null,
-    answer:
-      'Choose “Trade or bulk” below. I quote from real capacity, never a rate card, so I need the quantity and the date.',
   },
 ];
 

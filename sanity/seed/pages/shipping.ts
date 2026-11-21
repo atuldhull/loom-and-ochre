@@ -19,7 +19,7 @@ export const shipping = page({
     'How I pack and send each piece, the date I promise, insured delivery, and how split parcels work when one piece is ready before another.',
   body: [
     p(
-      'Before anything else: you cannot buy a piece on this site yet. Every piece is sold by enquiry — you write to me, I answer from the studio, and we agree the piece, the price and the delivery between us. There is no cart and no checkout here today, so nothing below happens until we have spoken.',
+      'Every piece is sold by enquiry. How buying works: press “Enquire” on a painting, I confirm it is available and email you a secure payment link, and once it is paid the painting ships within three working days. There is no cart on this site.',
     ),
     p(
       'Everything here is made by hand, one piece at a time, so shipping starts with an honest date rather than a marketing promise.',
@@ -31,6 +31,10 @@ export const shipping = page({
     h2('How I pack'),
     p(
       'Paintings travel flat or rolled depending on their size and medium. Framed work is corner-protected, wrapped in glassine so nothing touches the surface, sandwiched between rigid board, and boxed with space on every side. Unframed works on paper are interleaved with acid-free tissue and shipped in a rigid flat mailer or a wide tube. I photograph each parcel before it is sealed, so if a courier damages it we both know exactly what left here.',
+    ),
+    h2('What shipping costs'),
+    p(
+      'Shipping within the United States is free — insured for the full price of the painting and tracked from my door to yours. Orders outside the US are quoted individually before you pay.',
     ),
     h2('Where I ship'),
     bullet(

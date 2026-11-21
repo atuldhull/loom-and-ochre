@@ -117,9 +117,6 @@ export function Header({
       <div className="ui-header__row ui-header__row--desktop">
         <nav className="ui-header__nav" aria-label="Primary">
           <NavPanel />
-          <a className="ui-header__nav-link" href="/journal">
-            Journal
-          </a>
           <a className="ui-header__nav-link" href="/studio">
             Studio
           </a>

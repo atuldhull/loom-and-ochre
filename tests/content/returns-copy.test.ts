@@ -41,7 +41,8 @@ describe('D4 — the policy pages describe the shop that exists', () => {
   it('given the shipping page, then it says the same thing before it describes any delivery', () => {
     const text = textOf(shipping);
     expect(text).toContain('sold by enquiry');
-    expect(text).toMatch(/cannot buy a piece on this site yet/);
+    // Simple-site buying: enquiry → emailed payment link. The page must still say there is no cart.
+    expect(text).toMatch(/no cart on this site/);
   });
 
   it('given the TERMS page, then it says the same thing and describes no payment flow a visitor cannot reach', () => {

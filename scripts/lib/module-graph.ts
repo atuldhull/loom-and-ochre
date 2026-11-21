@@ -341,6 +341,15 @@ export function manifestEntriesMissingFromWalk(
   const entrySet = new Set(entries.map((file) => file.replaceAll('\\', '/')));
   const missing: string[] = [];
   for (const key of Object.keys(manifest)) {
+    // A static image metadata file (`app/icon.png`, `app/apple-icon.png`, `favicon.ico`, …) is
+    // served as `/<file>/route`, but it is an image, not code: there is no module to walk.
+    const staticFile = /^(\/.*\.(?:png|jpe?g|gif|ico|svg|webp))\/route$/.exec(key)?.[1];
+    if (
+      staticFile !== undefined &&
+      fs.existsSync(path.join(appRoot, 'src', 'app', staticFile))
+    ) {
+      continue;
+    }
     // Next stores a route segment that must START with a literal underscore as `%5F` on disk (its
     // private-folder escape: a bare `_dev` folder is a PRIVATE folder, excluded from routing, so a
     // real `/_dev/…` route lives in a `%5Fdev` folder). The manifest key is decoded (`/_dev/…`), so

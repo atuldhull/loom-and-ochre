@@ -1,5 +1,3 @@
-import { Button } from '../primitives/button';
-import { describedBy, Field } from '../primitives/field';
 import { CATEGORY_TREE, categoryHref } from '../nav/categories';
 
 /**
@@ -27,7 +25,6 @@ import { CATEGORY_TREE, categoryHref } from '../nav/categories';
  * deviation D1) — M1 links nothing to a route that does not exist.
  */
 
-const NEWSLETTER_EMAIL_ID = 'newsletter-email';
 
 export function Footer({
   brandName = null,
@@ -76,17 +73,12 @@ export function Footer({
               </li>
               <li>
                 <a className="ui-footer__link" href="/studio">
-                  The maker
+                  The studio
                 </a>
               </li>
               <li>
                 <a className="ui-footer__link" href="/pages/events">
                   Exhibitions &amp; events
-                </a>
-              </li>
-              <li>
-                <a className="ui-footer__link" href="/journal">
-                  Journal
                 </a>
               </li>
               <li>
@@ -134,8 +126,6 @@ export function Footer({
             <h2 className="ui-footer__heading" id="footer-practical">
               Practical
             </h2>
-
-            <NewsletterForm />
 
             <ul className="ui-footer__links">
               <li>
@@ -185,62 +175,5 @@ export function Footer({
         )}
       </div>
     </footer>
-  );
-}
-
-/**
- * FR-DS-089. The heading and the sentence are **locked copy** — they are not a draft.
- *
- * The consent checkbox ships **unticked**: it carries no pre-checked attribute of any kind, and it
- * never will (NN-01: nothing is ever pre-ticked to obtain consent). **There is no discount hook,
- * ever** — we do not bribe people onto a list with 10% off, because that devalues the price we ask
- * Julian to pay.
- */
-function NewsletterForm() {
-  return (
-    <div className="ui-newsletter">
-      <h3 className="ui-newsletter__heading">One letter a month, from the studio.</h3>
-      <p className="ui-newsletter__body">
-        New pieces before they go on Instagram, what is on the loom, and nothing else. Unsubscribe
-        in one click.
-      </p>
-
-      {/* Inert this phase: no action, no method, no handler. Phase 41 gives it a server action. */}
-      <div className="ui-newsletter__form">
-        <Field
-          id={NEWSLETTER_EMAIL_ID}
-          label="Email"
-          hint="I will only use this to send the letter."
-          required
-        >
-          <input
-            className="ui-input"
-            id={NEWSLETTER_EMAIL_ID}
-            type="email"
-            name="email"
-            autoComplete="email"
-            aria-describedby={describedBy(NEWSLETTER_EMAIL_ID, { hint: true })}
-          />
-        </Field>
-
-        <div className="ui-newsletter__consent">
-          <input className="ui-checkbox" id="newsletter-consent" type="checkbox" name="consent" />
-          <label className="ui-newsletter__consent-label" htmlFor="newsletter-consent">
-            Yes, send me the letter. I can unsubscribe in one click.
-          </label>
-        </div>
-
-        <Button
-          type="button"
-          variant="primary"
-          size="md"
-          id="newsletter-submit"
-          disabled
-          disabledReason="Not open yet — the newsletter goes live shortly."
-        >
-          Join the letter
-        </Button>
-      </div>
-    </div>
   );
 }

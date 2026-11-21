@@ -49,8 +49,8 @@ describe('VariancePromise (§12.4.2 / FR-PDP-606)', () => {
     render(<VariancePromise returnWindowDays={14} />);
     expect(screen.getByTestId('variance-line').textContent).toContain(varianceLine(14));
     expect(varianceLine(14)).toBe(
-      'Made by hand, so no two are the same — expect a close sibling of the photograph, ' +
-        "not an identical twin. 14-day returns if it isn't right.",
+      'A hand-painted original — the photographs are of this exact painting. ' +
+        "14-day returns if it isn't right.",
     );
   });
 
@@ -71,7 +71,7 @@ describe('VariancePromise (§12.4.2 / FR-PDP-606)', () => {
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('true');
     expect(panel?.hidden).toBe(false);
-    expect(panel?.textContent).toContain('close sibling of the one you saw');
+    expect(panel?.textContent).toContain('is the painting you get');
     expect(panel?.textContent).toContain('send it back within 14 days');
     fireEvent.click(button);
     expect(button.getAttribute('aria-expanded')).toBe('false');
