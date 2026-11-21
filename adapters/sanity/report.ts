@@ -15,6 +15,7 @@ const THROTTLE_MS = 5 * 60_000;
 
 /** Last emit time per key. Module-global on purpose — the throttle spans requests. */
 const lastEmittedAt = new Map<string, number>();
+let localNoticeShown = false;
 
 export function reportContentOutage(key: string, error: unknown): void {
   const now = Date.now();
@@ -23,6 +24,16 @@ export function reportContentOutage(key: string, error: unknown): void {
   lastEmittedAt.set(key, now);
 
   const detail = error instanceof Error ? error.message : String(error);
+  // Local development without a Sanity project (`SANITY_PROJECT_ID` left "unconfigured"): every
+  // read "fails" by design and the page is served from the last-good copy (`pnpm content:local`).
+  // That is not an outage — say so once, quietly, instead of an error on every page.
+  if (detail.includes('project ID "unconfigured"')) {
+    if (!localNoticeShown) {
+      localNoticeShown = true;
+      console.info('Sanity is not connected — serving page text from the local last-good copy.');
+    }
+    return;
+  }
   // The Sentry seam (phase 49 re-points this). One line per key per 5 minutes.
   console.error(`CONTENT_OUTAGE key=${key} error=${detail}`);
 }

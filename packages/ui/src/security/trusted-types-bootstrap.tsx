@@ -94,5 +94,13 @@ export type TrustedTypesBootstrapProps = {
 /** The nonce'd inline `<script>`. Place it as the FIRST child of `<head>` on both origins. */
 export function TrustedTypesBootstrap({ nonce }: TrustedTypesBootstrapProps): ReactElement | null {
   if (nonce === null || nonce === undefined || nonce === '') return null;
-  return <script nonce={nonce} dangerouslySetInnerHTML={{ __html: TRUSTED_TYPES_BOOTSTRAP_JS }} />;
+  // `suppressHydrationWarning`: browsers hide a script's nonce from the DOM (it reads back as
+  // ""), which React's dev build reports as an attribute mismatch on every page. Harmless.
+  return (
+    <script
+      nonce={nonce}
+      suppressHydrationWarning
+      dangerouslySetInnerHTML={{ __html: TRUSTED_TYPES_BOOTSTRAP_JS }}
+    />
+  );
 }

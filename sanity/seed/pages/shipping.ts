@@ -1,4 +1,4 @@
-import { bullet, h2, p, page } from './blocks';
+import { h2, p, page } from './blocks';
 
 /**
  * /pages/shipping — PRD §5.1.48. Real, first-person studio copy; the two locked sentences
@@ -13,46 +13,33 @@ import { bullet, h2, p, page } from './blocks';
 export const shipping = page({
   slug: 'shipping',
   title: 'Shipping',
-  dek: 'How your piece travels from my table to your wall, and what I promise about when it arrives.',
+  dek: 'How your painting gets from my studio in New Jersey to your wall.',
   seoTitle: 'Shipping',
   seoDescription:
-    'How I pack and send each piece, the date I promise, insured delivery, and how split parcels work when one piece is ready before another.',
+    'Free, insured, tracked shipping within the United States. How paintings are packed, when they ship, and how orders outside the US work.',
   body: [
     p(
       'Every piece is sold by enquiry. How buying works: press “Enquire” on a painting, I confirm it is available and email you a secure payment link, and once it is paid the painting ships within three working days. There is no cart on this site.',
     ),
-    p(
-      'Everything here is made by hand, one piece at a time, so shipping starts with an honest date rather than a marketing promise.',
-    ),
-    p('We never tell you a speed. We tell you a date.'),
-    p(
-      'On every product page you will see the day I expect your piece to reach you, not a vague "3 to 5 days" that quietly resets the moment you write. That date already includes the time I need to finish, dry, frame and pack the work, plus the days the courier takes to your address. If anything changes on my side, I write to you before the date, not after it.',
-    ),
-    h2('How I pack'),
-    p(
-      'Paintings travel flat or rolled depending on their size and medium. Framed work is corner-protected, wrapped in glassine so nothing touches the surface, sandwiched between rigid board, and boxed with space on every side. Unframed works on paper are interleaved with acid-free tissue and shipped in a rigid flat mailer or a wide tube. I photograph each parcel before it is sealed, so if a courier damages it we both know exactly what left here.',
-    ),
     h2('What shipping costs'),
     p(
-      'Shipping within the United States is free — insured for the full price of the painting and tracked from my door to yours. Orders outside the US are quoted individually before you pay.',
-    ),
-    h2('Where I ship'),
-    bullet(
-      'Across the United States, from my studio in New Jersey, by USPS or UPS — insured, tracked, and with a tracking link sent by email.',
-    ),
-    bullet(
-      'Outside the US on request — write to me first with your city and country and I will quote the real carriage before you pay. Import duties and taxes in your country are set by your customs office and are paid on arrival; I tell you about them up front.',
-    ),
-    h2('Two pieces, two parcels'),
-    p(
-      'If one piece is ready and another is being made, we send two parcels and we pay for the second. We will not hold a finished piece hostage to an unfinished one.',
-    ),
-    p(
-      'You never pay twice for shipping because I chose to make your pieces at different speeds. That is my cost to carry, not yours.',
+      'Shipping within the United States is free — insured for the full price of the painting and tracked from my door to yours.',
     ),
     h2('When it arrives'),
     p(
-      'Open the box within a couple of days and check the piece against its photographs. If anything is wrong, the returns page tells you exactly what to do and I make it right. Nothing about delivery is designed to catch you out.',
+      'Each painting’s page shows the date it ships and the dates it should reach you. Most US deliveries take 3 to 7 days after shipping. You get a tracking link by email the day it leaves.',
+    ),
+    h2('How I pack'),
+    p(
+      'Works on paper are interleaved with acid-free tissue and sent in a rigid flat mailer or a wide tube. Framed work is corner-protected, wrapped in glassine and boxed between rigid board. I photograph each parcel before it is sealed, so if a courier damages it we both know exactly what left here.',
+    ),
+    h2('Outside the US'),
+    p(
+      'Write to me first with your city and country and I will quote the real shipping cost before you pay. Import duties and taxes in your country are set by your customs office and paid on arrival; I tell you about them up front.',
+    ),
+    h2('When you open the box'),
+    p(
+      'Check the painting against its photographs within a couple of days. If anything is wrong, the returns page tells you exactly what to do and I make it right.',
     ),
   ],
 });

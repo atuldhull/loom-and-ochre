@@ -138,11 +138,6 @@ export function Footer({
                   Terms
                 </a>
               </li>
-              <li>
-                <a className="ui-footer__link" href="/pages/gpsr">
-                  GPSR
-                </a>
-              </li>
               {/* SEO-14 (phase 15b): the HTML sitemap is linked from the footer of every page —
                   it is the stable internal-link surface that keeps a retired Collection's pages
                   from being orphaned (IL-7). */}

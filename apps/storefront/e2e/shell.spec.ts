@@ -430,13 +430,13 @@ test.describe('the 500 boundary (SEC-040)', () => {
 });
 
 test.describe('the document', () => {
-  test('given any page, when <html> is inspected, then lang is en-IN and zoom is not disabled', async ({
+  test('given any page, when <html> is inspected, then lang is en-US and zoom is not disabled', async ({
     page,
   }) => {
     await page.goto('/');
 
     // SEO-20.
-    await expect(page.locator('html')).toHaveAttribute('lang', 'en-IN');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en-US');
 
     // A11Y-210: `maximum-scale` and `user-scalable` are banned outright.
     const viewport = await page.locator('meta[name="viewport"]').getAttribute('content');

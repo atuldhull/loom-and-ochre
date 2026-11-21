@@ -4,8 +4,12 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import type { ReactNode } from 'react';
 
+import { env } from '../env';
 import { fraunces, inter } from './fonts';
 import './globals.css';
+
+/** The `<html lang>`: US English for the US studio, Indian English otherwise. */
+const PAGE_LANG = env.NEXT_PUBLIC_DEFAULT_CURRENCY === 'USD' ? 'en-US' : 'en-IN';
 
 // 34g / NN-07: the default title is the shop name, a `Setting` read live here (never the deleted
 // brand env var). Each route's own `generateMetadata` overrides this; `brandName()` never returns
@@ -57,14 +61,18 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   // stamps our two inline scripts so the strict nonce CSP does not refuse them.
   const nonce = (await headers()).get('x-nonce') ?? undefined;
   return (
-    // SEO-20 (locked): `en-IN`. An Indian studio writing Indian English — and the lakh grouping in
-    // `₹1,20,000` is a consequence of that, not a coincidence.
-    <html lang="en-IN" className={`${fraunces.variable} ${inter.variable}`}>
+    // SEO-20: the page language follows the market — `en-US` for the US studio (USD), `en-IN`
+    // for an Indian one (where the lakh grouping in `₹1,20,000` follows from it).
+    <html lang={PAGE_LANG} className={`${fraunces.variable} ${inter.variable}`}>
       <body>
         {/* FIRST child, before any other script: install the Trusted Types `default` policy so it
             governs every DOM-XSS sink for the rest of the page's life (phase 49A §2.3). */}
         <TrustedTypesBootstrap nonce={nonce} />
-        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: IMAGE_ERROR_CAPTURE_SCRIPT }} />
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: IMAGE_ERROR_CAPTURE_SCRIPT }}
+        />
         {children}
       </body>
     </html>
