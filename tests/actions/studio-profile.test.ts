@@ -80,6 +80,19 @@ async function restoreProfile(snap: Snapshot): Promise<void> {
       WHERE "scope" = 'GLOBAL' AND "key" = ${key}
     `);
   }
+  // A key that had NO row before the test (e.g. `instagramHandle`, deliberately unseeded) is
+  // INSERTED by the action. Restoring means removing it again — otherwise the row leaks into later
+  // tests (settings-seed counts the GLOBAL keys) and its `updatedBy` blocks deleting the test admin.
+  const created = STUDIO_PROFILE_KEYS.filter((key) => !snap.has(key));
+  if (created.length > 0) {
+    await consoleDatabase.dbUnpooled.execute(sql`
+      DELETE FROM "Setting"
+      WHERE "scope" = 'GLOBAL' AND "key" IN (${sql.join(
+        created.map((key) => sql`${key}`),
+        sql`, `,
+      )})
+    `);
+  }
 }
 
 let snapshot: Snapshot;

@@ -251,6 +251,13 @@ export default defineConfig({
           exclude: [...E2E, '**/node_modules/**'],
           environment: 'node',
           testTimeout: 30_000,
+          // These specs assert GLOBAL catalogue state ("no toys L1 exists", "the seed is
+          // idempotent") on the one shared database, while other projects (e.g. `actions`'
+          // product-publish) briefly COMMIT fixture rows such as a `toys` Category. So this project
+          // runs AFTER every other project (a later group) and one file at a time — otherwise a
+          // neighbour's in-flight fixture fails an unrelated assertion.
+          sequence: { groupOrder: 1 },
+          fileParallelism: false,
         },
       },
       {

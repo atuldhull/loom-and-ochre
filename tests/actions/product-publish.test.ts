@@ -238,6 +238,12 @@ async function makeToy(complete: boolean): Promise<{ productId: string }> {
 
   cleanups.push(async () => {
     await dbu.transaction(async (tx) => {
+      // Cleanups run in REVERSE order, so this one runs BEFORE the per-tag / media cleanups that a
+      // complete toy registered — their rows still point at the Product. Remove them first, or the
+      // Product DELETE fails (silently, in the best-effort loop) and a PUBLISHED toy leaks into
+      // every later spec ("no toys L1 exists", the seed idempotency report, the ALL-scope walk).
+      await tx.execute(sql`DELETE FROM "ProductTag" WHERE "productId" = ${productId}`);
+      await tx.execute(sql`DELETE FROM "Media" WHERE "ownerType" = 'PRODUCT' AND "ownerId" = ${productId}`);
       await tx.execute(sql`DELETE FROM "ProductToySafety" WHERE "productId" = ${productId}`);
       await tx.execute(sql`DELETE FROM "Piece" WHERE "id" = ${pieceId}`);
       await tx.execute(sql`DELETE FROM "InventoryItem" WHERE "id" = ${inventoryId}`);
