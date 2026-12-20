@@ -42,6 +42,8 @@ export function createApp() {
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'strict-origin-when-cross-origin',
     });
+    // Preview copies (e.g. on Render) stay out of Google until the real launch.
+    if (process.env.NOINDEX === 'true') res.set('X-Robots-Tag', 'noindex, nofollow');
     res.locals.site = SITE;
     res.locals.path = req.path;
     res.locals.money = (n) => `$${Number(n).toLocaleString('en-US')}`;

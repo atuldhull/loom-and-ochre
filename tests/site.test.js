@@ -220,3 +220,23 @@ test('enquiries are limited to 5 an hour from one address', async () => {
   }
   assert.deepEqual(statuses, [303, 303, 303, 400, 400]);
 });
+
+test('after the disk is wiped (Render free plan), starting photos are rebuilt on start', async () => {
+  const { restoreSeedPhotos } = await import('../lib/setup.js');
+  await fs.rm(process.env.UPLOADS_DIR, { recursive: true, force: true });
+  assert.equal((await get('/uploads/the-big-fish-gond-seed.jpg')).status, 404);
+  assert.equal(await restoreSeedPhotos(), 11);
+  assert.equal((await get('/uploads/the-big-fish-gond-seed.jpg')).status, 200);
+  assert.equal((await get('/uploads/the-big-fish-gond-seed-sm.jpg')).status, 200);
+  assert.equal(await restoreSeedPhotos(), 0, 'nothing to do when the photos are there');
+});
+
+test('preview mode keeps the site out of search engines', async () => {
+  process.env.NOINDEX = 'true';
+  try {
+    assert.equal((await get('/')).headers.get('x-robots-tag'), 'noindex, nofollow');
+  } finally {
+    delete process.env.NOINDEX;
+  }
+  assert.equal((await get('/')).headers.get('x-robots-tag'), null);
+});
