@@ -19,6 +19,9 @@ const upload = multer({
   fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp|heic|heif)$/.test(file.mimetype)),
 });
 
+// Changes on every restart/deploy, so browsers fetch the new CSS and JS instead of a cached copy.
+const ASSET_VERSION = Date.now().toString(36);
+
 const enquiryLimit = limiter(5, 60 * 60 * 1000);
 const loginLimit = limiter(10, 15 * 60 * 1000);
 
@@ -45,6 +48,7 @@ export function createApp() {
     // Preview copies (e.g. on Render) stay out of Google until the real launch.
     if (process.env.NOINDEX === 'true') res.set('X-Robots-Tag', 'noindex, nofollow');
     res.locals.site = SITE;
+    res.locals.assetVersion = ASSET_VERSION;
     res.locals.path = req.path;
     res.locals.money = (n) => `$${Number(n).toLocaleString('en-US')}`;
     res.locals.size = (p) => `${Number(p.width_in)} × ${Number(p.height_in)} in`;
