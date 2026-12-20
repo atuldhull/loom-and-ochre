@@ -1,0 +1,44 @@
+<%- include('partials/head') %>
+
+<section class="hero wrap">
+  <div class="hero-text">
+    <p class="eyebrow">Original paintings · one of each</p>
+    <h1>Madhubani, Gond and Pichwai, painted by hand in New Jersey.</h1>
+    <p class="lead">I am <%= site.artist %>. Every painting here is an original that exists only once. When it sells, it's gone.</p>
+    <p class="hero-actions">
+      <a class="btn" href="/shop">See the paintings</a>
+      <a class="link" href="/buying">How buying works</a>
+    </p>
+  </div>
+  <% if (hero && hero.photo) { %>
+    <a class="hero-img" href="/painting/<%= hero.slug %>">
+      <img src="/uploads/<%= hero.photo.file %>" alt="<%= hero.photo.alt %>" width="<%= hero.photo.width %>" height="<%= hero.photo.height %>">
+      <span class="hero-caption"><%= hero.title %> · <%= money(hero.price_usd) %></span>
+    </a>
+  <% } %>
+</section>
+
+<% if (picks.length) { %>
+<section class="wrap section">
+  <div class="section-head">
+    <h2>From the studio</h2>
+    <a class="link" href="/shop">All paintings →</a>
+  </div>
+  <div class="grid">
+    <% for (const p of picks) { %><%- include('partials/card', { p }) %><% } %>
+  </div>
+</section>
+<% } %>
+
+<section class="band">
+  <div class="wrap steps">
+    <h2>How buying works</h2>
+    <ol>
+      <li><strong>Enquire.</strong> Press “Enquire” on a painting you love and send a short note.</li>
+      <li><strong>Pay securely.</strong> I confirm it's available and email you a secure payment link.</li>
+      <li><strong>It ships.</strong> Free, insured and tracked shipping within the US, within 3 working days.</li>
+    </ol>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

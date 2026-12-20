@@ -1,0 +1,93 @@
+<%- include('../partials/head', { admin: true }) %>
+
+<section class="wrap admin">
+  <%- include('bar') %>
+  <h1><%= painting.id ? `Edit: ${painting.title}` : 'Add a painting' %></h1>
+  <% if (painting.id) { %><p><a href="/painting/<%= painting.slug %>" target="_blank" rel="noopener">View on the website ↗</a></p><% } %>
+  <% if (errors.length) { %>
+    <div class="form-errors" role="alert"><% for (const e of errors) { %><p><%= e %></p><% } %></div>
+  <% } %>
+
+  <form method="post" enctype="multipart/form-data" action="<%= painting.id ? `/admin/paintings/${painting.id}` : '/admin/paintings/new' %>" class="admin-form">
+    <label>Title <span class="req">(required)</span>
+      <input type="text" name="title" required maxlength="200" value="<%= painting.title || '' %>">
+    </label>
+    <label>Short line under the title
+      <input type="text" name="subtitle" maxlength="300" value="<%= painting.subtitle || '' %>">
+    </label>
+    <div class="row">
+      <label>Style
+        <select name="style" required>
+          <option value="">Choose…</option>
+          <% for (const s of styles) { %><option <%= painting.style === s ? 'selected' : '' %>><%= s %></option><% } %>
+        </select>
+      </label>
+      <label>Price (US $)
+        <input type="number" name="price_usd" min="1" step="1" required value="<%= painting.price_usd || '' %>">
+      </label>
+      <label>Width (inches)
+        <input type="number" name="width_in" min="0.5" step="0.5" required value="<%= painting.width_in || '' %>">
+      </label>
+      <label>Height (inches)
+        <input type="number" name="height_in" min="0.5" step="0.5" required value="<%= painting.height_in || '' %>">
+      </label>
+    </div>
+    <label>Medium (e.g. Acrylic colour and ink on paper)
+      <input type="text" name="medium" maxlength="200" value="<%= painting.medium || '' %>">
+    </label>
+    <label>Inspiration
+      <textarea name="inspiration" rows="3"><%= painting.inspiration || '' %></textarea>
+    </label>
+    <label>About this painting
+      <textarea name="description" rows="3"><%= painting.description || '' %></textarea>
+    </label>
+    <label>More about it (optional)
+      <textarea name="story" rows="3"><%= painting.story || '' %></textarea>
+    </label>
+    <div class="row">
+      <label>Status
+        <select name="status">
+          <% for (const s of ['available', 'sold', 'hidden']) { %><option <%= painting.status === s ? 'selected' : '' %>><%= s %></option><% } %>
+        </select>
+      </label>
+      <label>Order (lower shows first)
+        <input type="number" name="sort_order" step="1" value="<%= painting.sort_order || 0 %>">
+      </label>
+      <label class="check"><input type="checkbox" name="featured" value="1" <%= painting.featured ? 'checked' : '' %>> Show on the home page</label>
+    </div>
+    <label>Web address name (optional, made from the title if empty)
+      <input type="text" name="slug" maxlength="120" value="<%= painting.slug || '' %>">
+    </label>
+    <label>Add photos (JPG or PNG, up to 8 at a time). The first photo is the main one.
+      <input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple>
+    </label>
+    <button class="btn" type="submit">Save painting</button>
+  </form>
+
+  <% if (painting.photos && painting.photos.length) { %>
+    <h2>Photos</h2>
+    <div class="admin-photos">
+      <% painting.photos.forEach((ph, i) => { %>
+        <figure>
+          <img src="<%= small(ph.file) %>" alt="" width="<%= ph.width %>" height="<%= ph.height %>">
+          <figcaption>
+            <% if (i === 0) { %><strong>Main photo</strong><% } else { %>
+              <form method="post" action="/admin/photos/<%= ph.id %>/main"><button class="small-btn" type="submit">Make main</button></form>
+            <% } %>
+            <form method="post" action="/admin/photos/<%= ph.id %>/delete" data-confirm="Delete this photo?"><button class="small-btn danger" type="submit">Delete</button></form>
+          </figcaption>
+        </figure>
+      <% }) %>
+    </div>
+  <% } %>
+
+  <% if (painting.id) { %>
+    <h2>Delete painting</h2>
+    <p class="small">To take a painting off the site but keep it, set its status to “hidden” instead.</p>
+    <form method="post" action="/admin/paintings/<%= painting.id %>/delete" data-confirm="Delete this painting and its photos for good?">
+      <button class="small-btn danger" type="submit">Delete this painting for good</button>
+    </form>
+  <% } %>
+</section>
+
+<%- include('../partials/foot') %>

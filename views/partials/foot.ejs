@@ -1,0 +1,23 @@
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <div>
+      <p class="footer-brand"><%= site.name %></p>
+      <p>Original paintings, hand-painted by <%= site.artist %> in New Jersey.</p>
+      <p><a href="mailto:<%= site.email %>"><%= site.email %></a></p>
+      <% if (site.instagram) { %><p><a href="<%= site.instagram %>" rel="noopener">Instagram</a></p><% } %>
+    </div>
+    <nav aria-label="Footer">
+      <a href="/shop">Shop</a>
+      <a href="/about">About</a>
+      <a href="/buying">How buying works</a>
+      <a href="/contact">Contact</a>
+      <a href="/privacy">Privacy</a>
+      <a href="/terms">Terms</a>
+    </nav>
+  </div>
+  <p class="wrap copyright">© <%= new Date().getFullYear() %> <%= site.artist %>. All paintings and images are the artist's own.</p>
+</footer>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<%- include('partials/head') %>
+
+<section class="wrap contact">
+  <div class="prose">
+    <h1>Write to the studio</h1>
+    <p class="lead">I read every message myself and reply within one working day, Monday to Saturday (US Eastern Time).</p>
+    <p>Or email me directly at <a href="mailto:<%= site.email %>"><%= site.email %></a>.</p>
+    <h2>Quick answers</h2>
+    <p><strong>How do I buy?</strong> Press “Enquire” on a painting. I confirm it is available and email you a secure payment link. <a href="/buying">More</a></p>
+    <p><strong>Can you paint something for me?</strong> Often, yes. Tell me the size, the room and the date you need it by.</p>
+  </div>
+  <div class="enquire-box">
+    <%- include('partials/enquiry-form', { defaultMessage: '', buttonText: 'Send message' }) %>
+  </div>
+</section>
+
+<%- include('partials/foot') %>

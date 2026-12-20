@@ -1,0 +1,279 @@
+import path from 'node:path';
+import express from 'express';
+import multer from 'multer';
+import * as db from './lib/db.js';
+import { savePhoto, removePhotoFiles, smallName, UPLOADS_DIR } from './lib/images.js';
+import { sendEnquiryEmail } from './lib/mail.js';
+import { passwordOk, setLoginCookie, clearLoginCookie, isLoggedIn, limiter } from './lib/auth.js';
+
+const SITE = {
+  name: 'PREETISINGHARTS',
+  artist: 'Preeti Singh',
+  email: process.env.PUBLIC_EMAIL || 'hello@preetisingharts.com',
+  instagram: process.env.INSTAGRAM_URL || '',
+};
+
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 20 * 1024 * 1024, files: 8 },
+  fileFilter: (req, file, cb) => cb(null, /^image\/(jpeg|png|webp|heic|heif)$/.test(file.mimetype)),
+});
+
+const enquiryLimit = limiter(5, 60 * 60 * 1000);
+const loginLimit = limiter(10, 15 * 60 * 1000);
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function slugify(text) {
+  return text.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '')
+    .trim().replace(/[\s_-]+/g, '-').slice(0, 100) || 'painting';
+}
+
+export function createApp() {
+  const app = express();
+  app.set('view engine', 'ejs');
+  app.set('views', path.resolve('views'));
+  app.set('trust proxy', 1);
+  app.disable('x-powered-by');
+
+  app.use((req, res, next) => {
+    res.set({
+      'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'self'",
+      'X-Content-Type-Options': 'nosniff',
+      'Referrer-Policy': 'strict-origin-when-cross-origin',
+    });
+    res.locals.site = SITE;
+    res.locals.path = req.path;
+    res.locals.money = (n) => `$${Number(n).toLocaleString('en-US')}`;
+    res.locals.size = (p) => `${Number(p.width_in)} × ${Number(p.height_in)} in`;
+    res.locals.small = (file) => `/uploads/${smallName(file)}`;
+    next();
+  });
+
+  app.use('/uploads', express.static(UPLOADS_DIR, { maxAge: '30d' }));
+  app.use(express.static(path.resolve('public'), { maxAge: '1d' }));
+  app.use(express.urlencoded({ extended: false, limit: '50kb' }));
+
+  // ---------- Public pages ----------
+
+  app.get('/', async (req, res) => {
+    const all = await db.listPaintings();
+    const featured = all.filter((p) => p.featured && p.status === 'available');
+    const hero = featured[0] || all.find((p) => p.status === 'available') || all[0] || null;
+    const picks = (featured.length > 1 ? featured : all).filter((p) => p !== hero).slice(0, 6);
+    res.render('home', { title: null, hero, picks });
+  });
+
+  app.get('/shop', async (req, res) => {
+    const style = db.STYLES.includes(req.query.style) ? req.query.style : null;
+    const paintings = await db.listPaintings({ style });
+    res.render('shop', { title: style ? `${style} paintings` : 'Shop', paintings, style, styles: db.STYLES });
+  });
+
+  app.get('/painting/:slug', async (req, res, next) => {
+    const painting = await db.getPaintingBySlug(req.params.slug);
+    if (!painting) return next();
+    res.render('painting', { title: painting.title, painting, form: {}, errors: [] });
+  });
+
+  for (const page of ['about', 'buying', 'privacy', 'terms']) {
+    const titles = { about: 'About', buying: 'How buying works', privacy: 'Privacy', terms: 'Terms' };
+    app.get(`/${page}`, (req, res) => res.render(page, { title: titles[page] }));
+  }
+
+  app.get('/contact', (req, res) => res.render('contact', { title: 'Contact', form: {}, errors: [] }));
+
+  app.post('/enquire', async (req, res) => {
+    const form = {
+      name: String(req.body.name || '').trim().slice(0, 120),
+      email: String(req.body.email || '').trim().slice(0, 200),
+      phone: String(req.body.phone || '').trim().slice(0, 40),
+      message: String(req.body.message || '').trim().slice(0, 3000),
+    };
+    const painting = req.body.painting_id ? await db.getPaintingById(Number(req.body.painting_id)) : null;
+
+    // Bots fill the hidden "website" field; pretend it worked and drop it.
+    if (req.body.website) return res.redirect(303, '/thank-you');
+
+    const errors = [];
+    if (!EMAIL_RE.test(form.email)) errors.push('Please enter a valid email address.');
+    if (!form.message) errors.push('Please write a short message.');
+    if (!errors.length && !enquiryLimit(req.ip)) errors.push('Too many messages in a short time. Please try again in an hour, or email me directly.');
+
+    if (errors.length) {
+      res.status(400);
+      if (painting && painting.status !== 'hidden') {
+        return res.render('painting', { title: painting.title, painting, form, errors });
+      }
+      return res.render('contact', { title: 'Contact', form, errors });
+    }
+
+    await db.saveEnquiry({ paintingId: painting?.id, ...form });
+    try {
+      await sendEnquiryEmail({ ...form, painting });
+    } catch (err) {
+      console.error('Enquiry saved, but the email failed:', err.message);
+    }
+    res.redirect(303, '/thank-you');
+  });
+
+  app.get('/thank-you', (req, res) => res.render('thank-you', { title: 'Thank you' }));
+
+  // ---------- Admin ----------
+
+  app.use('/admin', (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    res.set('X-Robots-Tag', 'noindex');
+    // Refuse form posts that come from another website.
+    const origin = req.get('origin');
+    if (req.method === 'POST' && origin && new URL(origin).host !== req.get('host')) {
+      return res.status(403).send('Forbidden');
+    }
+    if (req.path === '/login') return next();
+    if (!isLoggedIn(req)) return res.redirect(303, '/admin/login');
+    next();
+  });
+
+  app.get('/admin/login', (req, res) => res.render('admin/login', { title: 'Sign in', error: null }));
+
+  app.post('/admin/login', (req, res) => {
+    if (!loginLimit(req.ip)) {
+      return res.status(429).render('admin/login', { title: 'Sign in', error: 'Too many tries. Wait 15 minutes.' });
+    }
+    if (!passwordOk(req.body.password)) {
+      return res.status(401).render('admin/login', { title: 'Sign in', error: 'Wrong password.' });
+    }
+    setLoginCookie(req, res);
+    res.redirect(303, '/admin');
+  });
+
+  app.post('/admin/logout', (req, res) => {
+    clearLoginCookie(res);
+    res.redirect(303, '/');
+  });
+
+  app.get('/admin', async (req, res) => {
+    const paintings = await db.listAllPaintings();
+    res.render('admin/index', { title: 'Admin', paintings, saved: req.query.saved });
+  });
+
+  app.get('/admin/enquiries', async (req, res) => {
+    res.render('admin/enquiries', { title: 'Enquiries', enquiries: await db.listEnquiries() });
+  });
+
+  function readPaintingForm(body) {
+    const data = {
+      title: String(body.title || '').trim(),
+      slug: slugify(String(body.slug || body.title || '')),
+      subtitle: String(body.subtitle || '').trim(),
+      style: String(body.style || ''),
+      medium: String(body.medium || '').trim(),
+      width_in: Number(body.width_in),
+      height_in: Number(body.height_in),
+      price_usd: Math.round(Number(body.price_usd)),
+      description: String(body.description || '').trim(),
+      story: String(body.story || '').trim(),
+      inspiration: String(body.inspiration || '').trim(),
+      status: String(body.status || 'available'),
+      featured: body.featured ? 1 : 0,
+      sort_order: Math.round(Number(body.sort_order) || 0),
+    };
+    const errors = [];
+    if (!data.title) errors.push('Title is required.');
+    if (!db.STYLES.includes(data.style)) errors.push('Pick a style.');
+    if (!(data.price_usd > 0)) errors.push('Price must be a number above 0.');
+    if (!(data.width_in > 0) || !(data.height_in > 0)) errors.push('Width and height must be numbers above 0 (inches).');
+    if (!db.STATUSES.includes(data.status)) errors.push('Pick a status.');
+    return { data, errors };
+  }
+
+  async function storeUploads(paintingId, slug, title, files) {
+    for (const f of files || []) {
+      const saved = await savePhoto(f.buffer, slug);
+      await db.addPhoto(paintingId, { ...saved, alt: title });
+    }
+  }
+
+  app.get('/admin/paintings/new', (req, res) => {
+    res.render('admin/edit', { title: 'Add a painting', painting: { status: 'available', photos: [] }, errors: [], styles: db.STYLES });
+  });
+
+  app.post('/admin/paintings/new', upload.array('photos', 8), async (req, res) => {
+    const { data, errors } = readPaintingForm(req.body);
+    if (errors.length) {
+      return res.status(400).render('admin/edit', { title: 'Add a painting', painting: { ...data, photos: [] }, errors, styles: db.STYLES });
+    }
+    data.slug = await freeSlug(data.slug);
+    const id = await db.createPainting(data);
+    await storeUploads(id, data.slug, data.title, req.files);
+    res.redirect(303, `/admin/paintings/${id}?saved=1`);
+  });
+
+  async function freeSlug(slug, ownId = null) {
+    for (let n = 1; ; n++) {
+      const candidate = n === 1 ? slug : `${slug}-${n}`;
+      const found = await db.getPaintingBySlug(candidate, { includeHidden: true });
+      if (!found || found.id === ownId) return candidate;
+    }
+  }
+
+  app.get('/admin/paintings/:id', async (req, res, next) => {
+    const painting = await db.getPaintingById(Number(req.params.id));
+    if (!painting) return next();
+    res.render('admin/edit', { title: `Edit: ${painting.title}`, painting, errors: [], styles: db.STYLES, saved: req.query.saved });
+  });
+
+  app.post('/admin/paintings/:id', upload.array('photos', 8), async (req, res, next) => {
+    const existing = await db.getPaintingById(Number(req.params.id));
+    if (!existing) return next();
+    const { data, errors } = readPaintingForm(req.body);
+    if (errors.length) {
+      return res.status(400).render('admin/edit', { title: `Edit: ${existing.title}`, painting: { ...existing, ...data }, errors, styles: db.STYLES });
+    }
+    data.slug = await freeSlug(data.slug, existing.id);
+    await db.updatePainting(existing.id, data);
+    await storeUploads(existing.id, data.slug, data.title, req.files);
+    res.redirect(303, `/admin/paintings/${existing.id}?saved=1`);
+  });
+
+  app.post('/admin/paintings/:id/status', async (req, res) => {
+    if (db.STATUSES.includes(req.body.status)) await db.setStatus(Number(req.params.id), req.body.status);
+    res.redirect(303, '/admin?saved=1');
+  });
+
+  app.post('/admin/paintings/:id/delete', async (req, res) => {
+    const painting = await db.getPaintingById(Number(req.params.id));
+    if (painting) {
+      for (const ph of painting.photos) await removePhotoFiles(ph.file);
+      await db.deletePainting(painting.id);
+    }
+    res.redirect(303, '/admin?saved=1');
+  });
+
+  app.post('/admin/photos/:id/delete', async (req, res, next) => {
+    const photo = await db.getPhoto(Number(req.params.id));
+    if (!photo) return next();
+    await db.deletePhoto(photo.id);
+    await removePhotoFiles(photo.file);
+    res.redirect(303, `/admin/paintings/${photo.painting_id}?saved=1`);
+  });
+
+  app.post('/admin/photos/:id/main', async (req, res, next) => {
+    const photo = await db.getPhoto(Number(req.params.id));
+    if (!photo) return next();
+    await db.makeMainPhoto(photo);
+    res.redirect(303, `/admin/paintings/${photo.painting_id}?saved=1`);
+  });
+
+  // ---------- Errors ----------
+
+  app.use((req, res) => res.status(404).render('404', { title: 'Page not found' }));
+
+  // eslint-disable-next-line no-unused-vars
+  app.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).render('500', { title: 'Something went wrong' });
+  });
+
+  return app;
+}

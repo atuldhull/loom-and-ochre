@@ -1,0 +1,20 @@
+<%- include('partials/head') %>
+
+<section class="wrap section">
+  <h1><%= style ? `${style} paintings` : 'All paintings' %></h1>
+  <nav class="chips" aria-label="Filter by style">
+    <a href="/shop" <%- !style ? 'aria-current="page"' : '' %>>All</a>
+    <% for (const s of styles) { %>
+      <a href="/shop?style=<%= s %>" <%- style === s ? 'aria-current="page"' : '' %>><%= s %></a>
+    <% } %>
+  </nav>
+  <% if (paintings.length) { %>
+    <div class="grid">
+      <% for (const p of paintings) { %><%- include('partials/card', { p }) %><% } %>
+    </div>
+  <% } else { %>
+    <p class="empty">No paintings in this style right now. <a href="/contact">Ask me about a commission.</a></p>
+  <% } %>
+</section>
+
+<%- include('partials/foot') %>

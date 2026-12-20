@@ -1,0 +1,15 @@
+<article class="card<%= p.status === 'sold' ? ' is-sold' : '' %>">
+  <a href="/painting/<%= p.slug %>">
+    <div class="card-img">
+      <% if (p.photo) { %>
+        <img src="<%= small(p.photo.file) %>" alt="<%= p.photo.alt %>" width="<%= p.photo.width %>" height="<%= p.photo.height %>" loading="lazy">
+      <% } else { %>
+        <div class="no-photo">Photo coming soon</div>
+      <% } %>
+      <% if (p.status === 'sold') { %><span class="badge">Sold</span><% } %>
+    </div>
+    <h3><%= p.title %></h3>
+    <p class="card-meta"><%= p.style %> · <%= size(p) %></p>
+    <p class="card-price"><%= p.status === 'sold' ? 'Sold' : money(p.price_usd) %></p>
+  </a>
+</article>

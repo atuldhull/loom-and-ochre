@@ -1,0 +1,14 @@
+<%- include('../partials/head', { admin: true }) %>
+
+<section class="wrap admin narrow">
+  <h1>Studio sign-in</h1>
+  <% if (error) { %><div class="form-errors" role="alert"><p><%= error %></p></div><% } %>
+  <form method="post" action="/admin/login" class="enquiry">
+    <label>Password
+      <input type="password" name="password" autocomplete="current-password" required autofocus>
+    </label>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+</section>
+
+<%- include('../partials/foot') %>

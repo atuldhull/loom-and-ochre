@@ -1,0 +1,67 @@
+<%- include('partials/head', { description: `${painting.title}: ${painting.subtitle}. Original ${painting.style} painting by ${site.artist}, ${size(painting)}.` }) %>
+
+<article class="wrap painting">
+  <p class="crumbs"><a href="/shop">Shop</a> / <a href="/shop?style=<%= painting.style %>"><%= painting.style %></a></p>
+  <div class="painting-grid">
+    <div class="gallery">
+      <% if (painting.photos.length) { const main = painting.photos[0]; %>
+        <a class="gallery-main" href="/uploads/<%= main.file %>" target="_blank" rel="noopener" data-gallery-main>
+          <img src="/uploads/<%= main.file %>" alt="<%= main.alt %>" width="<%= main.width %>" height="<%= main.height %>">
+        </a>
+        <% if (painting.photos.length > 1) { %>
+          <div class="thumbs">
+            <% painting.photos.forEach((ph, i) => { %>
+              <button type="button" class="thumb" data-full="/uploads/<%= ph.file %>" data-alt="<%= ph.alt %>" data-w="<%= ph.width %>" data-h="<%= ph.height %>" aria-label="Show photo <%= i + 1 %>" <%- i === 0 ? 'aria-pressed="true"' : 'aria-pressed="false"' %>>
+                <img src="<%= small(ph.file) %>" alt="" width="<%= ph.width %>" height="<%= ph.height %>" loading="lazy">
+              </button>
+            <% }) %>
+          </div>
+        <% } %>
+        <p class="hint">Click the photo to see it full size.</p>
+      <% } else { %>
+        <div class="no-photo big">Photo coming soon</div>
+      <% } %>
+    </div>
+
+    <div class="details">
+      <h1><%= painting.title %></h1>
+      <p class="subtitle"><%= painting.subtitle %></p>
+      <p class="price"><%= painting.status === 'sold' ? 'Sold' : money(painting.price_usd) %></p>
+      <dl class="facts">
+        <dt>Style</dt><dd><%= painting.style %></dd>
+        <dt>Size</dt><dd><%= size(painting) %> (unframed)</dd>
+        <% if (painting.medium) { %><dt>Medium</dt><dd><%= painting.medium %></dd><% } %>
+        <dt>Edition</dt><dd>One of a kind. This is the original.</dd>
+        <dt>Shipping</dt><dd>Free, insured and tracked within the US</dd>
+      </dl>
+
+      <% if (painting.status === 'sold') { %>
+        <p class="sold-note">This painting has found its home. I'm happy to talk about a similar piece made for you.</p>
+        <a class="btn" href="/contact">Ask about a commission</a>
+      <% } else { %>
+        <a class="btn" href="#enquire">Enquire about this painting</a>
+        <p class="small">No cart, no account. I reply within one working day and send a secure payment link. <a href="/buying">How buying works</a></p>
+      <% } %>
+
+      <% if (painting.inspiration) { %>
+        <h2>Inspiration</h2>
+        <p><%= painting.inspiration %></p>
+      <% } %>
+      <% if (painting.description) { %>
+        <h2>About this painting</h2>
+        <p><%= painting.description %></p>
+      <% } %>
+      <% if (painting.story) { %><p><%= painting.story %></p><% } %>
+    </div>
+  </div>
+
+  <% if (painting.status !== 'sold') { %>
+  <section id="enquire" class="enquire-box">
+    <h2>Enquire about “<%= painting.title %>”</h2>
+    <p>Ask anything: framing, shipping to your address, more photos. I reply myself within one working day.</p>
+    <%- include('partials/enquiry-form', { paintingId: painting.id, defaultMessage: `Hello Preeti, I'm interested in “${painting.title}”. Is it still available?`, buttonText: 'Send enquiry' }) %>
+  </section>
+  <% } %>
+</article>
+
+<%- include('partials/foot') %>

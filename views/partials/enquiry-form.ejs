@@ -1,0 +1,24 @@
+<% if (errors.length) { %>
+  <div class="form-errors" role="alert">
+    <% for (const e of errors) { %><p><%= e %></p><% } %>
+  </div>
+<% } %>
+<form class="enquiry" method="post" action="/enquire">
+  <% if (typeof paintingId !== 'undefined' && paintingId) { %><input type="hidden" name="painting_id" value="<%= paintingId %>"><% } %>
+  <div class="hp" aria-hidden="true">
+    <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+  </div>
+  <label>Your name
+    <input type="text" name="name" maxlength="120" autocomplete="name" value="<%= form.name || '' %>">
+  </label>
+  <label>Your email <span class="req">(required)</span>
+    <input type="email" name="email" maxlength="200" autocomplete="email" required value="<%= form.email || '' %>">
+  </label>
+  <label>Phone <span class="opt">(optional)</span>
+    <input type="tel" name="phone" maxlength="40" autocomplete="tel" value="<%= form.phone || '' %>">
+  </label>
+  <label>Message <span class="req">(required)</span>
+    <textarea name="message" rows="5" maxlength="3000" required><%= form.message || defaultMessage || '' %></textarea>
+  </label>
+  <button class="btn" type="submit"><%= buttonText %></button>
+</form>

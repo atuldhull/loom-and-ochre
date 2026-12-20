@@ -1,0 +1,54 @@
+# PREETISINGHARTS: simple site
+
+Original paintings by Preeti Singh. A small Node.js (Express) site with a MySQL/MariaDB database, built to run on Hostinger.
+
+**Pages:** Home, Shop (filter by style), one page per painting, About, How buying works (shipping, returns, questions), Contact, Privacy, Terms.
+**Buying:** visitors press *Enquire* → the message is saved in the database and emailed to Preeti → she replies with a payment link (Stripe/PayPal). No cart, no accounts.
+**Admin** (`/admin`, one password): add or edit paintings, upload photos (resized automatically), mark sold or hidden, read enquiries.
+
+The old full site (repo `loom-and-ochre`, at `D:\loom-and-ochre`) is kept unchanged as a backup of every extra feature.
+
+## Put it on Hostinger
+
+1. **Database.** In hPanel go to *Databases → MySQL Databases* and create a database and user. Note the database name, user and password.
+2. **Email (optional, recommended).** In *Emails*, create `hello@preetisingharts.com`. Its password is used to send enquiry emails.
+3. **App.** In *Websites → Add website → Node.js app*, upload `preetisingharts-site.zip` (or connect the GitHub repo).
+   - Node version: 20 or 22
+   - Entry file: `server.js`
+   - Start command: `npm start` (install: `npm install`)
+4. **Environment variables.** Add these in the app's settings (the full list, with comments, is in `.env.example`):
+   - `DB_HOST` (usually `localhost`), `DB_NAME`, `DB_USER`, `DB_PASSWORD`
+   - `ADMIN_PASSWORD`: a long password for `/admin`
+   - `SESSION_SECRET`: any long random text
+   - `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER=hello@preetisingharts.com`, `SMTP_PASSWORD`, `OWNER_EMAIL` (where enquiries go)
+   - Optional: `INSTAGRAM_URL`, `PUBLIC_EMAIL`, and `UPLOADS_DIR` (see below)
+5. **Deploy.** On first start the app creates its tables and loads the 11 starting paintings with their photos. Then open `/admin` and sign in.
+6. **Domain.** Point `preetisingharts.com` to the app in hPanel and turn on the free SSL.
+
+**Uploaded photos:** photos added in Admin are saved in `public/uploads` by default. If a redeploy on Hostinger replaces the app folder, those photos would be lost. To be safe, set `UPLOADS_DIR` to a folder outside the app, for example `/home/<your-user>/psa-uploads`.
+
+**Backups:** in hPanel, back up the database (phpMyAdmin → Export) and the uploads folder from time to time.
+
+## Run it on this PC
+
+```
+docker run -d --name psa-mariadb -e MARIADB_ROOT_PASSWORD=rootpw -e MARIADB_DATABASE=psa -e MARIADB_USER=psa -e MARIADB_PASSWORD=psapw -p 33306:3306 mariadb:10.11
+copy .env.example .env      (then fill in: DB_HOST=127.0.0.1, DB_PORT=33306, DB_NAME=psa, DB_USER=psa, DB_PASSWORD=psapw, ADMIN_PASSWORD, SESSION_SECRET, PORT=3100)
+npm install
+npm start                   → http://localhost:3100
+```
+
+## Tests
+
+Needs a second, empty database `psa_test` that the `psa` user can use:
+
+```
+docker exec psa-mariadb mariadb -uroot -prootpw -e "CREATE DATABASE IF NOT EXISTS psa_test; GRANT ALL ON psa_test.* TO 'psa'@'%';"
+npm test
+```
+
+The tests cover every public page, the style filter, the enquiry form (saving, bad input, spam trap, rate limit), admin sign-in, blocking forms posted from other sites, safe display of messages, and adding/editing/selling/hiding/deleting a painting with photo uploads.
+
+## Still to fill in
+
+Prices, sizes and medium are carried over from the old site and still need Preeti's confirmation; so do the About text, her photo, her Instagram link, and the policy wording (returns window, New Jersey sales tax).

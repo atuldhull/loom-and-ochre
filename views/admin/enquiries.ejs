@@ -1,0 +1,18 @@
+<%- include('../partials/head', { admin: true }) %>
+
+<section class="wrap admin">
+  <%- include('bar') %>
+  <h1>Enquiries</h1>
+  <p class="small">Every message sent from the website, newest first. They are also emailed to you when email is set up.</p>
+  <% if (!enquiries.length) { %><p>No enquiries yet.</p><% } %>
+  <% for (const e of enquiries) { %>
+    <article class="enquiry-item">
+      <p class="small"><%= new Date(e.created_at).toLocaleString('en-US', { timeZone: 'America/New_York', dateStyle: 'medium', timeStyle: 'short' }) %> (New York time)
+        <% if (e.painting_title) { %> · about <a href="/painting/<%= e.painting_slug %>"><%= e.painting_title %></a><% } %></p>
+      <p><strong><%= e.name || '(no name)' %></strong> · <a href="mailto:<%= e.email %>"><%= e.email %></a><%= e.phone ? ` · ${e.phone}` : '' %></p>
+      <p class="pre"><%= e.message %></p>
+    </article>
+  <% } %>
+</section>
+
+<%- include('../partials/foot') %>

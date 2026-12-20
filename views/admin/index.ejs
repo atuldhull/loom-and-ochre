@@ -1,0 +1,29 @@
+<%- include('../partials/head', { admin: true }) %>
+
+<section class="wrap admin">
+  <%- include('bar') %>
+  <h1>Paintings</h1>
+  <p class="small">“Hidden” paintings are not shown on the website. Lower “order” numbers show first.</p>
+  <table class="admin-table">
+    <thead><tr><th>Photo</th><th>Painting</th><th>Price</th><th>Status</th><th>Change status</th></tr></thead>
+    <tbody>
+    <% for (const p of paintings) { %>
+      <tr>
+        <td><% if (p.photo) { %><img src="<%= small(p.photo.file) %>" alt="" width="<%= p.photo.width %>" height="<%= p.photo.height %>" class="admin-thumb"><% } else { %>No photo<% } %></td>
+        <td><a href="/admin/paintings/<%= p.id %>"><strong><%= p.title %></strong></a><br><span class="small"><%= p.style %> · <%= size(p) %><%= p.featured ? ' · on home page' : '' %> · order <%= p.sort_order %></span></td>
+        <td><%= money(p.price_usd) %></td>
+        <td><span class="status status-<%= p.status %>"><%= p.status %></span></td>
+        <td>
+          <form method="post" action="/admin/paintings/<%= p.id %>/status" class="status-form">
+            <% for (const s of ['available', 'sold', 'hidden']) { if (s !== p.status) { %>
+              <button type="submit" name="status" value="<%= s %>" class="small-btn">Mark <%= s %></button>
+            <% } } %>
+          </form>
+        </td>
+      </tr>
+    <% } %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('../partials/foot') %>
