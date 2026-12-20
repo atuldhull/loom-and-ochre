@@ -4,6 +4,7 @@ services:
     name: preetisingharts
     runtime: node
     plan: free
+    region: virginia
     buildCommand: npm ci
     startCommand: npm start
     healthCheckPath: /about

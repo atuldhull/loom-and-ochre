@@ -33,7 +33,7 @@ The old full site (repo `loom-and-ochre`, at `D:\loom-and-ochre`) is kept unchan
 
 For showing the site before launch. Render's free plan sleeps after 15 minutes without visitors (the next visit takes about a minute to wake it) and wipes uploaded files on every restart. The 11 starting photos are rebuilt automatically on start, but **photos uploaded in Admin on the preview will disappear**, so collect changes as notes instead of editing in Admin.
 
-1. **Free MySQL-compatible database** at [tidbcloud.com](https://tidbcloud.com): create a free **Starter** cluster (AWS Oregon, us-west-2). Under *Connect* (Public), generate a password and note host, port (4000) and user. Use the database `test`.
+1. **Free MySQL-compatible database** at [tidbcloud.com](https://tidbcloud.com): create a free **Starter** cluster (AWS N. Virginia, us-east-1, next to the Render service). Under *Connect* (Public), generate a password and note host, port (4000) and user. Use the database `test`.
 2. Push this repo to GitHub.
 3. On [render.com](https://render.com): *New → Blueprint* → pick the repo. It reads `render.yaml` and asks for:
    - `ADMIN_PASSWORD`: a password for `/admin`
