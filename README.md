@@ -33,12 +33,12 @@ The old full site (repo `loom-and-ochre`, at `D:\loom-and-ochre`) is kept unchan
 
 For showing the site before launch. Render's free plan sleeps after 15 minutes without visitors (the next visit takes about a minute to wake it) and wipes uploaded files on every restart. The 11 starting photos are rebuilt automatically on start, but **photos uploaded in Admin on the preview will disappear**, so collect changes as notes instead of editing in Admin.
 
-1. **Free MySQL database** at [aiven.io](https://aiven.io): create a free MySQL service. From its overview page copy the host, port, user, password and database name (`defaultdb`), and download the CA certificate.
+1. **Free MySQL-compatible database** at [tidbcloud.com](https://tidbcloud.com): create a free **Starter** cluster (AWS Oregon, us-west-2). Under *Connect* (Public), generate a password and note host, port (4000) and user. Use the database `test`.
 2. Push this repo to GitHub.
 3. On [render.com](https://render.com): *New → Blueprint* → pick the repo. It reads `render.yaml` and asks for:
    - `ADMIN_PASSWORD`: a password for `/admin`
-   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: from Aiven
-   - `DB_SSL_CA`: paste the whole content of Aiven's `ca.pem`
+   - `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`: from TiDB Cloud
+   - `DB_SSL_CA`: leave empty (only needed for providers with a private certificate)
 4. Deploy. The first start creates the tables and loads the paintings. The preview is hidden from Google (`NOINDEX=true`).
 
 ## Run it on this PC
