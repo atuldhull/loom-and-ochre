@@ -240,3 +240,66 @@ test('preview mode keeps the site out of search engines', async () => {
   }
   assert.equal((await get('/')).headers.get('x-robots-tag'), null);
 });
+
+test('admin can rotate, crop, replace and describe a photo', async () => {
+  const cookie = await login();
+  const jpg = await sharp({ create: { width: 1200, height: 800, channels: 3, background: '#3e6b4f' } }).jpeg().toBuffer();
+  const form = new FormData();
+  for (const [k, v] of Object.entries({ title: 'Photo Tools Test', style: 'Gond', price_usd: '100', width_in: '10', height_in: '8', status: 'hidden' })) form.append(k, v);
+  form.append('photos', new Blob([jpg], { type: 'image/jpeg' }), 'p.jpg');
+  const id = Number((await post('/admin/paintings/new', form, { headers: { cookie } })).headers.get('location').match(/paintings\/(\d+)/)[1]);
+  const photo = async () => (await pool.query('SELECT * FROM photos WHERE painting_id = ?', [id]))[0][0];
+  const exists = (f) => fs.access(path.join(process.env.UPLOADS_DIR, f)).then(() => true, () => false);
+
+  let before = await photo();
+  assert.deepEqual([before.width, before.height], [1200, 800]);
+
+  // Rotate right: width and height swap, a new file name, the old file is gone.
+  let res = await post(`/admin/photos/${before.id}/rotate`, { dir: 'right' }, { headers: { cookie } });
+  assert.equal(res.status, 303);
+  let after = await photo();
+  assert.deepEqual([after.width, after.height], [800, 1200]);
+  assert.notEqual(after.file, before.file);
+  assert.equal(await exists(before.file), false);
+  assert.equal(await exists(after.file), true);
+
+  // Rotate left brings it back.
+  await post(`/admin/photos/${after.id}/rotate`, { dir: 'left' }, { headers: { cookie } });
+  after = await photo();
+  assert.deepEqual([after.width, after.height], [1200, 800]);
+
+  // The crop page shows the photo; a crop keeps the chosen part.
+  const page = await (await get(`/admin/photos/${after.id}/crop`, { headers: { cookie } })).text();
+  assert.match(page, /data-crop/);
+  before = after;
+  res = await post(`/admin/photos/${after.id}/crop`, { x: '0.25', y: '0.25', w: '0.5', h: '0.5' }, { headers: { cookie } });
+  assert.equal(res.status, 303);
+  after = await photo();
+  assert.deepEqual([after.width, after.height], [600, 400]);
+  assert.equal(await exists(before.file), false);
+
+  // A missing or impossible crop box is refused.
+  assert.equal((await post(`/admin/photos/${after.id}/crop`, { x: '0.9', y: '0', w: '0.5', h: '0.5' }, { headers: { cookie } })).status, 400);
+  assert.equal((await post(`/admin/photos/${after.id}/crop`, {}, { headers: { cookie } })).status, 400);
+
+  // Replace with a new photo.
+  before = after;
+  const other = await sharp({ create: { width: 500, height: 700, channels: 3, background: '#c9a227' } }).jpeg().toBuffer();
+  const rep = new FormData();
+  rep.append('photo', new Blob([other], { type: 'image/jpeg' }), 'new.jpg');
+  assert.equal((await post(`/admin/photos/${after.id}/replace`, rep, { headers: { cookie } })).status, 303);
+  after = await photo();
+  assert.deepEqual([after.width, after.height], [500, 700]);
+  assert.equal(after.id, before.id, 'same photo slot keeps its place');
+  assert.equal(await exists(before.file), false);
+
+  // Description.
+  await post(`/admin/photos/${after.id}/alt`, { alt: 'A golden test square' }, { headers: { cookie } });
+  assert.equal((await photo()).alt, 'A golden test square');
+
+  // Photo tools need the password too.
+  assert.equal((await post(`/admin/photos/${after.id}/rotate`, { dir: 'left' })).status, 303);
+  assert.deepEqual([(await photo()).width, (await photo()).height], [500, 700], 'not rotated without signing in');
+
+  await post(`/admin/paintings/${id}/delete`, {}, { headers: { cookie } });
+});

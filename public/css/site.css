@@ -159,10 +159,21 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent); outline
 .check { display: flex; gap: .5rem; align-items: center; }
 .check input { margin-top: 0; }
 .check input { width: auto; }
-.admin-photos { display: flex; gap: 1rem; flex-wrap: wrap; }
-.admin-photos figure { margin: 0; width: 160px; }
-.admin-photos img { width: 160px; height: 160px; object-fit: contain; background: var(--raised); }
-.admin-photos figcaption { display: flex; gap: .4rem; margin-top: .4rem; align-items: center; flex-wrap: wrap; }
+.admin-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.5rem; }
+.admin-photos figure { margin: 0; background: #fff; border: 1px solid var(--line); padding: .8rem; scroll-margin-top: 1rem; }
+.admin-photos img { width: 100%; height: 220px; object-fit: contain; background: var(--raised); }
+.admin-photos figcaption { display: grid; gap: .7rem; margin-top: .6rem; }
+.photo-label { margin: 0; font-weight: 600; }
+.photo-tools { display: flex; gap: .4rem; flex-wrap: wrap; }
+a.small-btn { text-decoration: none; display: inline-block; }
+.replace-form, .alt-form { display: grid; gap: .4rem; }
+.replace-form input { font-size: .85rem; padding: .4rem; }
+.alt-form .small-btn, .replace-form .small-btn { justify-self: start; }
+.crop-stage { position: relative; display: inline-block; max-width: 100%; touch-action: none; user-select: none; cursor: crosshair; margin: .5rem 0 1rem; overflow: hidden; }
+.crop-stage img { max-height: 60vh; width: auto; pointer-events: none; }
+.crop-box { position: absolute; border: 2px dashed #fff; outline: 1px solid var(--ink); box-shadow: 0 0 0 9999px rgba(26, 23, 20, .55); cursor: move; }
+.crop-form { display: flex; gap: 1rem; align-items: center; }
+.btn:disabled { opacity: .5; cursor: not-allowed; }
 .enquiry-item { border-bottom: 1px solid var(--line); padding: 1rem 0; }
 .enquiry-item p { margin: 0 0 .3rem; }
 .pre { white-space: pre-wrap; }

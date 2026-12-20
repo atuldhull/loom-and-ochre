@@ -66,15 +66,34 @@
 
   <% if (painting.photos && painting.photos.length) { %>
     <h2>Photos</h2>
+    <p class="small">Each photo can be rotated, cropped, replaced or deleted. The description is read aloud to blind visitors and helps Google.</p>
     <div class="admin-photos">
       <% painting.photos.forEach((ph, i) => { %>
-        <figure>
+        <figure id="photo-<%= ph.id %>">
           <img src="<%= small(ph.file) %>" alt="" width="<%= ph.width %>" height="<%= ph.height %>">
           <figcaption>
-            <% if (i === 0) { %><strong>Main photo</strong><% } else { %>
-              <form method="post" action="/admin/photos/<%= ph.id %>/main"><button class="small-btn" type="submit">Make main</button></form>
-            <% } %>
-            <form method="post" action="/admin/photos/<%= ph.id %>/delete" data-confirm="Delete this photo?"><button class="small-btn danger" type="submit">Delete</button></form>
+            <p class="photo-label"><%= i === 0 ? 'Main photo' : `Photo ${i + 1}` %> <span class="small"><%= ph.width %> × <%= ph.height %> px</span></p>
+            <div class="photo-tools">
+              <% if (i !== 0) { %>
+                <form method="post" action="/admin/photos/<%= ph.id %>/main"><button class="small-btn" type="submit">Make main</button></form>
+              <% } %>
+              <form method="post" action="/admin/photos/<%= ph.id %>/rotate"><button class="small-btn" type="submit" name="dir" value="left" title="Rotate left">⟲ Rotate left</button></form>
+              <form method="post" action="/admin/photos/<%= ph.id %>/rotate"><button class="small-btn" type="submit" name="dir" value="right" title="Rotate right">⟳ Rotate right</button></form>
+              <a class="small-btn" href="/admin/photos/<%= ph.id %>/crop">✂ Crop</a>
+              <form method="post" action="/admin/photos/<%= ph.id %>/delete" data-confirm="Delete this photo?"><button class="small-btn danger" type="submit">Delete</button></form>
+            </div>
+            <form method="post" action="/admin/photos/<%= ph.id %>/replace" enctype="multipart/form-data" class="replace-form">
+              <label class="small">Replace with a new photo
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required>
+              </label>
+              <button class="small-btn" type="submit">Replace</button>
+            </form>
+            <form method="post" action="/admin/photos/<%= ph.id %>/alt" class="alt-form">
+              <label class="small">Description
+                <textarea name="alt" rows="3" maxlength="400"><%= ph.alt %></textarea>
+              </label>
+              <button class="small-btn" type="submit">Save description</button>
+            </form>
           </figcaption>
         </figure>
       <% }) %>

@@ -2,7 +2,7 @@ import path from 'node:path';
 import express from 'express';
 import multer from 'multer';
 import * as db from './lib/db.js';
-import { savePhoto, removePhotoFiles, smallName, UPLOADS_DIR } from './lib/images.js';
+import { savePhoto, editPhoto, removePhotoFiles, smallName, UPLOADS_DIR } from './lib/images.js';
 import { sendEnquiryEmail } from './lib/mail.js';
 import { passwordOk, setLoginCookie, clearLoginCookie, isLoggedIn, limiter } from './lib/auth.js';
 
@@ -265,6 +265,63 @@ export function createApp() {
     if (!photo) return next();
     await db.makeMainPhoto(photo);
     res.redirect(303, `/admin/paintings/${photo.painting_id}?saved=1`);
+  });
+
+  // Photo tools: rotate, crop, replace, description.
+  async function photoAndPainting(req) {
+    const photo = await db.getPhoto(Number(req.params.id));
+    return photo ? { photo, painting: await db.getPaintingById(photo.painting_id) } : {};
+  }
+  const backTo = (photo) => `/admin/paintings/${photo.painting_id}?saved=1#photo-${photo.id}`;
+
+  app.post('/admin/photos/:id/rotate', async (req, res, next) => {
+    const { photo, painting } = await photoAndPainting(req);
+    if (!photo) return next();
+    const angle = req.body.dir === 'left' ? -90 : 90;
+    await db.updatePhotoFile(photo.id, await editPhoto(photo.file, painting.slug, (img) => img.rotate(angle)));
+    res.redirect(303, backTo(photo));
+  });
+
+  app.get('/admin/photos/:id/crop', async (req, res, next) => {
+    const { photo, painting } = await photoAndPainting(req);
+    if (!photo) return next();
+    res.render('admin/crop', { title: `Crop photo: ${painting.title}`, photo, painting });
+  });
+
+  app.post('/admin/photos/:id/crop', async (req, res, next) => {
+    const { photo, painting } = await photoAndPainting(req);
+    if (!photo) return next();
+    // The crop box arrives as fractions (0 to 1) of the photo's width and height.
+    const [x, y, w, h] = ['x', 'y', 'w', 'h'].map((k) => Number(req.body[k]));
+    const ok = [x, y, w, h].every(Number.isFinite) && x >= 0 && y >= 0 && w > 0.02 && h > 0.02
+      && x + w <= 1.0001 && y + h <= 1.0001;
+    if (!ok) return res.status(400).render('admin/crop', { title: `Crop photo: ${painting.title}`, photo, painting, error: 'Draw a box on the photo first.' });
+    const box = {
+      left: Math.round(x * photo.width),
+      top: Math.round(y * photo.height),
+      width: Math.min(Math.round(w * photo.width), photo.width - Math.round(x * photo.width)),
+      height: Math.min(Math.round(h * photo.height), photo.height - Math.round(y * photo.height)),
+    };
+    await db.updatePhotoFile(photo.id, await editPhoto(photo.file, painting.slug, (img) => img.extract(box)));
+    res.redirect(303, backTo(photo));
+  });
+
+  app.post('/admin/photos/:id/replace', upload.single('photo'), async (req, res, next) => {
+    const { photo, painting } = await photoAndPainting(req);
+    if (!photo) return next();
+    if (req.file) {
+      const saved = await savePhoto(req.file.buffer, painting.slug);
+      await db.updatePhotoFile(photo.id, saved);
+      await removePhotoFiles(photo.file);
+    }
+    res.redirect(303, backTo(photo));
+  });
+
+  app.post('/admin/photos/:id/alt', async (req, res, next) => {
+    const photo = await db.getPhoto(Number(req.params.id));
+    if (!photo) return next();
+    await db.updatePhotoAlt(photo.id, String(req.body.alt || '').trim().slice(0, 400));
+    res.redirect(303, backTo(photo));
   });
 
   // ---------- Errors ----------

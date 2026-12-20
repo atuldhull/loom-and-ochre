@@ -1,0 +1,22 @@
+<%- include('../partials/head', { admin: true }) %>
+
+<section class="wrap admin">
+  <%- include('bar') %>
+  <h1>Crop photo</h1>
+  <p><a href="/admin/paintings/<%= painting.id %>#photo-<%= photo.id %>">← Back to “<%= painting.title %>”</a></p>
+  <% if (typeof error !== 'undefined' && error) { %><div class="form-errors" role="alert"><p><%= error %></p></div><% } %>
+  <p class="small">Drag on the photo to draw the area you want to keep. Drag inside the box to move it. Then press “Save crop”.</p>
+
+  <div class="crop-stage" data-crop>
+    <img src="/uploads/<%= photo.file %>" alt="" width="<%= photo.width %>" height="<%= photo.height %>" draggable="false">
+    <div class="crop-box" hidden></div>
+  </div>
+
+  <form method="post" action="/admin/photos/<%= photo.id %>/crop" class="crop-form">
+    <input type="hidden" name="x"><input type="hidden" name="y"><input type="hidden" name="w"><input type="hidden" name="h">
+    <button class="btn" type="submit" disabled data-crop-save>Save crop</button>
+    <button class="small-btn" type="button" data-crop-reset>Clear box</button>
+  </form>
+</section>
+
+<%- include('../partials/foot') %>
