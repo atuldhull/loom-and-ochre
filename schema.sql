@@ -20,6 +20,13 @@ CREATE TABLE IF NOT EXISTS paintings (
   created_at   TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) DEFAULT CHARSET=utf8mb4;
 
+-- The painting styles the owner can choose from (Admin → Styles).
+CREATE TABLE IF NOT EXISTS styles (
+  id           INT AUTO_INCREMENT PRIMARY KEY,
+  name         VARCHAR(60)   NOT NULL UNIQUE,
+  sort_order   INT           NOT NULL DEFAULT 0
+) DEFAULT CHARSET=utf8mb4;
+
 CREATE TABLE IF NOT EXISTS photos (
   id           INT AUTO_INCREMENT PRIMARY KEY,
   painting_id  INT           NOT NULL,

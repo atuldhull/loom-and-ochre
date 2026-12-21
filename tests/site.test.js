@@ -25,7 +25,7 @@ let server;
 let base;
 
 before(async () => {
-  await pool.query('DROP TABLE IF EXISTS enquiries, photos, paintings');
+  await pool.query('DROP TABLE IF EXISTS enquiries, photos, paintings, styles');
   await ensureSchema();
   assert.equal(await seedIfEmpty(), 11);
   assert.equal(await seedIfEmpty(), 0, 'seeding twice must not duplicate paintings');
@@ -302,4 +302,40 @@ test('admin can rotate, crop, replace and describe a photo', async () => {
   assert.deepEqual([(await photo()).width, (await photo()).height], [500, 700], 'not rotated without signing in');
 
   await post(`/admin/paintings/${id}/delete`, {}, { headers: { cookie } });
+});
+
+test('the owner manages the style list; the shop only shows styles with paintings', async () => {
+  const cookie = await login();
+  let page = await (await get('/admin/styles', { headers: { cookie } })).text();
+  for (const s of ['Madhubani', 'Kalamkari', 'Warli', 'Pattachitra', 'Contemporary']) assert.match(page, new RegExp(s));
+
+  // Shop filter: Gond has paintings, Kalamkari has none yet.
+  let shop = await (await get('/shop')).text();
+  assert.match(shop, /\?style=Gond/);
+  assert.doesNotMatch(shop, /\?style=Kalamkari/);
+
+  // Add a new style; duplicates (any capitals) and empty names are refused.
+  assert.equal((await post('/admin/styles', { name: 'Phad' }, { headers: { cookie } })).status, 303);
+  assert.equal((await post('/admin/styles', { name: 'phad' }, { headers: { cookie } })).status, 400);
+  assert.equal((await post('/admin/styles', { name: '  ' }, { headers: { cookie } })).status, 400);
+  assert.match(await (await get('/admin/paintings/new', { headers: { cookie } })).text(), /<option >Phad<\/option>/);
+
+  // A painting in the new style makes it appear in the shop filter.
+  const form = new FormData();
+  for (const [k, v] of Object.entries({ title: 'Phad Test', style: 'Phad', price_usd: '120', width_in: '10', height_in: '10', status: 'available' })) form.append(k, v);
+  const id = Number((await post('/admin/paintings/new', form, { headers: { cookie } })).headers.get('location').match(/paintings\/(\d+)/)[1]);
+  shop = await (await get('/shop?style=Phad')).text();
+  assert.equal((shop.match(/<article class="card/g) || []).length, 1);
+
+  // A style in use cannot be removed; an unused one can.
+  const [[phad]] = await pool.query("SELECT id FROM styles WHERE name = 'Phad'");
+  assert.equal((await post(`/admin/styles/${phad.id}/delete`, {}, { headers: { cookie } })).status, 400);
+  await post(`/admin/paintings/${id}/delete`, {}, { headers: { cookie } });
+  assert.equal((await post(`/admin/styles/${phad.id}/delete`, {}, { headers: { cookie } })).status, 303);
+  assert.equal((await pool.query("SELECT * FROM styles WHERE name = 'Phad'"))[0].length, 0);
+
+  // A style not in the list is refused when saving a painting.
+  const bad = new FormData();
+  for (const [k, v] of Object.entries({ title: 'Bad style', style: 'Nonsense', price_usd: '1', width_in: '1', height_in: '1', status: 'hidden' })) bad.append(k, v);
+  assert.equal((await post('/admin/paintings/new', bad, { headers: { cookie } })).status, 400);
 });

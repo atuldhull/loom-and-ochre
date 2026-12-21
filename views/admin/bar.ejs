@@ -1,6 +1,7 @@
 <div class="admin-bar">
   <a href="/admin" <%- path === '/admin' ? 'aria-current="page"' : '' %>>Paintings</a>
   <a href="/admin/paintings/new" <%- path === '/admin/paintings/new' ? 'aria-current="page"' : '' %>>+ Add a painting</a>
+  <a href="/admin/styles" <%- path === '/admin/styles' ? 'aria-current="page"' : '' %>>Styles</a>
   <a href="/admin/enquiries" <%- path === '/admin/enquiries' ? 'aria-current="page"' : '' %>>Enquiries</a>
   <form method="post" action="/admin/logout"><button type="submit" class="link-btn">Sign out</button></form>
 </div>

@@ -71,9 +71,10 @@ export function createApp() {
   });
 
   app.get('/shop', async (req, res) => {
-    const style = db.STYLES.includes(req.query.style) ? req.query.style : null;
+    const styles = await db.listShopStyles();
+    const style = styles.includes(req.query.style) ? req.query.style : null;
     const paintings = await db.listPaintings({ style });
-    res.render('shop', { title: style ? `${style} paintings` : 'Shop', paintings, style, styles: db.STYLES });
+    res.render('shop', { title: style ? `${style} paintings` : 'Shop', paintings, style, styles });
   });
 
   app.get('/painting/:slug', async (req, res, next) => {
@@ -167,7 +168,7 @@ export function createApp() {
     res.render('admin/enquiries', { title: 'Enquiries', enquiries: await db.listEnquiries() });
   });
 
-  function readPaintingForm(body) {
+  function readPaintingForm(body, styleNames) {
     const data = {
       title: String(body.title || '').trim(),
       slug: slugify(String(body.slug || body.title || '')),
@@ -186,7 +187,7 @@ export function createApp() {
     };
     const errors = [];
     if (!data.title) errors.push('Title is required.');
-    if (!db.STYLES.includes(data.style)) errors.push('Pick a style.');
+    if (!styleNames.includes(data.style)) errors.push('Pick a style.');
     if (!(data.price_usd > 0)) errors.push('Price must be a number above 0.');
     if (!(data.width_in > 0) || !(data.height_in > 0)) errors.push('Width and height must be numbers above 0 (inches).');
     if (!db.STATUSES.includes(data.status)) errors.push('Pick a status.');
@@ -200,14 +201,16 @@ export function createApp() {
     }
   }
 
-  app.get('/admin/paintings/new', (req, res) => {
-    res.render('admin/edit', { title: 'Add a painting', painting: { status: 'available', photos: [] }, errors: [], styles: db.STYLES });
+  const styleNames = async () => (await db.listStyles()).map((s) => s.name);
+
+  app.get('/admin/paintings/new', async (req, res) => {
+    res.render('admin/edit', { title: 'Add a painting', painting: { status: 'available', photos: [] }, errors: [], styles: await styleNames() });
   });
 
   app.post('/admin/paintings/new', upload.array('photos', 8), async (req, res) => {
-    const { data, errors } = readPaintingForm(req.body);
+    const { data, errors } = readPaintingForm(req.body, await styleNames());
     if (errors.length) {
-      return res.status(400).render('admin/edit', { title: 'Add a painting', painting: { ...data, photos: [] }, errors, styles: db.STYLES });
+      return res.status(400).render('admin/edit', { title: 'Add a painting', painting: { ...data, photos: [] }, errors, styles: await styleNames() });
     }
     data.slug = await freeSlug(data.slug);
     const id = await db.createPainting(data);
@@ -226,15 +229,15 @@ export function createApp() {
   app.get('/admin/paintings/:id', async (req, res, next) => {
     const painting = await db.getPaintingById(Number(req.params.id));
     if (!painting) return next();
-    res.render('admin/edit', { title: `Edit: ${painting.title}`, painting, errors: [], styles: db.STYLES, saved: req.query.saved });
+    res.render('admin/edit', { title: `Edit: ${painting.title}`, painting, errors: [], styles: await styleNames(), saved: req.query.saved });
   });
 
   app.post('/admin/paintings/:id', upload.array('photos', 8), async (req, res, next) => {
     const existing = await db.getPaintingById(Number(req.params.id));
     if (!existing) return next();
-    const { data, errors } = readPaintingForm(req.body);
+    const { data, errors } = readPaintingForm(req.body, await styleNames());
     if (errors.length) {
-      return res.status(400).render('admin/edit', { title: `Edit: ${existing.title}`, painting: { ...existing, ...data }, errors, styles: db.STYLES });
+      return res.status(400).render('admin/edit', { title: `Edit: ${existing.title}`, painting: { ...existing, ...data }, errors, styles: await styleNames() });
     }
     data.slug = await freeSlug(data.slug, existing.id);
     await db.updatePainting(existing.id, data);
@@ -269,6 +272,29 @@ export function createApp() {
     if (!photo) return next();
     await db.makeMainPhoto(photo);
     res.redirect(303, `/admin/paintings/${photo.painting_id}?saved=1`);
+  });
+
+  // Styles list: add or remove the styles offered in the painting form.
+  app.get('/admin/styles', async (req, res) => {
+    res.render('admin/styles', { title: 'Styles', styles: await db.listStyles(), error: null, saved: req.query.saved });
+  });
+
+  app.post('/admin/styles', async (req, res) => {
+    const name = String(req.body.name || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    const existing = await db.listStyles();
+    let error = null;
+    if (!name) error = 'Type a style name.';
+    else if (existing.some((s) => s.name.toLowerCase() === name.toLowerCase())) error = `“${name}” is already in the list.`;
+    if (error) return res.status(400).render('admin/styles', { title: 'Styles', styles: existing, error });
+    await db.addStyle(name);
+    res.redirect(303, '/admin/styles?saved=1');
+  });
+
+  app.post('/admin/styles/:id/delete', async (req, res) => {
+    if (!(await db.deleteStyle(Number(req.params.id)))) {
+      return res.status(400).render('admin/styles', { title: 'Styles', styles: await db.listStyles(), error: 'That style is used by a painting. Change those paintings to another style first.' });
+    }
+    res.redirect(303, '/admin/styles?saved=1');
   });
 
   // Photo tools: rotate, crop, replace, description.

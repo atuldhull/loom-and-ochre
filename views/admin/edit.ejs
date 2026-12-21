@@ -21,6 +21,7 @@
           <option value="">Choose…</option>
           <% for (const s of styles) { %><option <%= painting.style === s ? 'selected' : '' %>><%= s %></option><% } %>
         </select>
+        <a class="small" href="/admin/styles">Add or remove styles</a>
       </label>
       <label>Price (US $)
         <input type="number" name="price_usd" min="1" step="1" required value="<%= painting.price_usd || '' %>">

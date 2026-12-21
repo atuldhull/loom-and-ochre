@@ -1,0 +1,38 @@
+<%- include('../partials/head', { admin: true }) %>
+
+<section class="wrap admin">
+  <%- include('bar') %>
+  <h1>Styles</h1>
+  <p class="small">These are the styles you can pick when you add a painting. The shop only shows a style as a filter once it has a painting.</p>
+  <% if (error) { %><div class="form-errors" role="alert"><p><%= error %></p></div><% } %>
+
+  <form method="post" action="/admin/styles" class="style-add">
+    <label>New style
+      <input type="text" name="name" maxlength="60" required placeholder="e.g. Kalamkari">
+    </label>
+    <button class="btn" type="submit">Add style</button>
+  </form>
+
+  <table class="admin-table styles-table">
+    <thead><tr><th>Style</th><th>Paintings</th><th></th></tr></thead>
+    <tbody>
+    <% for (const s of styles) { %>
+      <tr>
+        <td><strong><%= s.name %></strong></td>
+        <td><%= s.paintings %></td>
+        <td>
+          <% if (s.paintings == 0) { %>
+            <form method="post" action="/admin/styles/<%= s.id %>/delete" data-confirm="Remove “<%= s.name %>” from the list?">
+              <button class="small-btn danger" type="submit">Remove</button>
+            </form>
+          <% } else { %>
+            <span class="small">In use</span>
+          <% } %>
+        </td>
+      </tr>
+    <% } %>
+    </tbody>
+  </table>
+</section>
+
+<%- include('../partials/foot') %>

@@ -197,3 +197,6 @@ a.small-btn { text-decoration: none; display: inline-block; }
 @media (max-width: 420px) {
   .grid { grid-template-columns: 1fr; }
 }
+.style-add { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; margin-bottom: 1.5rem; max-width: 620px; }
+.style-add label { flex: 1; min-width: 220px; }
+.styles-table { max-width: 620px; }
