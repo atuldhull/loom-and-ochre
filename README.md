@@ -2,7 +2,7 @@
 
 Original paintings by Preeti Singh. A small Node.js (Express) site with a MySQL/MariaDB database, built to run on Hostinger.
 
-**Pages:** Home, Shop (filter by style), one page per painting, About, How buying works (shipping, returns, questions), Contact, Privacy, Terms.
+**Pages:** Home, Shop (filter by style), one page per painting, About, How buying works (shipping, all sales final, questions), Contact, Privacy, Terms.
 **Buying:** visitors press *Enquire* → the message is saved in the database and emailed to Preeti → she replies with a payment link (Stripe/PayPal). No cart, no accounts.
 **Admin** (`/admin`, one password): add or edit paintings, upload photos (resized automatically), mark sold or hidden, read enquiries.
 
@@ -63,4 +63,4 @@ The tests cover every public page, the style filter, the enquiry form (saving, b
 
 ## Still to fill in
 
-Prices, sizes and medium are carried over from the old site and still need Preeti's confirmation; so do the About text, her photo, her Instagram link, and the policy wording (returns window, New Jersey sales tax).
+Prices, sizes and medium are carried over from the old site and still need Preeti's confirmation; so do the About text, her photo, her Instagram link, and the policy wording (New Jersey sales tax; returns: all sales final, confirmed by the owner).

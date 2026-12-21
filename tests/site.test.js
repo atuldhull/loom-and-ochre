@@ -350,3 +350,11 @@ test('every page has a Home tab and the studio email, Instagram and YouTube link
   }
   assert.match(await (await get('/')).text(), /<a href="\/" aria-current="page">Home<\/a>/, 'Home is marked on the home page');
 });
+
+test('the site states the no-returns policy and promises no return window', async () => {
+  for (const p of ['/about', '/buying', '/terms', '/painting/the-big-fish-gond']) {
+    const html = await (await get(p)).text();
+    assert.match(html, /[Aa]ll sales are final/, `${p} says all sales are final`);
+    assert.doesNotMatch(html, /14 days|refund in full|for any reason/, `${p} has no old return promise`);
+  }
+});
