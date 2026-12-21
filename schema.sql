@@ -1,5 +1,5 @@
 -- PREETISINGHARTS database (MySQL 8 / MariaDB 10.6+).
--- Run once with: npm run setup-db  (or paste into phpMyAdmin on Hostinger).
+-- The app creates these tables by itself on first start.
 
 CREATE TABLE IF NOT EXISTS paintings (
   id           INT AUTO_INCREMENT PRIMARY KEY,

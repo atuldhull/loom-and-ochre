@@ -339,3 +339,14 @@ test('the owner manages the style list; the shop only shows styles with painting
   for (const [k, v] of Object.entries({ title: 'Bad style', style: 'Nonsense', price_usd: '1', width_in: '1', height_in: '1', status: 'hidden' })) bad.append(k, v);
   assert.equal((await post('/admin/paintings/new', bad, { headers: { cookie } })).status, 400);
 });
+
+test('every page has a Home tab and the studio email, Instagram and YouTube links', async () => {
+  for (const p of ['/', '/shop', '/about', '/contact', '/painting/the-big-fish-gond']) {
+    const html = await (await get(p)).text();
+    assert.match(html, /<a href="\/"[^>]*>Home<\/a>/, `${p} has Home`);
+    assert.match(html, /mailto:preetisingharts@gmail\.com/, `${p} has email`);
+    assert.match(html, /https:\/\/www\.instagram\.com\/preetisingharts\//, `${p} has Instagram`);
+    assert.match(html, /https:\/\/www\.youtube\.com\/@preetisingharts/, `${p} has YouTube`);
+  }
+  assert.match(await (await get('/')).text(), /<a href="\/" aria-current="page">Home<\/a>/, 'Home is marked on the home page');
+});

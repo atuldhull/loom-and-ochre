@@ -21,6 +21,7 @@
       <span><%= site.name %></span>
     </a>
     <nav aria-label="Main">
+      <a href="/" <%- path === '/' ? 'aria-current="page"' : '' %>>Home</a>
       <a href="/shop" <%- path.startsWith('/shop') || path.startsWith('/painting') ? 'aria-current="page"' : '' %>>Shop</a>
       <a href="/about" <%- path === '/about' ? 'aria-current="page"' : '' %>>About</a>
       <a href="/buying" <%- path === '/buying' ? 'aria-current="page"' : '' %>>How buying works</a>

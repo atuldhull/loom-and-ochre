@@ -200,3 +200,7 @@ a.small-btn { text-decoration: none; display: inline-block; }
 .style-add { display: flex; gap: 1rem; align-items: end; flex-wrap: wrap; margin-bottom: 1.5rem; max-width: 620px; }
 .style-add label { flex: 1; min-width: 220px; }
 .styles-table { max-width: 620px; }
+.social { display: flex; gap: 1.2rem; }
+@media (max-width: 420px) {
+  .site-header nav { gap: .6rem; font-size: .82rem; }
+}

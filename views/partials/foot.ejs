@@ -5,9 +5,13 @@
       <p class="footer-brand"><%= site.name %></p>
       <p>Original paintings, hand-painted by <%= site.artist %> in New Jersey.</p>
       <p><a href="mailto:<%= site.email %>"><%= site.email %></a></p>
-      <% if (site.instagram) { %><p><a href="<%= site.instagram %>" rel="noopener">Instagram</a></p><% } %>
+      <p class="social">
+        <% if (site.instagram) { %><a href="<%= site.instagram %>" rel="noopener" target="_blank">Instagram</a><% } %>
+        <% if (site.youtube) { %><a href="<%= site.youtube %>" rel="noopener" target="_blank">YouTube</a><% } %>
+      </p>
     </div>
     <nav aria-label="Footer">
+      <a href="/">Home</a>
       <a href="/shop">Shop</a>
       <a href="/about">About</a>
       <a href="/buying">How buying works</a>

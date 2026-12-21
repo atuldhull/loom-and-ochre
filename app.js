@@ -9,8 +9,9 @@ import { passwordOk, setLoginCookie, clearLoginCookie, isLoggedIn, limiter } fro
 const SITE = {
   name: 'PREETISINGHARTS',
   artist: 'Preeti Singh',
-  email: process.env.PUBLIC_EMAIL || 'hello@preetisingharts.com',
-  instagram: process.env.INSTAGRAM_URL || '',
+  email: process.env.PUBLIC_EMAIL || 'preetisingharts@gmail.com',
+  instagram: process.env.INSTAGRAM_URL || 'https://www.instagram.com/preetisingharts/',
+  youtube: process.env.YOUTUBE_URL || 'https://www.youtube.com/@preetisingharts',
 };
 
 const upload = multer({

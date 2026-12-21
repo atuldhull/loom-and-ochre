@@ -11,7 +11,7 @@ The old full site (repo `loom-and-ochre`, at `D:\loom-and-ochre`) is kept unchan
 ## Put it on Hostinger
 
 1. **Database.** In hPanel go to *Databases → MySQL Databases* and create a database and user. Note the database name, user and password.
-2. **Email (optional, recommended).** In *Emails*, create `hello@preetisingharts.com`. Its password is used to send enquiry emails.
+2. **Email (optional, recommended).** Enquiries are emailed through `preetisingharts@gmail.com`. In that Google account turn on 2-Step Verification, then create an *App password*; that is the `SMTP_PASSWORD`.
 3. **App.** In *Websites → Add website → Node.js app*, upload `preetisingharts-site.zip` (or connect the GitHub repo).
    - Node version: 20 or 22
    - Entry file: `server.js`
@@ -20,8 +20,8 @@ The old full site (repo `loom-and-ochre`, at `D:\loom-and-ochre`) is kept unchan
    - `DB_HOST` (usually `localhost`), `DB_NAME`, `DB_USER`, `DB_PASSWORD`
    - `ADMIN_PASSWORD`: a long password for `/admin`
    - `SESSION_SECRET`: any long random text
-   - `SMTP_HOST=smtp.hostinger.com`, `SMTP_PORT=465`, `SMTP_USER=hello@preetisingharts.com`, `SMTP_PASSWORD`, `OWNER_EMAIL` (where enquiries go)
-   - Optional: `INSTAGRAM_URL`, `PUBLIC_EMAIL`, and `UPLOADS_DIR` (see below)
+   - `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=465`, `SMTP_USER=preetisingharts@gmail.com`, `SMTP_PASSWORD`, `OWNER_EMAIL` (where enquiries go)
+   - Optional (already set to @preetisingharts): `INSTAGRAM_URL`, `YOUTUBE_URL`, `PUBLIC_EMAIL`, and `UPLOADS_DIR` (see below)
 5. **Deploy.** On first start the app creates its tables and loads the 11 starting paintings with their photos. Then open `/admin` and sign in.
 6. **Domain.** Point `preetisingharts.com` to the app in hPanel and turn on the free SSL.
 
