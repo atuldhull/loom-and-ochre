@@ -358,3 +358,14 @@ test('the site states the no-returns policy and promises no return window', asyn
     assert.doesNotMatch(html, /14 days|refund in full|for any reason/, `${p} has no old return promise`);
   }
 });
+
+test('contact links show icons with the handle, not the words "Instagram"/"YouTube"', async () => {
+  const html = await (await get('/contact')).text();
+  const social = html.match(/<ul class="social">[\s\S]*?<\/ul>/g);
+  assert.equal(social.length, 2, 'on the contact page and in the footer');
+  for (const block of social) {
+    assert.equal((block.match(/<svg class="icon"/g) || []).length, 3);
+    assert.equal((block.match(/<\/span>@preetisingharts/g) || []).length, 2);
+    assert.match(block, /preetisingharts@gmail\.com/);
+  }
+});

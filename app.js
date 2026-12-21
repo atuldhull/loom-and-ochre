@@ -12,6 +12,7 @@ const SITE = {
   email: process.env.PUBLIC_EMAIL || 'preetisingharts@gmail.com',
   instagram: process.env.INSTAGRAM_URL || 'https://www.instagram.com/preetisingharts/',
   youtube: process.env.YOUTUBE_URL || 'https://www.youtube.com/@preetisingharts',
+  handle: process.env.SOCIAL_HANDLE || 'preetisingharts',
 };
 
 const upload = multer({
