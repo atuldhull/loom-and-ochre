@@ -307,7 +307,7 @@ test('admin can rotate, crop, replace and describe a photo', async () => {
 test('the owner manages the style list; the shop only shows styles with paintings', async () => {
   const cookie = await login();
   let page = await (await get('/admin/styles', { headers: { cookie } })).text();
-  for (const s of ['Madhubani', 'Kalamkari', 'Warli', 'Pattachitra', 'Contemporary']) assert.match(page, new RegExp(s));
+  for (const s of ['Madhubani', 'Kalamkari', 'Warli', 'Pattachitra', 'Watercolor', 'Contemporary']) assert.match(page, new RegExp(s));
 
   // Shop filter: Gond has paintings, Kalamkari has none yet.
   let shop = await (await get('/shop')).text();
